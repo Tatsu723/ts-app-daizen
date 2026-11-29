@@ -1,0 +1,84 @@
+# TypeScriptから始めるアプリ開発大全
+
+プログラミング初学者が TypeScript を軸に学ぶための学習 Web アプリです。
+仕様書「Typescriptから始めるアプリ開発大全」にもとづく雛形で、**TypeScript編（第0〜22章）の本文と演習問題**を収録しています。
+周辺知識編（22章）は目次のみで、本文は「準備中」です。
+
+## 使い方
+
+```bash
+npm install
+npm run dev        # 開発サーバー（http://localhost:5173）
+npm run check      # 型チェック + 演習問題の検証 + 本文コード例の検証
+npm run build      # 本番ビルド（dist/）
+npm run deploy     # Cloudflare Workers（静的アセット）へ公開
+```
+
+## 技術構成（仕様書 2章）
+
+| 役割 | 採用技術 |
+| --- | --- |
+| アプリ本体 | React + Vite + TypeScript |
+| 画面遷移 | React Router（章ごとに `/learn/:edition/:chapterId`） |
+| 教材の記述 | MDX（`src/content/ts/chapters/chXX.mdx`） |
+| コードエディタ | Monaco Editor（`@monaco-editor/react`、ローカルにバンドル） |
+| 型チェック | Monaco 内蔵の TypeScript ワーカー |
+| コード実行 | TypeScript → JavaScript に変換し、Web Worker で実行（3秒でタイムアウト） |
+| 進捗の保存 | localStorage（ログインなし） |
+| 公開先 | Cloudflare Workers（`wrangler.jsonc`、SPA フォールバック） |
+
+## ディレクトリ構成
+
+```
+src/
+  app/            画面（レイアウト・トップ・章ページ）
+  components/     エディタ、練習問題、MDX 用コンポーネント
+  content/
+    curriculum.ts 編 → 部 → 章 の目次データ
+    types.ts      練習問題・章の型
+    ts/chapters/  TypeScript編の本文（MDX）
+    ts/exercises/ TypeScript編の演習問題（章ごとの .ts）
+  progress/       進捗と書きかけのコードの保存
+  runtime/        型チェック・変換・実行・採点
+scripts/
+  verify-exercises.ts  全演習問題を検証（解答例が正解・初期コードが不正解になるか）
+  check-examples.ts    本文のコード例を型チェックし、```error の内容が実際のエラーと一致するか確認
+```
+
+## 教材の書き方
+
+### 本文（MDX）
+
+各章は仕様書 4章のテンプレートに沿って書きます。章のタイトル・「この章でできるようになること」・演習問題・前後の章へのナビゲーションはアプリ側で自動的に付きます。
+
+- ` ```ts ` … その場で実行・書き換えできるコード例になる
+- ` ```js ` / ` ```text ` … 実行しない静的なコード表示
+- ` ```error ` … エラーメッセージの表示（直前の ` ```ts ` の型エラーと一致するか `check:examples` で検証される）
+- `<Hint>` / `<Note>` / `<Warning>` / `<TsPoint>` … コールアウト（`TsPoint` は「TypeScriptならではのポイント」）
+- `<Quiz q="..." choices={[...]} answer={0} explain="..." />` … 節の途中の確認問題
+- `<EvalSteps steps={[{ expr, note }]} />` … 評価順などを1ステップずつ見せる図
+
+MDX では本文中の `{` `<` が JSX として解釈されるので、コードはバッククォートで囲みます。
+
+### 演習問題
+
+`src/content/ts/exercises/chXX.ts` に `Exercise` の配列を書きます（型は `src/content/types.ts`）。
+
+| kind | 判定方法 | 必要なフィールド |
+| --- | --- | --- |
+| `output` | 出力を期待値と比較 | `expectedOutput` |
+| `function` | テストケースを実行して比較 | `tests`（`expr` と `expected`、または `throws`） |
+| `type` | 型エラー0件かつ指定の型か | `typeTests`（`__expectType<__Equal<A, B>>();`） |
+| `fix` | 型エラー0件かつ出力が正しいか | `expectedOutput` |
+
+- どの種類でも、型エラーが1件でもあれば不正解です。
+- `forbid: { any: true, assertion: true }` で `any` や `as` による「ごまかし」を禁止できます。
+- 複数ファイルの問題は `initial` / `solution` を `{ "main.ts": ..., "math.ts": ... }` の形にします（最初のキーがエントリー）。
+- 追加・変更したら `npm run verify` で、解答例が正解になり、初期コードが不正解になることを確かめてください。
+
+## 決めたこと・今後の検討事項
+
+- **第22章の fetch**：オフラインでも採点が安定するよう、アプリ内のモック API（`https://api.example.com`、`src/runtime/mockApi.ts`）を採用。それ以外の URL は実際の fetch に流れます。
+- **バージョン固定**：Monaco は `0.52.2`（`monaco.languages.typescript` API が安定している版）、TypeScript は `5.9`（検証スクリプトで Compiler API を使うため）に固定しています。
+- **検証スクリプトと実機の差**：ブラウザは ES Modules（Blob URL）で実行し、検証スクリプトは CommonJS に変換して Node.js で実行します。採点ロジック（`grade.ts` / `testRunner.ts` / `format.ts`）は共通です。
+- 仕様書 7章の未決事項（周辺知識編の練習問題、AI による解説、ログイン、執筆体制、第20章の扱い）は未着手です。

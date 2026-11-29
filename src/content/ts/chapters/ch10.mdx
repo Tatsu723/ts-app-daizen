@@ -1,0 +1,155 @@
+## ユニオン型
+
+「数値**または**文字列」のように、いくつかの型のどれかになる値があります。
+TypeScriptでは、型を `|` でつないで表します。これを**ユニオン型**といいます。
+
+```ts
+let id: string | number;
+
+id = 101;
+console.log(id);
+id = "A-101";
+console.log(id);
+```
+
+`string | number` 型の変数には、文字列と数値のどちらも入れられます。それ以外の型はエラーになります。
+
+```ts
+let id: string | number = 101;
+id = true;
+```
+
+関数の引数にも使えます。
+
+```ts
+function printId(id: string | number): void {
+  console.log(`IDは ${id} です`);
+}
+
+printId(101);
+printId("A-101");
+```
+
+## リテラル型
+
+`"up"` や `1` のような**具体的な値そのもの**も型として使えます。これを**リテラル型**といいます。
+ユニオン型と組み合わせると、「決まった値のどれか」を表せます。
+
+```ts
+type Direction = "up" | "down" | "left" | "right";
+
+function move(dir: Direction): void {
+  console.log(`${dir} に動きます`);
+}
+
+move("up");
+move("left");
+move("forward");
+```
+
+`Direction` 型には4つの文字列しか入れられないので、`"forward"` はエラーになります。
+`move("` まで打つと、エディタが4つの候補を出してくれることも確かめてみましょう。
+
+<Hint title="string よりリテラル型">
+「入る値が決まっている」なら、`string` ではなくリテラル型のユニオンで書きましょう。
+`"up"` を `"Up"` や `"UP"` と書いてしまうような、つづりの間違いを防げます。
+</Hint>
+
+## 絞り込み（narrowing）
+
+ユニオン型の値は、そのままでは**すべての型に共通する操作**しかできません。
+
+```ts
+function shout(value: string | number): string {
+  return value.toUpperCase();
+}
+```
+
+```error
+Property 'toUpperCase' does not exist on type 'string | number'.
+  Property 'toUpperCase' does not exist on type 'number'.
+（型 'string | number' にプロパティ 'toUpperCase' はありません。number には存在しないためです）
+```
+
+`value` が数値の場合、`toUpperCase`（大文字にする機能）は使えないからです。
+そこで、`typeof` を使って「今は文字列のときだ」と確かめてから使います。
+
+```ts
+function shout(value: string | number): string {
+  if (typeof value === "string") {
+    // ここでは value は string
+    return value.toUpperCase();
+  }
+  // ここでは value は number
+  return `${value}!`;
+}
+
+console.log(shout("hello"));
+console.log(shout(42));
+```
+
+`if (typeof value === "string")` の中では、TypeScriptは `value` を `string` 型として扱います。
+if 文の外（`return` で抜けたあと）では、残りの `number` 型として扱います。
+このように、条件分岐で型を狭めていくことを**絞り込み**（narrowing）といいます。
+エディタで、それぞれの場所の `value` にマウスを乗せて、型が変わっていることを確かめましょう。
+
+<EvalSteps
+  title="value: string | number が絞り込まれる様子"
+  steps={[
+    { expr: "value: string | number", note: "関数に入った直後" },
+    { expr: "if (typeof value === 'string') { value: string }", note: "if の中では string" },
+    { expr: "（if の外）value: number", note: "string のときは return したので、残りは number" },
+  ]}
+/>
+
+`typeof` で調べられる主な型は、`"string"`、`"number"`、`"boolean"`、`"undefined"`、`"object"`、`"function"` です。
+
+<Quiz
+  q="function f(x: number | boolean) の中で if (typeof x === 'number') { ... } else { ... } と書いたとき、else の中の x の型は？"
+  choices={["boolean", "number", "number | boolean"]}
+  answer={0}
+  explain="number の場合は if 側に入るので、else 側に来るのは残りの boolean だけです。"
+/>
+
+### 等しいかどうかでの絞り込み
+
+リテラル型のユニオンは、`===` や switch 文でも絞り込めます。
+
+```ts
+type Size = "S" | "M" | "L";
+
+function price(size: Size): number {
+  switch (size) {
+    case "S":
+      return 300;
+    case "M":
+      return 400;
+    case "L":
+      return 500;
+  }
+}
+
+console.log(price("M"));
+```
+
+3つの場合をすべて書いているので、TypeScriptは「どれかの `return` に必ずたどり着く」と判断してくれます。
+試しに `case "L":` の2行を消すと、戻り値がない場合があるとしてエラーになります。
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、「文字列が来ると思っていたら数値が来た」というとき、実行して初めてエラーになります。
+
+```js
+function shout(value) {
+  return value.toUpperCase();
+}
+shout("hello"); // OK
+shout(42);      // TypeError: value.toUpperCase is not a function
+```
+
+TypeScriptでは、`string | number` と書いておくことで「数値の場合を考え忘れている」ことを教えてくれます。
+
+<TsPoint>
+ユニオン型は「この値には何通りの可能性があるか」を正直に書く型です。
+絞り込みを書かないとエラーになるので、**すべての可能性を考えたコード**が自然と書けるようになります。
+</TsPoint>

@@ -1,0 +1,138 @@
+## 変数とは
+
+**変数**は、値に名前を付けて覚えておく仕組みです。一度名前を付ければ、何度でもその名前で値を使えます。
+
+```ts
+const price = 1200;
+console.log(price);
+console.log(price * 3);
+```
+
+`const price = 1200;` は「`price` という名前で `1200` を覚えておいて」という意味です。
+`=` は算数の「等しい」ではなく、**右の値を左の名前に入れる**（代入する）という意味になります。
+
+## const と let
+
+変数を作る（**宣言**する）方法は2つあります。
+
+- `const` … あとから値を変えられない変数
+- `let` … あとから値を変えられる（**再代入**できる）変数
+
+```ts
+let count = 0;
+console.log(count);
+count = count + 1; // 再代入
+console.log(count);
+count = count + 1;
+console.log(count);
+```
+
+`count = count + 1` は「今の `count` に1を足した値を、新しい `count` にする」という意味です。
+
+`const` で宣言した変数に再代入しようとすると、エラーになります。
+
+```ts
+const limit = 10;
+limit = 20;
+```
+
+```error
+Cannot assign to 'limit' because it is a constant.
+（'limit' は定数なので代入できません）
+```
+
+<Hint title="基本は const">
+値を変える必要がないなら、まず `const` を使いましょう。「この値は途中で変わらない」とわかるだけで、コードがぐっと読みやすくなります。
+本当に変える必要があるときだけ `let` を使います。
+</Hint>
+
+### 変数名の付け方
+
+- 英字・数字・`_`・`$` が使えます（数字から始めることはできません）。
+- 2単語以上は `totalPrice` のように、2語目以降の先頭を大文字にするのが一般的です（キャメルケース）。
+- `a` や `x` より、`price` や `userName` のように**中身がわかる名前**を付けましょう。
+
+## 型注釈
+
+TypeScriptでは、変数名のあとに `: 型` を書いて、その変数に入れる値の型を決められます。これを**型注釈**といいます。
+
+```ts
+const userName: string = "佐藤";
+let age: number = 20;
+const isStudent: boolean = true;
+
+console.log(`${userName}さん（${age}歳）学生: ${isStudent}`);
+```
+
+型注釈を付けた変数には、その型の値しか入れられません。
+
+```ts
+let age: number = 20;
+age = "二十歳";
+```
+
+```error
+Type 'string' is not assignable to type 'number'.
+（型 'string' を型 'number' に割り当てることはできません）
+```
+
+## 型推論
+
+実は、型注釈を書かなくても、TypeScriptは代入された値から型を自動で決めてくれます。これを**型推論**といいます。
+
+```ts
+let score = 80; // number と推論される
+score = "満点";
+```
+
+`score` に `80` を入れた時点で「`score` は `number` の変数だ」と判断されるので、文字列を入れるとエラーになります。
+エディタで変数名にマウスを乗せると、推論された型を確認できます。
+
+<Note title="型注釈を書く？書かない？">
+初期値から型が明らかなとき（`let count = 0` など）は、型注釈を省略するのが一般的です。
+一方、この教材の最初のうちは、**練習のためにあえて型注釈を書く**ことをおすすめします。
+関数の引数（第7章）のように、型注釈が**必須**の場所もあります。
+</Note>
+
+### const とリテラル型
+
+`const` の変数にマウスを乗せると、少し不思議な型が表示されます。
+
+```ts
+const language = "TypeScript";
+let message = "TypeScript";
+```
+
+`language` の型は `string` ではなく `"TypeScript"` と表示されます。
+`const` は値が変わらないので、TypeScriptは「この変数にはずっと `"TypeScript"` という値が入っている」と、より細かく推論します。
+これを**リテラル型**といい、第10章でくわしく学びます。今は「`const` は細かく推論される」と覚えておけば十分です。
+
+<Quiz
+  q="let total = 0; と書いたとき、total の型は何と推論されるでしょう？"
+  choices={["number", "string", "0"]}
+  answer={0}
+  explain="let は再代入できるので、0 だけでなく数値全般が入る number と推論されます。"
+/>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、数値の変数に文字列を入れてもエラーになりません。そのまま計算を続けると、おかしな結果になります。
+
+```js
+let total = 100;
+total = "200"; // 何も言われない
+console.log(total + 50); // "20050"（文字列の連結になってしまう）
+```
+
+TypeScriptでは、`total = "200"` と書いた時点で型エラーになります。
+
+```ts
+let total = 100;
+total = "200";
+console.log(total + 50);
+```
+
+<TsPoint>
+「この変数には数値しか入らない」と決まっていれば、その変数を使うすべての場所で安心して数値として扱えます。
+型エラーは、**間違った値が入り込む入り口**でバグを止めてくれます。
+</TsPoint>

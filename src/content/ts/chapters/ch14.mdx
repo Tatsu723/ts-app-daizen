@@ -1,0 +1,204 @@
+## コピーと共有
+
+数値や文字列を別の変数に代入すると、**値がコピー**されます。コピーしたあとで片方を変えても、もう片方は変わりません。
+
+```ts
+let a: number = 10;
+let b: number = a; // 値がコピーされる
+b = 20;
+console.log(a, b);
+```
+
+ところが、オブジェクトや配列では様子が違います。
+
+```ts
+type User = { name: string; age: number };
+
+const original: User = { name: "佐藤", age: 20 };
+const copy: User = original;
+copy.age = 99;
+
+console.log(original);
+console.log(copy);
+```
+
+`copy` を変えたのに、`original` まで変わってしまいました。
+オブジェクトや配列を代入したときは、中身がコピーされるのではなく、**同じオブジェクトを指す「参照」が共有**されるからです。
+
+```text
+数値の場合                    オブジェクトの場合
+ a ─▶ [10]                   original ─┐
+ b ─▶ [20]                             ├─▶ { name: "佐藤", age: 99 }
+（別々の箱）                  copy ─────┘
+                             （1つのオブジェクトを2つの名前で指している）
+```
+
+数値・文字列・真偽値・`null`・`undefined` のような値を**プリミティブ**、オブジェクトや配列を**参照型**と呼ぶこともあります。
+
+### === で比べると
+
+`===` でオブジェクトを比べると、「中身が同じか」ではなく「**同じオブジェクトか**」が調べられます。
+
+```ts
+const a = { x: 1 };
+const b = { x: 1 };
+const c = a;
+
+console.log(a === b); // 中身は同じだが、別のオブジェクト
+console.log(a === c); // 同じオブジェクト
+```
+
+### 関数に渡したときも共有される
+
+関数にオブジェクトを渡すと、関数の中でも同じオブジェクトが共有されます。関数の中で書き換えると、呼び出し元のオブジェクトも変わります。
+
+```ts
+type Cart = { items: string[] };
+
+function addApple(cart: Cart): void {
+  cart.items.push("りんご"); // 引数のオブジェクトを書き換えている
+}
+
+const myCart: Cart = { items: ["パン"] };
+addApple(myCart);
+console.log(myCart); // 呼び出し元も変わっている
+```
+
+意図せず元のデータを変えてしまうと、見つけにくいバグになります。
+
+## スプレッド構文でコピーする
+
+`...`（**スプレッド構文**）を使うと、配列やオブジェクトの中身を展開して、新しい配列・オブジェクトを作れます。
+
+```ts
+const nums: number[] = [1, 2, 3];
+const copied: number[] = [...nums];      // 配列のコピー
+const added: number[] = [...nums, 4, 5]; // 要素を追加したコピー
+
+copied.push(100);
+console.log(nums, copied, added);
+```
+
+オブジェクトも同じようにコピーできます。あとに書いたプロパティで上書きできるのがポイントです。
+
+```ts
+type User = { name: string; age: number };
+const original: User = { name: "佐藤", age: 20 };
+
+const older: User = { ...original, age: 21 }; // age だけ変えたコピー
+
+console.log(original);
+console.log(older);
+```
+
+<Warning title="コピーは1段階だけ">
+スプレッド構文のコピーは**浅いコピー**です。オブジェクトの中にさらにオブジェクトや配列があると、その中身は共有されたままになります。
+
+```ts
+const a = { name: "佐藤", tags: ["学生"] };
+const b = { ...a };
+b.tags.push("社会人");
+console.log(a.tags); // a の tags も変わってしまう
+```
+
+入れ子になったデータを変えるときは、変えたい部分も `{ ...a, tags: [...a.tags, "社会人"] }` のように新しく作りましょう。
+</Warning>
+
+## 分割代入
+
+**分割代入**を使うと、配列やオブジェクトから値を取り出して、まとめて変数に入れられます。
+
+```ts
+type User = { name: string; age: number; faculty: string };
+const user: User = { name: "佐藤", age: 20, faculty: "工学部" };
+
+const { name, age } = user; // user.name と user.age を取り出す
+console.log(name, age);
+
+const scores: number[] = [90, 80, 70];
+const [first, second] = scores; // 先頭から順に取り出す
+console.log(first, second);
+```
+
+関数の引数でも使えます。
+
+```ts
+type User = { name: string; age: number };
+
+function introduce({ name, age }: User): string {
+  return `${name}（${age}歳）`;
+}
+
+console.log(introduce({ name: "鈴木", age: 22 }));
+```
+
+## イミュータブルな更新
+
+元のデータを書き換えずに、**変更を加えた新しいデータを作る**ことを、イミュータブル（不変）な更新といいます。
+
+```ts
+type Todo = { id: number; title: string; done: boolean };
+
+const todos: Todo[] = [
+  { id: 1, title: "買い物", done: false },
+  { id: 2, title: "掃除", done: false },
+];
+
+// 追加：新しい配列を作る
+const added: Todo[] = [...todos, { id: 3, title: "勉強", done: false }];
+
+// 更新：map で新しい配列を作り、変えたい要素だけ新しいオブジェクトにする
+const updated: Todo[] = todos.map((t) => (t.id === 1 ? { ...t, done: true } : t));
+
+// 削除：filter で新しい配列を作る
+const removed: Todo[] = todos.filter((t) => t.id !== 2);
+
+console.log(todos); // 元の配列は変わっていない
+console.log(added);
+console.log(updated);
+console.log(removed);
+```
+
+`条件 ? A : B` は**条件演算子**（三項演算子）といい、条件が `true` なら `A`、`false` なら `B` になる式です。
+
+<Hint title="なぜイミュータブルに書くのか">
+元のデータが変わらないので、「いつ・どこで書き換わったのか」を追いかける必要がなくなります。
+周辺知識編で学ぶ React では、画面の状態をこの方法で更新するのが基本です。
+</Hint>
+
+<Quiz
+  q="const a = [1, 2]; const b = [...a, 3]; b.push(4); のあと、a の中身は？"
+  choices={["[ 1, 2 ]", "[ 1, 2, 3 ]", "[ 1, 2, 3, 4 ]"]}
+  answer={0}
+  explain="b はスプレッド構文で作った新しい配列なので、b を変えても a は変わりません。"
+/>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、「この関数は配列を書き換えない」という約束を守らせる方法がありません。
+
+```js
+function total(prices) {
+  prices.push(0); // うっかり書き換えても気づけない
+  return prices.reduce((a, b) => a + b, 0);
+}
+```
+
+TypeScriptでは、`readonly` を付けた配列の型 `readonly number[]` を使うと、書き換える操作がエラーになります。
+
+```ts
+function total(prices: readonly number[]): number {
+  prices.push(0);
+  return prices.reduce((a, b) => a + b, 0);
+}
+```
+
+```error
+Property 'push' does not exist on type 'readonly number[]'.
+```
+
+<TsPoint>
+`readonly` は「このデータは書き換えません」という約束を型で表します。
+`map` や `filter`、スプレッド構文のように新しい配列を作る操作は、`readonly` の配列でも使えます。
+イミュータブルな更新と `readonly` を組み合わせると、意図しない書き換えを型で防げます。
+</TsPoint>

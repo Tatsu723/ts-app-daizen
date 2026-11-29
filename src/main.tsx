@@ -1,0 +1,33 @@
+import { StrictMode, Suspense, lazy } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { HomePage } from './app/HomePage';
+import { Layout } from './app/Layout';
+import './styles/global.css';
+
+// 章ページは Monaco Editor を含んで重いので、必要になってから読み込む
+const ChapterPage = lazy(() => import('./app/ChapterPage'));
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <Routes>
+        {/* ホームはサイドバーなし（中央のハブから各編へ移動する） */}
+        <Route element={<Layout sidebar={false} />}>
+          <Route index element={<HomePage />} />
+          <Route path="*" element={<HomePage />} />
+        </Route>
+        <Route element={<Layout />}>
+          <Route
+            path="learn/:edition/:chapterId"
+            element={
+              <Suspense fallback={<div className="loading">読み込み中…</div>}>
+                <ChapterPage />
+              </Suspense>
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </StrictMode>,
+);

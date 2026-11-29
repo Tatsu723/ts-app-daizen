@@ -1,0 +1,162 @@
+## 関数とは
+
+**関数**は、ひとまとまりの処理に名前を付けたものです。一度作っておけば、名前を呼ぶだけで何度でも同じ処理を実行できます。
+
+```ts
+function greet(): void {
+  console.log("こんにちは！");
+  console.log("今日もがんばりましょう");
+}
+
+greet();
+greet();
+```
+
+- `function 関数名() { ... }` で関数を作ります（**関数の宣言**）。
+- `関数名()` と書くと、関数の中身が実行されます（**関数の呼び出し**）。
+- `: void` は「この関数は値を返さない」という意味です（あとで説明します）。
+
+## 引数
+
+関数を呼び出すときに値を渡すと、その値によって処理を変えられます。渡す値を**引数**（ひきすう）といいます。
+
+```ts
+function greet(name: string): void {
+  console.log(`こんにちは、${name}さん！`);
+}
+
+greet("佐藤");
+greet("鈴木");
+```
+
+`name: string` のように、引数には**必ず型注釈を書きます**。型注釈がないと、TypeScriptは何が渡されるかわからないからです。
+
+引数が複数あるときは、カンマで区切ります。
+
+```ts
+function introduce(name: string, age: number): void {
+  console.log(`${name}です。${age}歳です。`);
+}
+
+introduce("佐藤", 20);
+```
+
+## 戻り値と return
+
+関数は、計算した結果を呼び出し元に返せます。返す値を**戻り値**といい、`return` で返します。
+
+```ts
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+const result: number = add(3, 4);
+console.log(result);
+console.log(add(10, 20) * 2);
+```
+
+- `): number` は「この関数は `number` を返す」という**戻り値の型**です。
+- `return 値;` を実行すると、その場で関数が終わり、値が呼び出し元に返されます。
+- 戻り値は変数に入れたり、そのまま計算に使ったりできます。
+
+<EvalSteps
+  title="add(10, 20) * 2 の評価の順番"
+  steps={[
+    { expr: "add(10, 20) * 2", note: "まず関数を呼び出す" },
+    { expr: "（a = 10, b = 20 として return a + b）", note: "関数の中で計算" },
+    { expr: "30 * 2", note: "呼び出した部分が戻り値に置きかわる" },
+    { expr: "60", note: "結果" },
+  ]}
+/>
+
+`return` は関数の途中にも書けます。条件によって早めに結果を返したいときに便利です。
+
+```ts
+function absolute(n: number): number {
+  if (n < 0) {
+    return -n;
+  }
+  return n;
+}
+
+console.log(absolute(-5));
+console.log(absolute(3));
+```
+
+### void
+
+値を返さない関数の戻り値の型は `void` と書きます。`console.log` するだけの関数などがこれにあたります。
+
+<Quiz
+  q="function square(n: number): number { return n * n; } のとき、square(3) + 1 の値は？"
+  choices={["10", "7", "9"]}
+  answer={0}
+  explain="square(3) は 9 を返すので、9 + 1 = 10 になります。"
+/>
+
+## 配列を受け取る関数
+
+引数には配列も渡せます。型は `number[]` のように書きます。
+
+```ts
+function sum(numbers: number[]): number {
+  let total: number = 0;
+  for (const n of numbers) {
+    total += n;
+  }
+  return total;
+}
+
+console.log(sum([1, 2, 3]));
+console.log(sum([10, 20, 30, 40]));
+```
+
+関数にしておくと、どんな配列でも同じ方法で合計を求められます。「同じ処理を何度も書かない」ことが関数を使う一番の理由です。
+
+<Hint title="関数の名前の付け方">
+関数名は `calculateTotal`、`isAdult` のように、**何をするか**がわかる名前にしましょう。
+`boolean` を返す関数は `is〜`、`has〜` で始めることが多いです。
+</Hint>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、関数に渡す値の数や型を間違えても、そのまま実行されてしまいます。
+
+```js
+function add(a, b) {
+  return a + b;
+}
+console.log(add(1));        // NaN（b が undefined になる）
+console.log(add("1", 2));   // "12"（文字列の連結になる）
+```
+
+TypeScriptでは、引数に型を書いておくことで、呼び出し方の間違いを見つけられます。
+
+```ts
+function add(a: number, b: number): number {
+  return a + b;
+}
+console.log(add(1));
+console.log(add("1", 2));
+```
+
+```error
+Expected 2 arguments, but got 1.
+（引数は2個必要ですが、1個しか渡されていません）
+
+Argument of type 'string' is not assignable to parameter of type 'number'.
+（型 'string' の引数を、型 'number' のパラメーターに割り当てることはできません）
+```
+
+戻り値の型も確かめてくれます。`number` を返すと宣言したのに、返し忘れた場合もエラーになります。
+
+```ts
+function double(n: number): number {
+  const result = n * 2;
+}
+```
+
+<TsPoint>
+関数の型（引数の型と戻り値の型）は、関数を作る人と使う人の間の**約束**です。
+約束が型で書かれているので、使う側は中身を読まなくても正しい呼び出し方がわかり、作る側は約束を守れているかを確かめられます。
+</TsPoint>

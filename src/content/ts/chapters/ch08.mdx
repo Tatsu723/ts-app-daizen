@@ -1,0 +1,157 @@
+## アロー関数
+
+関数は、`=>`（アロー）を使った短い書き方でも作れます。これを**アロー関数**といいます。
+
+```ts
+// function を使った書き方
+function add1(a: number, b: number): number {
+  return a + b;
+}
+
+// アロー関数を使った書き方
+const add2 = (a: number, b: number): number => {
+  return a + b;
+};
+
+console.log(add1(1, 2));
+console.log(add2(1, 2));
+```
+
+アロー関数は「関数という値を作って、変数に入れている」と考えるとわかりやすくなります。
+
+中身が `return` 1行だけのときは、`{ }` と `return` を省略できます。
+
+```ts
+const double = (n: number): number => n * 2;
+const isEven = (n: number): boolean => n % 2 === 0;
+
+console.log(double(5));
+console.log(isEven(5));
+```
+
+<Hint title="どちらを使う？">
+どちらで書いても基本的には同じように使えます。この教材では、名前の付いた大きめの関数は `function`、
+次に学ぶ「関数に渡す関数」のような短い関数はアロー関数で書くことが多くなります。
+</Hint>
+
+## スコープ
+
+変数が使える範囲を**スコープ**といいます。`{ }` の中で宣言した変数は、その `{ }` の中でしか使えません。
+
+```ts
+function calc(): void {
+  const secret: number = 42;
+  console.log(secret); // 関数の中なので使える
+}
+calc();
+console.log(secret); // 関数の外からは使えない
+```
+
+```error
+Cannot find name 'secret'.
+（'secret' という名前が見つかりません）
+```
+
+逆に、外側で宣言した変数は内側から使えます。
+
+```ts
+const taxRate: number = 0.1;
+
+function withTax(price: number): number {
+  return price + price * taxRate; // 外側の taxRate を使える
+}
+
+console.log(withTax(1000));
+```
+
+if 文や for 文の `{ }` も同じです。`for (let i = 0; ...)` の `i` は、for 文の外では使えません。
+
+<Note title="スコープがあるとうれしい理由">
+スコープのおかげで、関数の中では他の場所を気にせずに変数名を付けられます。
+`total` という名前を別々の関数で使っても、ぶつかることはありません。
+</Note>
+
+## 値としての関数
+
+TypeScriptでは、関数も数値や文字列と同じ**値**です。変数に入れたり、別の関数に渡したりできます。
+
+関数の型は `(引数: 型) => 戻り値の型` と書きます。
+
+```ts
+const square: (n: number) => number = (n) => n * n;
+
+console.log(square(4));
+```
+
+型注釈で引数の型が決まっているので、右側の `(n)` には型を書かなくても `number` だと推論されます。
+
+### 関数を引数に取る関数
+
+関数を引数として受け取る関数も作れます。
+
+```ts
+function repeat(times: number, action: (i: number) => void): void {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
+
+repeat(3, (i) => {
+  console.log(`${i}回目のこんにちは`);
+});
+```
+
+`repeat` は「何をするか」を引数 `action` として受け取り、それを `times` 回呼び出します。
+「繰り返す」という仕組みと、「何をするか」という中身を分けられるのがポイントです。
+この考え方は、第12章の配列メソッドで大活躍します。
+
+<Quiz
+  q="const f: (s: string) => number = (s) => s.length; のとき、f の型の意味として正しいのは？"
+  choices={["文字列を受け取って数値を返す関数", "数値を受け取って文字列を返す関数", "文字列と数値を受け取る関数"]}
+  answer={0}
+  explain="(引数: 型) => 戻り値の型 の形なので、string を受け取って number を返す関数です。"
+/>
+
+## デフォルト引数
+
+引数に `= 値` を書いておくと、呼び出すときにその引数を省略できます。省略したときは、その値が使われます。
+
+```ts
+function greet(name: string, greeting: string = "こんにちは"): string {
+  return `${greeting}、${name}さん`;
+}
+
+console.log(greet("佐藤"));
+console.log(greet("佐藤", "おはよう"));
+```
+
+デフォルト値から型が推論されるので、`greeting = "こんにちは"` のように型注釈を省略しても `string` になります。
+
+## TypeScriptならではのポイント
+
+関数を引数に渡すとき、渡す関数の形が間違っていても、JavaScriptでは実行するまでわかりません。
+
+```js
+function repeat(times, action) {
+  for (let i = 1; i <= times; i++) action(i);
+}
+repeat(3, "こんにちは"); // TypeError: action is not a function
+```
+
+TypeScriptでは、引数の関数の型と合わないものを渡すとエラーになります。
+
+```ts
+function repeat(times: number, action: (i: number) => void): void {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
+
+repeat(3, "こんにちは");
+repeat(3, (s: string) => console.log(s));
+```
+
+<TsPoint>
+「数値を受け取る関数を渡してね」という約束が型で書かれているので、文字列や、文字列を受け取る関数を渡すと止めてくれます。
+関数を渡すコードは複雑になりがちですが、型があれば安心して組み合わせられます。
+</TsPoint>

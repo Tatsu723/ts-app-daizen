@@ -1,0 +1,36 @@
+{
+  "name": "ts-app-daizen",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "verify": "tsx scripts/verify-exercises.ts",
+    "check:examples": "tsx scripts/check-examples.ts",
+    "check": "npm run typecheck && npm run verify && npm run check:examples",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@mdx-js/react": "^3.1.1",
+    "@monaco-editor/react": "4.7.0",
+    "monaco-editor": "0.52.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^7.9.0"
+  },
+  "devDependencies": {
+    "@mdx-js/rollup": "^3.1.1",
+    "@types/mdx": "^2.0.13",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.0",
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,235 @@
+## interface
+
+オブジェクトの形に名前を付ける方法として、`type` のほかに **`interface`** があります。
+
+```ts
+interface User {
+  name: string;
+  age: number;
+}
+
+const user: User = { name: "佐藤", age: 20 };
+console.log(user);
+```
+
+`type User = { ... }` とほぼ同じ意味です。`=` を書かないことに注意しましょう。
+
+### メソッドを持つ型
+
+オブジェクトのプロパティには関数も入れられます。オブジェクトに入った関数を**メソッド**といいます。
+
+```ts
+interface Greeter {
+  name: string;
+  greet(): string; // 引数なしで string を返すメソッド
+}
+
+const greeter: Greeter = {
+  name: "佐藤",
+  greet() {
+    return `こんにちは、${this.name}です`;
+  },
+};
+
+console.log(greeter.greet());
+```
+
+メソッドの中の `this` は、そのメソッドを持っているオブジェクト自身を指します。
+
+### extends で拡張する
+
+`extends` を使うと、既存の interface にプロパティを足した新しい interface を作れます。
+
+```ts
+interface Person {
+  name: string;
+}
+
+interface Student extends Person {
+  studentId: string;
+}
+
+const s: Student = { name: "鈴木", studentId: "S-001" };
+console.log(s);
+```
+
+## interface と type の使い分け
+
+`type` と `interface` は、オブジェクトの形を表す点ではほとんど同じです。主な違いは次のとおりです。
+
+- `type` は、ユニオン型（`"a" | "b"`）やリテラル型など、**オブジェクト以外の型**にも名前を付けられる
+- `interface` は、`extends` で拡張でき、次に学ぶ**クラスと組み合わせる**ときによく使われる
+
+<Hint title="この教材での使い分け">
+迷ったら、データの形やユニオン型には `type`、クラスが守るべき約束（「このメソッドを持つこと」）には `interface` を使いましょう。
+チームで開発するときは、どちらを使うかをそろえておくことが大切です。
+</Hint>
+
+## クラス
+
+**クラス**は、オブジェクトを作るための「設計図」です。データ（プロパティ）と、そのデータを扱う処理（メソッド）をひとまとめにできます。
+
+```ts
+class Counter {
+  count: number = 0;
+
+  increment(): void {
+    this.count++;
+  }
+
+  reset(): void {
+    this.count = 0;
+  }
+}
+
+const c = new Counter(); // 設計図からオブジェクトを作る
+c.increment();
+c.increment();
+console.log(c.count);
+c.reset();
+console.log(c.count);
+```
+
+- `class クラス名 { ... }` でクラスを宣言します。
+- `new クラス名()` で、クラスからオブジェクトを作ります。作られたオブジェクトを**インスタンス**といいます。
+- メソッドの中では、`this` でインスタンス自身のプロパティにアクセスします。
+
+### コンストラクタ
+
+インスタンスを作るときに値を受け取りたい場合は、**コンストラクタ**（`constructor`）を書きます。
+
+```ts
+class Book {
+  title: string;
+  price: number;
+
+  constructor(title: string, price: number) {
+    this.title = title;
+    this.price = price;
+  }
+
+  withTax(): number {
+    return Math.floor(this.price * 1.1);
+  }
+}
+
+const book = new Book("TypeScript入門", 2000);
+console.log(book.title, book.withTax());
+```
+
+`new Book("TypeScript入門", 2000)` と書くと、コンストラクタが呼び出され、引数の値がプロパティに入ります。
+
+### private と readonly
+
+プロパティの前に `private` を付けると、クラスの外からは読み書きできなくなります。
+`readonly` を付けると、コンストラクタ以外では書き換えられなくなります。
+
+```ts
+class BankAccount {
+  readonly owner: string;
+  private balance: number = 0;
+
+  constructor(owner: string) {
+    this.owner = owner;
+  }
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}
+
+const account = new BankAccount("佐藤");
+account.deposit(1000);
+console.log(account.getBalance());
+account.balance = 1000000; // エラー：クラスの外から書き換えられない
+```
+
+```error
+Property 'balance' is private and only accessible within class 'BankAccount'.
+```
+
+`balance` を直接書き換えられないので、「残高は `deposit` を通してしか増えない」というルールを守れます。
+
+<Quiz
+  q="クラスからインスタンスを作るときに使うキーワードは？"
+  choices={["new", "class", "this"]}
+  answer={0}
+  explain="new クラス名(引数) でインスタンスを作ります。"
+/>
+
+## implements
+
+`implements` を使うと、「このクラスは、この interface の約束を守る」と宣言できます。
+
+```ts
+interface Shape {
+  name: string;
+  area(): number;
+}
+
+class Rectangle implements Shape {
+  name: string = "長方形";
+  constructor(private width: number, private height: number) {}
+
+  area(): number {
+    return this.width * this.height;
+  }
+}
+
+class Circle implements Shape {
+  name: string = "円";
+  constructor(private radius: number) {}
+
+  area(): number {
+    return Math.PI * this.radius ** 2;
+  }
+}
+
+const shapes: Shape[] = [new Rectangle(3, 4), new Circle(1)];
+for (const s of shapes) {
+  console.log(`${s.name}: ${s.area().toFixed(2)}`);
+}
+```
+
+- `constructor(private width: number)` のように、コンストラクタの引数に `private` などを付けると、同じ名前のプロパティの宣言と代入をまとめて書けます。
+- `Shape[]` の配列には、`Shape` の約束を守るものなら、どのクラスのインスタンスでも入れられます。
+- `数値.toFixed(2)` は、小数点以下2桁の文字列にする機能です。
+
+## TypeScriptならではのポイント
+
+JavaScriptには interface がないので、「このクラスには `area` メソッドが必要」という約束を、コードで表せません。
+
+```js
+class Triangle {
+  // area を書き忘れた
+}
+const shapes = [new Triangle()];
+shapes[0].area(); // TypeError: shapes[0].area is not a function
+```
+
+TypeScriptでは、`implements` した interface のメソッドを書き忘れると、クラスを書いた時点でエラーになります。
+
+```ts
+interface Shape {
+  name: string;
+  area(): number;
+}
+
+class Triangle implements Shape {
+  name: string = "三角形";
+}
+```
+
+```error
+Class 'Triangle' incorrectly implements interface 'Shape'.
+  Property 'area' is missing in type 'Triangle' but required in type 'Shape'.
+```
+
+<TsPoint>
+interface は「このメソッドを持っていること」という約束です。約束を守っているかどうかを、TypeScriptがクラスごとに確かめてくれます。
+使う側は interface だけを知っていればよく、中身がどのクラスかを気にせずに扱えます。
+</TsPoint>

@@ -1,0 +1,182 @@
+## オブジェクト
+
+学生の名前・年齢・学部のように、**関連する複数の値**をまとめて扱いたいことがあります。
+そんなときは**オブジェクト**を使います。`{ }` の中に `名前: 値` の組を並べて書きます。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  faculty: "工学部",
+};
+
+console.log(student);
+console.log(student.name);
+console.log(student.age);
+```
+
+- `name: "佐藤花子"` の1組1組を**プロパティ**といいます。`name` がプロパティ名、`"佐藤花子"` が値です。
+- `オブジェクト.プロパティ名` で値を取り出せます。
+
+プロパティの値は書き換えられます。
+
+```ts
+const student = { name: "佐藤花子", age: 19 };
+student.age = 20;
+console.log(student);
+```
+
+## オブジェクトの型
+
+`student` にマウスを乗せると、次のような型が推論されているのがわかります。
+
+```text
+{ name: string; age: number; faculty: string; }
+```
+
+これが**オブジェクト型**です。「`name` は `string`、`age` は `number`…」という形を表しています。
+変数に型注釈として書くこともできます。
+
+```ts
+const student: { name: string; age: number } = {
+  name: "佐藤花子",
+  age: 19,
+};
+console.log(student.name);
+```
+
+## type で型に名前を付ける
+
+同じ形のオブジェクトをいくつも作るとき、毎回 `{ name: string; age: number }` と書くのは大変です。
+`type` を使うと、型に名前を付けられます。これを**型エイリアス**といいます。
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  faculty: string;
+};
+
+const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
+const taro: Student = { name: "鈴木太郎", age: 22, faculty: "文学部" };
+
+function introduce(s: Student): string {
+  return `${s.faculty}の${s.name}です（${s.age}歳）`;
+}
+
+console.log(introduce(hanako));
+console.log(introduce(taro));
+```
+
+- 型の名前は `Student` のように**大文字で始める**のが一般的です。
+- 関数の引数にも型の名前を使えるので、「学生を受け取る関数」だとひと目でわかります。
+
+`Student` 型の変数には、決めた形のオブジェクトしか入れられません。プロパティが足りなかったり、余計なプロパティがあったりするとエラーになります。
+
+```ts
+type Student = { name: string; age: number };
+
+const a: Student = { name: "佐藤" };
+const b: Student = { name: "鈴木", age: 20, club: "テニス" };
+```
+
+```error
+Property 'age' is missing in type '{ name: string; }' but required in type 'Student'.
+（型 '...' にはプロパティ 'age' がありませんが、型 'Student' では必須です）
+
+Object literal may only specify known properties, and 'club' does not exist in type 'Student'.
+（オブジェクトリテラルには既知のプロパティしか書けません。'club' は型 'Student' にありません）
+```
+
+## オブジェクトの配列
+
+オブジェクトも配列にまとめられます。型は `Student[]` のように書きます。
+
+```ts
+type Student = { name: string; score: number };
+
+const students: Student[] = [
+  { name: "佐藤", score: 82 },
+  { name: "鈴木", score: 67 },
+  { name: "高橋", score: 91 },
+];
+
+for (const s of students) {
+  console.log(`${s.name}: ${s.score}点`);
+}
+```
+
+アプリで扱うデータの多くは、このような「オブジェクトの配列」の形をしています。
+
+<Quiz
+  q="students[1].name の値はどれでしょう？（上のコードの students を使います）"
+  choices={["鈴木", "佐藤", "undefined"]}
+  answer={0}
+  explain="添字は 0 から始まるので、students[1] は2番目の { name: '鈴木', score: 67 } です。"
+/>
+
+## オプショナルプロパティ
+
+「あってもなくてもよい」プロパティは、名前のあとに `?` を付けます。これを**オプショナルプロパティ**といいます。
+
+```ts
+type User = {
+  name: string;
+  nickname?: string; // なくてもよい
+};
+
+const a: User = { name: "佐藤花子", nickname: "はなちゃん" };
+const b: User = { name: "鈴木太郎" };
+
+console.log(a.nickname);
+console.log(b.nickname);
+```
+
+`nickname` がないとき、`b.nickname` は `undefined` になります。
+そのため `nickname` の型は `string | undefined`（文字列か undefined）になります。この書き方は第10章・第11章でくわしく学びます。
+
+## readonly
+
+プロパティ名の前に `readonly` を付けると、あとから書き換えられなくなります。ID のように変わってはいけない値に使います。
+
+```ts
+type Book = {
+  readonly id: number;
+  title: string;
+};
+
+const book: Book = { id: 1, title: "TypeScript入門" };
+book.title = "TypeScript実践"; // OK
+book.id = 2; // エラー
+```
+
+```error
+Cannot assign to 'id' because it is a read-only property.
+（'id' は読み取り専用プロパティなので代入できません）
+```
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、プロパティ名を打ち間違えても `undefined` になるだけで、エラーになりません。
+
+```js
+const student = { name: "佐藤花子", age: 19 };
+console.log(`${student.nmae}さん`); // "undefinedさん"
+```
+
+TypeScriptは、オブジェクトの型からプロパティ名の間違いを見つけてくれます。
+
+```ts
+const student = { name: "佐藤花子", age: 19 };
+console.log(`${student.nmae}さん`);
+```
+
+```error
+Property 'nmae' does not exist on type '{ name: string; age: number; }'.
+（型 '{ name: string; age: number; }' にプロパティ 'nmae' は存在しません）
+```
+
+<TsPoint>
+オブジェクトの型がわかっているので、`student.` と打った時点でエディタが `name` と `age` を候補に出してくれます。
+「どんなプロパティがあったっけ？」と元のコードを探しに行く必要がなくなります。
+</TsPoint>

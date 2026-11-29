@@ -1,0 +1,131 @@
+## ファイルを分ける理由
+
+これまでは、1つのファイルにすべてのコードを書いてきました。しかしアプリが大きくなると、1つのファイルが何千行にもなってしまいます。
+
+そこで、コードを**役割ごとに別のファイル**に分けます。
+
+- 「計算の関数」「表示の関数」「型の定義」のように、関係のあるものをまとめられる
+- ファイル名を見れば、どこに何が書いてあるかがわかる
+- チームで開発するとき、別々のファイルを同時に編集できる
+
+分けたファイルの1つ1つを**モジュール**といいます。
+
+## export と import
+
+あるファイルで作った関数や変数を、別のファイルから使えるようにするには、**`export`**（公開）を付けます。
+使う側のファイルでは、**`import`**（読み込み）を書きます。
+
+```text
+math.ts                                main.ts
+┌───────────────────────────┐          ┌──────────────────────────────────┐
+│ export function add(...)  │ ───────▶ │ import { add } from "./math";    │
+│ export const PI = 3.14;   │          │ console.log(add(1, 2));          │
+└───────────────────────────┘          └──────────────────────────────────┘
+```
+
+```text
+// math.ts
+export function add(a: number, b: number): number {
+  return a + b;
+}
+
+export const TAX_RATE = 0.1;
+
+function secret(): void {} // export していないので、外からは使えない
+```
+
+```text
+// main.ts
+import { add, TAX_RATE } from "./math";
+
+console.log(add(1, 2));
+console.log(TAX_RATE);
+```
+
+- `import { 名前, 名前 } from "./ファイル名";` で、`export` されたものを読み込みます。
+- `"./math"` の `./` は「同じフォルダの」という意味です。拡張子の `.ts` は書きません。
+- `export` を付けていないもの（上の `secret`）は、ほかのファイルからは使えません。
+
+この教材の演習問題では、エディタの上の**タブ**でファイルを切り替えられます。章末の問題で実際に試してみましょう。
+
+<Hint title="モジュールのスコープ">
+モジュールの中で宣言した変数や関数は、`export` しない限りそのファイルの中だけで使えます（第8章のスコープと同じ考え方です）。
+別のファイルで同じ名前を使っても、ぶつかることはありません。
+</Hint>
+
+### 名前を変えて import する
+
+`as` を使うと、読み込むときに別の名前を付けられます（型アサーションの `as` とは別物です）。
+
+```text
+import { add as plus } from "./math";
+console.log(plus(1, 2));
+```
+
+## 型の export と import
+
+型も `export` / `import` できます。型だけを読み込むときは、**`import type`** と書くと「型だけを使う」ことがはっきりします。
+
+```text
+// types.ts
+export type User = { id: number; name: string };
+```
+
+```text
+// main.ts
+import type { User } from "./types";
+
+const user: User = { id: 1, name: "佐藤" };
+```
+
+`import type` で読み込んだものは型としてしか使えず、JavaScriptに変換するときには消えてなくなります。
+
+## default export
+
+1つのファイルで「これがメイン」というものが1つだけのときは、**`export default`** を使うこともできます。
+
+```text
+// greet.ts
+export default function greet(name: string): string {
+  return `こんにちは、${name}さん`;
+}
+```
+
+```text
+// main.ts
+import greet from "./greet"; // { } を付けずに、好きな名前で読み込める
+
+console.log(greet("佐藤"));
+```
+
+<Note title="この教材での方針">
+`export default` は、読み込む側で好きな名前を付けられる反面、名前がそろわなくなりがちです。
+この教材では、基本的に名前付きの `export` を使います（React のコンポーネントなど、慣習で `default` を使う場面もあります）。
+</Note>
+
+<Quiz
+  q="math.ts で export function add() と書いたとき、main.ts で正しく読み込める書き方は？"
+  choices={['import { add } from "./math";', 'import add from "./math";', 'import { add } from "math.ts";']}
+  answer={0}
+  explain="名前付き export は { } で読み込みます。同じフォルダのファイルは './' から書き、拡張子は省略します。"
+/>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、`export` されていない名前や、つづりを間違えた名前を `import` しても、実行するまで気づけないことがあります。
+
+TypeScriptでは、`import` した時点で「そのファイルにそんな名前は `export` されていない」とエラーになります。
+
+```text
+import { ad } from "./math";
+// Module '"./math"' has no exported member 'ad'. Did you mean 'add'?
+
+import { secret } from "./math";
+// Module '"./math"' declares 'secret' locally, but it is not exported.
+```
+
+<TsPoint>
+ファイルをまたいでも、型のチェックはつながっています。
+`math.ts` の関数の引数の型を変えると、それを使っている `main.ts` の呼び出し方の間違いも、すぐに見つかります。
+ファイルを分けても安心して変更できるのが、TypeScriptの大きな強みです。
+</TsPoint>

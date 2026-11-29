@@ -1,0 +1,142 @@
+## 配列とは
+
+**配列**は、複数の値を順番に並べて1つにまとめたものです。`[ ]` の中に値をカンマ区切りで書きます。
+
+```ts
+const scores: number[] = [72, 95, 88];
+const fruits: string[] = ["りんご", "みかん", "ぶどう"];
+
+console.log(scores);
+console.log(fruits);
+```
+
+配列の型は `要素の型[]` と書きます。`number[]` は「数値が並んだ配列」、`string[]` は「文字列が並んだ配列」です。
+
+## 添字で要素を取り出す
+
+配列の中の1つ1つの値を**要素**といいます。要素は `配列[番号]` で取り出せます。この番号を**添字**（インデックス）といいます。
+
+```ts
+const fruits: string[] = ["りんご", "みかん", "ぶどう"];
+
+console.log(fruits[0]);
+console.log(fruits[1]);
+console.log(fruits[2]);
+```
+
+<Warning title="添字は 0 から始まる">
+最初の要素は `fruits[1]` ではなく `fruits[0]` です。3つの要素があるとき、添字は `0`、`1`、`2` になります。
+</Warning>
+
+添字を使って、要素を書き換えることもできます。
+
+```ts
+const fruits: string[] = ["りんご", "みかん", "ぶどう"];
+fruits[1] = "バナナ";
+console.log(fruits);
+```
+
+`const` で宣言した配列でも、中身の要素は書き換えられます。`const` が禁止するのは「変数に別の配列を入れ直すこと」です（くわしくは第14章）。
+
+### 範囲外の添字
+
+存在しない添字を指定すると、エラーにはならず `undefined`（値がないことを表す特別な値）になります。
+
+```ts
+const fruits: string[] = ["りんご", "みかん", "ぶどう"];
+console.log(fruits[3]);
+```
+
+## length と push
+
+- `配列.length` … 要素の数
+- `配列.push(値)` … 配列の最後に要素を追加する
+
+```ts
+const todos: string[] = ["買い物"];
+console.log(todos.length);
+
+todos.push("掃除");
+todos.push("勉強");
+console.log(todos);
+console.log(todos.length);
+```
+
+最後の要素の添字は `length - 1` です。
+
+```ts
+const todos: string[] = ["買い物", "掃除", "勉強"];
+console.log(todos[todos.length - 1]);
+```
+
+<Quiz
+  q="const a: number[] = [10, 20, 30]; のとき、a[a.length - 1] の値は？"
+  choices={["30", "20", "undefined"]}
+  answer={0}
+  explain="a.length は 3 なので、a[2]（最後の要素）の 30 になります。"
+/>
+
+## for 文で配列を回す
+
+for 文と `length` を組み合わせると、配列のすべての要素を順番に処理できます。
+
+```ts
+const scores: number[] = [72, 95, 88];
+
+for (let i = 0; i < scores.length; i++) {
+  console.log(`${i + 1}番目: ${scores[i]}点`);
+}
+```
+
+条件が `i <= scores.length` ではなく `i < scores.length` であることに注意しましょう。
+
+## for...of で配列を回す
+
+添字が必要ないときは、**for...of 文**を使うともっと簡単に書けます。
+
+```ts
+const scores: number[] = [72, 95, 88];
+
+let total: number = 0;
+for (const score of scores) {
+  total += score;
+}
+console.log(`合計: ${total}`);
+```
+
+`for (const 変数 of 配列)` と書くと、配列の要素が先頭から1つずつ変数に入って繰り返されます。
+`score` の型にマウスを乗せると、`number` と推論されていることがわかります。
+
+<Hint title="どちらを使う？">
+添字（何番目か）が必要なら for 文、要素だけが必要なら for...of 文を使いましょう。
+for...of 文は、添字の数え間違いが起きないぶん安全です。
+</Hint>
+
+## TypeScriptならではのポイント
+
+JavaScriptの配列には、どんな値でも入ってしまいます。数値の配列にうっかり文字列が混ざると、合計の計算がおかしくなります。
+
+```js
+const prices = [100, 250];
+prices.push("380");
+let total = 0;
+for (const p of prices) total += p;
+console.log(total); // "350380"（途中から文字列の連結になる）
+```
+
+TypeScriptでは、`number[]` の配列に文字列を入れようとするとエラーになります。
+
+```ts
+const prices: number[] = [100, 250];
+prices.push("380");
+```
+
+```error
+Argument of type 'string' is not assignable to parameter of type 'number'.
+（型 'string' の引数を、型 'number' のパラメーターに割り当てることはできません）
+```
+
+<TsPoint>
+配列の型を決めておけば、「この配列の要素は必ず数値」と信じて計算できます。
+for...of で取り出した要素の型も自動で `number` になるので、そのあとのコードでも型の助けが続きます。
+</TsPoint>

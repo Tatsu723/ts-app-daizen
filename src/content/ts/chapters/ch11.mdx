@@ -1,0 +1,163 @@
+## 値がないことを表す null と undefined
+
+「まだ決まっていない」「見つからなかった」のように、**値がない**ことを表したい場面はよくあります。
+JavaScript / TypeScript には、そのための特別な値が2つあります。
+
+- `undefined` … 値が**まだ入っていない**ことを表す。存在しない添字やプロパティを読むと、この値になる
+- `null` … 値が**ない**ことを、意図的に表す
+
+```ts
+const fruits: string[] = ["りんご"];
+console.log(fruits[5]);
+
+type User = { name: string; nickname?: string };
+const user: User = { name: "佐藤" };
+console.log(user.nickname);
+
+let selected: string | null = null; // まだ何も選ばれていない
+console.log(selected);
+selected = "みかん";
+console.log(selected);
+```
+
+<Note title="どちらを使う？">
+2つの違いは小さく、実務でも混ざって使われます。この教材では、
+「オプショナルプロパティや見つからなかった結果」は `undefined`、
+「意図的に空にしておく値」は `null` を使います。
+</Note>
+
+## 値がないかもしれないことを型で表す
+
+TypeScriptでは、`null` や `undefined` になるかもしれない値を、ユニオン型で表します。
+
+```ts
+let nickname: string | undefined;
+let selectedId: number | null = null;
+```
+
+ふつうの `string` 型の変数には、`null` や `undefined` を入れられません。
+
+```ts
+let userName: string = null;
+```
+
+```error
+Type 'null' is not assignable to type 'string'.
+```
+
+逆に、`string | null` の値は、そのまま `string` として使えません。
+
+```ts
+function greet(name: string | null): string {
+  return `こんにちは、${name.toUpperCase()}さん`;
+}
+```
+
+```error
+'name' is possibly 'null'.
+（'name' は null の可能性があります）
+```
+
+第10章と同じように、**絞り込み**をすれば使えるようになります。
+
+```ts
+function greet(name: string | null): string {
+  if (name === null) {
+    return "こんにちは、ゲストさん";
+  }
+  // ここでは name は string
+  return `こんにちは、${name.toUpperCase()}さん`;
+}
+
+console.log(greet("hanako"));
+console.log(greet(null));
+```
+
+## オプショナルチェーン ?.
+
+`a?.b` と書くと、「`a` が `null` か `undefined` なら `undefined`、そうでなければ `a.b`」になります。
+これを**オプショナルチェーン**といいます。
+
+```ts
+type Profile = { bio: string };
+type User = { name: string; profile?: Profile };
+
+const a: User = { name: "佐藤", profile: { bio: "TypeScriptを勉強中" } };
+const b: User = { name: "鈴木" };
+
+console.log(a.profile?.bio);
+console.log(b.profile?.bio);
+```
+
+`b.profile` は `undefined` なので、`b.profile.bio` と書くとエラーになりますが、`?.` なら安全に `undefined` が返ります。
+
+## Null合体演算子 ??
+
+`a ?? b` と書くと、「`a` が `null` か `undefined` なら `b`、そうでなければ `a`」になります。
+**既定値**（値がないときに代わりに使う値）を決めるときに便利です。
+
+```ts
+type User = { name: string; nickname?: string };
+
+function displayName(user: User): string {
+  return user.nickname ?? user.name;
+}
+
+console.log(displayName({ name: "佐藤花子", nickname: "はなちゃん" }));
+console.log(displayName({ name: "鈴木太郎" }));
+```
+
+`?.` と `??` を組み合わせると、「なければ既定値」を短く書けます。
+
+```ts
+type User = { name: string; profile?: { bio: string } };
+const user: User = { name: "鈴木" };
+
+console.log(user.profile?.bio ?? "自己紹介は未登録です");
+```
+
+<Warning title="|| との違い">
+`a || b` も似た使い方をされますが、`||` は `0` や `""`（空文字列）、`false` のときも `b` になってしまいます。
+
+```ts
+const volume: number = 0;
+console.log(volume || 50); // 50（0 が「値がない」扱いされてしまう）
+console.log(volume ?? 50); // 0
+```
+
+既定値を決めるときは `??` を使いましょう。
+</Warning>
+
+<Quiz
+  q="const x: number | undefined = undefined; のとき、x ?? 10 の値は？"
+  choices={["10", "undefined", "0"]}
+  answer={0}
+  explain="x が undefined なので、?? の右側の 10 になります。"
+/>
+
+## TypeScriptならではのポイント
+
+JavaScriptで最もよく見るエラーの1つが、`undefined` のプロパティを読もうとしたときのエラーです。
+
+```js
+const user = { name: "鈴木" };
+console.log(user.profile.bio);
+// TypeError: Cannot read properties of undefined (reading 'bio')
+```
+
+TypeScriptは、「`profile` はないかもしれない」ことを型で知っているので、書いた時点で止めてくれます。
+
+```ts
+type User = { name: string; profile?: { bio: string } };
+const user: User = { name: "鈴木" };
+console.log(user.profile.bio);
+```
+
+```error
+'user.profile' is possibly 'undefined'.
+```
+
+<TsPoint>
+「値がないかもしれない」ことを型に書いておけば、その場合の処理を書き忘れることがなくなります。
+`?.` と `??` は、TypeScriptのこのチェックと組み合わせて使うことで、本当の力を発揮します。
+</TsPoint>

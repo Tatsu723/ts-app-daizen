@@ -1,0 +1,193 @@
+## 例外を投げる
+
+プログラムを書いていると、「このまま処理を続けるとおかしなことになる」場面があります。
+たとえば、年齢に `-5` が渡されたり、0 で割り算しようとしたりしたときです。
+
+そんなときは、`throw` で**例外**（エラー）を投げて、処理を止めます。
+
+```ts
+function divide(a: number, b: number): number {
+  if (b === 0) {
+    throw new Error("0で割ることはできません");
+  }
+  return a / b;
+}
+
+console.log(divide(10, 2));
+console.log(divide(1, 0));
+console.log("ここは実行されない");
+```
+
+- `new Error("メッセージ")` で、エラーを表すオブジェクトを作ります。
+- `throw` すると、その場で関数が終わり、さらに呼び出し元へとエラーが伝わっていきます。
+- 誰も受け止めなければ、プログラム全体が止まります。
+
+## try / catch で受け止める
+
+投げられた例外は、`try` / `catch` で受け止められます。
+
+```ts
+function divide(a: number, b: number): number {
+  if (b === 0) {
+    throw new Error("0で割ることはできません");
+  }
+  return a / b;
+}
+
+try {
+  console.log(divide(10, 2));
+  console.log(divide(1, 0));
+  console.log("ここは実行されない");
+} catch (error) {
+  console.log("エラーが起きました");
+} 
+
+console.log("プログラムは続きます");
+```
+
+- `try { ... }` の中で例外が起きると、残りの処理を飛ばして `catch { ... }` に移ります。
+- 例外を受け止めたので、プログラムは止まらずに続きます。
+
+### finally
+
+`finally { ... }` は、例外が起きても起きなくても**必ず最後に実行**されます。後片付けの処理に使います。
+
+```ts
+try {
+  console.log("処理を開始");
+  throw new Error("失敗しました");
+} catch (error) {
+  console.log("エラーを処理");
+} finally {
+  console.log("後片付け（必ず実行される）");
+}
+```
+
+## catch した値は unknown
+
+`catch (error)` の `error` の型にマウスを乗せると、`unknown` になっています。
+
+JavaScriptでは、`throw "文字列"` や `throw 42` のように、**どんな値でも投げられる**からです。
+TypeScriptは「何が飛んでくるかわからない」ことを正直に `unknown` で表しています。
+
+```ts
+try {
+  throw new Error("ファイルが見つかりません");
+} catch (error) {
+  console.log(error.message); // エラー：error は unknown
+}
+```
+
+```error
+'error' is of type 'unknown'.
+```
+
+第17章で学んだように、`unknown` は絞り込んでから使います。`Error` かどうかは `instanceof` で調べられます。
+
+```ts
+try {
+  throw new Error("ファイルが見つかりません");
+} catch (error) {
+  if (error instanceof Error) {
+    console.log(`エラー: ${error.message}`);
+  } else {
+    console.log("予期しないエラー");
+  }
+}
+```
+
+`値 instanceof クラス` は、値がそのクラスのインスタンスかどうかを調べる式で、`typeof` と同じように絞り込みに使えます。
+
+### 独自のエラークラス
+
+`Error` を `extends` して、エラーの種類ごとにクラスを作ることもできます。
+
+```ts
+class ValidationError extends Error {
+  constructor(public field: string, message: string) {
+    super(message); // 親クラス Error のコンストラクタを呼ぶ
+    this.name = "ValidationError";
+  }
+}
+
+function checkAge(age: number): void {
+  if (age < 0) {
+    throw new ValidationError("age", "年齢は0以上にしてください");
+  }
+}
+
+try {
+  checkAge(-1);
+} catch (error) {
+  if (error instanceof ValidationError) {
+    console.log(`${error.field} の入力エラー: ${error.message}`);
+  }
+}
+```
+
+<Quiz
+  q="try の中で例外が起きなかったとき、実行されないのはどれ？"
+  choices={["catch の中", "try の残りの処理", "finally の中"]}
+  answer={0}
+  explain="catch は例外が起きたときだけ実行されます。finally は例外の有無にかかわらず必ず実行されます。"
+/>
+
+## エラーを型で表現する
+
+例外には弱点があります。関数の型を見ただけでは、**その関数が例外を投げるかどうかがわからない**のです。
+
+```text
+function divide(a: number, b: number): number
+```
+
+この型からは「0 のときに例外を投げる」ことは読み取れず、`try` / `catch` を書き忘れても型エラーになりません。
+
+そこで、失敗する可能性を**戻り値の型**で表す方法があります。第15章の判別可能なユニオンを使います。
+
+```ts
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string };
+
+function safeDivide(a: number, b: number): Result<number> {
+  if (b === 0) {
+    return { ok: false, error: "0で割ることはできません" };
+  }
+  return { ok: true, value: a / b };
+}
+
+const r = safeDivide(10, 0);
+if (r.ok) {
+  console.log(`結果: ${r.value}`);
+} else {
+  console.log(`失敗: ${r.error}`);
+}
+```
+
+- 戻り値の型 `Result<number>` を見るだけで、「失敗するかもしれない」ことがわかります。
+- `r.value` は `r.ok` が `true` のときにしか使えないので、**失敗の処理を書き忘れることがありません**。
+
+<Hint title="どちらを使う？">
+「起きるはずのない、プログラムのバグ」には例外を、「入力の間違いや通信の失敗など、普通に起こりうる失敗」には Result 型を使う、という使い分けがよく行われます。
+この `Result` の考え方は、周辺知識編で学ぶ Rust の `Result` 型と同じです。
+</Hint>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、`catch` した値を何も考えずに使ってしまいがちです。投げられたのが `Error` でなかった場合、エラー処理の中で新たなエラーが起きます。
+
+```js
+try {
+  throw "失敗"; // 文字列を投げている
+} catch (error) {
+  console.log(error.message.toUpperCase()); // TypeError: Cannot read properties of undefined
+}
+```
+
+TypeScriptでは `error` が `unknown` なので、`instanceof` などで確かめない限り、プロパティを使えません。
+
+<TsPoint>
+TypeScriptは「何が投げられるかわからない」ことを `unknown` で表し、確かめてから使うことを求めます。
+さらに Result 型を使えば、失敗の可能性そのものを関数の型に書いておけます。
+「エラーを型で表す」ことで、エラー処理の書き忘れを防げます。
+</TsPoint>

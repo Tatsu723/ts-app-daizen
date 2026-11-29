@@ -87,7 +87,7 @@ function Footer() {
           {firstTs && <Link to={chapterPath(firstTs)}>TypeScript編を始める</Link>}
         </nav>
         <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
-        <p className="footer-copy">© {new Date().getFullYear()} TypeScriptから始めるアプリ開発大全</p>
+        <p className="footer-copy">© {new Date().getFullYear()} Tatsu723</p>
       </div>
     </footer>
   );

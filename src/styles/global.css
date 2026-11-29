@@ -189,6 +189,61 @@ pre {
 .app-main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-h));
+}
+.app-content {
+  flex: 1;
+}
+
+/* ---------- フッター ---------- */
+
+.app-footer {
+  border-top: 1px solid var(--c-border);
+  background: var(--c-bg-soft);
+  color: var(--c-muted);
+  font-size: 13px;
+}
+.footer-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  align-items: center;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.footer-brand .brand-mark {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-self: end;
+}
+.footer-links a {
+  color: var(--c-muted);
+  text-decoration: none;
+}
+.footer-links a:hover {
+  color: var(--c-primary);
+  text-decoration: underline;
+}
+.footer-note,
+.footer-copy {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 /* ---------- 目次（サイドバー） ---------- */
@@ -1080,5 +1135,12 @@ pre {
   }
   .compare {
     grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+  }
+  .footer-links {
+    justify-self: start;
   }
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Files } from '../content/types';
 import { monaco } from '../runtime/monaco';
 import type { NamedModel } from '../runtime/session';
+import { useTheme } from '../theme/store';
 
 type Props = {
   /** モデルの URI の土台。問題ごとに一意にする（例: file:///exercises/ch07-1/） */
@@ -20,6 +21,7 @@ const LINE_HEIGHT = 20;
  * import を解決できるように、表示していないファイルのモデルも常に作っておく。
  */
 export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Props) {
+  const theme = useTheme();
   const [models, setModels] = useState<NamedModel[] | null>(null);
   const [active, setActive] = useState(0);
   const [lines, setLines] = useState(() => Math.max(...Object.values(files).map((c) => c.split('\n').length)));
@@ -78,6 +80,7 @@ export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Pro
             height="100%"
             path={current.model.uri.toString()}
             language="typescript"
+            theme={theme === 'dark' ? 'vs-dark' : 'vs'}
             keepCurrentModel
             options={{
               readOnly,

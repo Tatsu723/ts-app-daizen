@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // 描画前にテーマを決めて、白→黒のちらつきを防ぐ（src/theme/store.ts と同じ判定）
+      try {
+        var t = localStorage.getItem('ts-daizen:theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <title>TypeScriptから始めるアプリ開発大全</title>
   </head>
   <body>

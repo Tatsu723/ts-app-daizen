@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
 import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
+import { toggleTheme, useTheme } from '../theme/store';
 
 export function Layout({ sidebar = true }: { sidebar?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,7 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
           <span className="brand-mark">TS</span> TypeScriptから始めるアプリ開発大全
         </Link>
         <OverallProgress />
+        <ThemeToggle />
       </header>
       <div className="app-body">
         {sidebar && (
@@ -55,6 +57,16 @@ function OverallProgress() {
       </div>
       <span>{percent}%</span>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const theme = useTheme();
+  const label = theme === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
+  return (
+    <button className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
+      {theme === 'dark' ? '☀' : '☾'}
+    </button>
   );
 }
 

@@ -3,6 +3,16 @@ import { Link } from 'react-router';
 import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
 import { chapterStatus, progress, useProgress } from '../progress/store';
 import { StatusIcon, useTsProgress } from './Layout';
+import { CountUp, Marquee, Reveal, SplitText } from '../components/Motion';
+
+const STACK = ['TypeScript', 'React', 'Vite', 'Hono', 'Drizzle', 'Cloudflare', 'Tauri', 'Rust', 'Node.js', 'Git'];
+
+const CONCEPTS = [
+  ['環境構築なしで始める', 'TypeScript編はブラウザだけで完結。Node.js やターミナルは周辺知識編で導入します。'],
+  ['型は最初から書く', '変数の章から型注釈を入れます。型エラーは、間違いを教えてくれる味方です。'],
+  ['技術は1〜2個に絞る', 'TypeScript / React + Vite / Hono / Drizzle / Cloudflare / Tauri の一本道で学べます。'],
+  ['学んだことが次につながる', 'Webアプリ編で作った画面をTauriでアプリ化し、型の考え方をRustで再確認します。'],
+] as const;
 
 export function HomePage() {
   const p = useProgress();
@@ -19,7 +29,11 @@ export function HomePage() {
   return (
     <div className="home">
       <section className="hero">
-        <h1>TypeScriptから始めるアプリ開発大全</h1>
+        <h1>
+          <SplitText text="TypeScriptから始める" />
+          <br />
+          <SplitText text="アプリ開発大全" className="accent" />
+        </h1>
         <HubNav resumePath={chapterPath(resume)} percent={percent} />
         <p className="lead">
           TypeScriptを軸に、Webアプリ・データベース・ネイティブアプリまで作れるようになるための学習アプリです。
@@ -30,7 +44,7 @@ export function HomePage() {
             <div style={{ width: `${percent}%` }} />
           </div>
           <div className="hero-progress-text">
-            TypeScript編 <strong>{percent}%</strong>（{done} / {total} 章 完了）
+            TypeScript編 <strong><CountUp value={percent} />%</strong>（{done} / {total} 章 完了）
           </div>
         </div>
         <Link className="btn primary big" to={chapterPath(resume)}>
@@ -38,29 +52,42 @@ export function HomePage() {
         </Link>
       </section>
 
+      <section className="stats" aria-label="この教材の規模">
+        <div>
+          <strong><CountUp value={total} /></strong>
+          <span>TypeScript編の章</span>
+        </div>
+        <div>
+          <strong><CountUp value={allChapters.length} /></strong>
+          <span>全体の章数</span>
+        </div>
+        <div>
+          <strong><CountUp value={editions.reduce((n, e) => n + e.parts.length, 0)} /></strong>
+          <span>部（分野）</span>
+        </div>
+        <div>
+          <strong><CountUp value={0} /></strong>
+          <span>必要な環境構築</span>
+        </div>
+      </section>
+
+      <Marquee items={STACK} label="この教材で扱う技術" />
+
       <section className="concepts">
-        <div>
-          <h3>環境構築なしで始める</h3>
-          <p>TypeScript編はブラウザだけで完結。Node.js やターミナルは周辺知識編で導入します。</p>
-        </div>
-        <div>
-          <h3>型は最初から書く</h3>
-          <p>変数の章から型注釈を入れます。型エラーは、間違いを教えてくれる味方です。</p>
-        </div>
-        <div>
-          <h3>技術は1〜2個に絞る</h3>
-          <p>TypeScript / React + Vite / Hono / Drizzle / Cloudflare / Tauri の一本道で学べます。</p>
-        </div>
-        <div>
-          <h3>学んだことが次につながる</h3>
-          <p>Webアプリ編で作った画面をTauriでアプリ化し、型の考え方をRustで再確認します。</p>
-        </div>
+        {CONCEPTS.map(([title, body], i) => (
+          <Reveal key={title} delay={i * 80}>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </Reveal>
+        ))}
       </section>
 
       {editions.map((ed) => (
         <section key={ed.id} id={`edition-${ed.id}`} className="edition-overview">
-          <h2>{ed.title}</h2>
-          <p>{ed.description}</p>
+          <Reveal>
+            <h2>{ed.title}</h2>
+            <p>{ed.description}</p>
+          </Reveal>
           <div className="part-grid">
             {ed.parts.map((part, i) => (
               <div key={part.title} id={`part-${ed.id}-${i}`} className="part-card">

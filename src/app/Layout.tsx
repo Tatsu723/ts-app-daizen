@@ -34,7 +34,10 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
           </>
         )}
         <main className="app-main">
-          <Outlet />
+          <div className="app-content">
+            <Outlet />
+          </div>
+          <Footer />
         </main>
       </div>
     </div>
@@ -67,6 +70,26 @@ function ThemeToggle() {
     <button className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
       {theme === 'dark' ? '☀' : '☾'}
     </button>
+  );
+}
+
+function Footer() {
+  const firstTs = allChapters.find((c) => c.edition === 'ts');
+  return (
+    <footer className="app-footer">
+      <div className="footer-inner">
+        <div className="footer-brand">
+          <span className="brand-mark">TS</span>
+          <span>TypeScriptから始めるアプリ開発大全</span>
+        </div>
+        <nav className="footer-links" aria-label="フッター">
+          <Link to="/">トップ</Link>
+          {firstTs && <Link to={chapterPath(firstTs)}>TypeScript編を始める</Link>}
+        </nav>
+        <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
+        <p className="footer-copy">© {new Date().getFullYear()} Tatsu723</p>
+      </div>
+    </footer>
   );
 }
 

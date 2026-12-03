@@ -1,3 +1,8 @@
+import figCh05IfElseFlow from '../figures/ch05-if-else-flow.png';
+import figCh05EvalLogical from '../figures/ch05-eval-logical.png';
+import figCh05WhileFlow from '../figures/ch05-while-flow.png';
+import figCh05ForFlow from '../figures/ch05-for-flow.png';
+
 ## if 文で条件分岐する
 
 これまでのプログラムは、上から順にすべての行を実行していました。
@@ -31,6 +36,8 @@ if (score >= 80) {
 ```
 
 条件は**上から順に**調べられ、最初に `true` になったところだけが実行されます。
+
+<Figure src={figCh05IfElseFlow} alt="if・else if・else の流れ図。score が 75 のときは score >= 80 が false、score >= 60 が true になり B が出力される" width={820} height={640} />
 
 ## 比較演算子
 
@@ -72,6 +79,8 @@ if (!hasTicket) {
   console.log("チケットを買ってください");
 }
 ```
+
+<Figure src={figCh05EvalLogical} alt="age >= 18 && hasTicket が、20 >= 18 && true、true && true と評価されて true になる様子" width={900} height={600} />
 
 <Quiz
   q="age が 15 のとき、age >= 13 && age < 20 の結果は？"
@@ -117,6 +126,8 @@ while (n <= 5) {
 console.log("おわり");
 ```
 
+<Figure src={figCh05WhileFlow} alt="while 文の流れ図。n <= 5 が true の間 console.log(n) と n = n + 1 をくり返し、false になったら抜ける" width={820} height={700} />
+
 <Warning title="無限ループに注意">
 `n = n + 1` を書き忘れると、条件がずっと `true` のままになり、プログラムが終わらなくなります（**無限ループ**）。
 この教材のエディタでは、3秒たっても終わらない場合は自動で実行を止めます。
@@ -134,6 +145,8 @@ for (let i = 1; i <= 5; i++) {
 
 `for (はじめ; 条件; 毎回の最後にすること)` の3つを `;` で区切って書きます。
 `i++` は `i = i + 1` の短い書き方です。
+
+<Figure src={figCh05ForFlow} alt="for 文の3つの部分（はじめ・条件・毎回の最後）とくり返す処理の対応と、その流れ図" width={1040} height={700} />
 
 <EvalSteps
   title="for (let i = 1; i <= 3; i++) の動き"

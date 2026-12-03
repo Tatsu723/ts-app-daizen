@@ -1,3 +1,5 @@
+import figCh21ExportImport from '../figures/ch21-export-import.png';
+
 ## ファイルを分ける理由
 
 これまでは、1つのファイルにすべてのコードを書いてきました。しかしアプリが大きくなると、1つのファイルが何千行にもなってしまいます。
@@ -15,13 +17,7 @@
 あるファイルで作った関数や変数を、別のファイルから使えるようにするには、**`export`**（公開）を付けます。
 使う側のファイルでは、**`import`**（読み込み）を書きます。
 
-```text
-math.ts                                main.ts
-┌───────────────────────────┐          ┌──────────────────────────────────┐
-│ export function add(...)  │ ───────▶ │ import { add } from "./math";    │
-│ export const PI = 3.14;   │          │ console.log(add(1, 2));          │
-└───────────────────────────┘          └──────────────────────────────────┘
-```
+<Figure src={figCh21ExportImport} alt="math.ts で export した add と TAX_RATE を main.ts で import して使う図。export していない secret は使えない" width={1100} height={410} />
 
 ```text
 // math.ts

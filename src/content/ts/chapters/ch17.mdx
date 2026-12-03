@@ -1,3 +1,5 @@
+import figCh17UnknownAny from '../figures/ch17-unknown-any.png';
+
 ## any：型チェックをやめる型
 
 **`any`** は「どんな値でもよい」という型です。`any` 型の値には、TypeScriptは一切チェックをしません。
@@ -37,6 +39,8 @@ console.log(upper);
 
 「何が入っているかわからない値」には、`any` の代わりに **`unknown`** を使いましょう。
 `unknown` も何でも入れられる型ですが、**絞り込みをするまで使えない**のが `any` との違いです。
+
+<Figure src={figCh17UnknownAny} alt="unknown は number・string・boolean・object すべてを含むが、typeof で絞り込むまで使えない。any は型チェックをやめる型" width={1150} height={470} />
 
 ```ts
 const value: unknown = JSON.parse('"こんにちは"');

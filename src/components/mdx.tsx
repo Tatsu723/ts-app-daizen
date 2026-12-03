@@ -117,6 +117,19 @@ export function EvalSteps({ title = '評価の順番', steps }: { title?: string
   );
 }
 
+/* ---------- 図（Figma で作成。PNG は2倍の解像度で書き出し、width / height は等倍のサイズ） ---------- */
+
+type FigureProps = { src: string; alt: string; caption?: string; width?: number; height?: number };
+
+export function Figure({ src, alt, caption, width, height }: FigureProps) {
+  return (
+    <figure className="figure">
+      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
 /* ---------- Markdown 要素の差し替え ---------- */
 
 type CodeElement = ReactElement<{ className?: string; children?: ReactNode }>;
@@ -152,4 +165,5 @@ export const mdxComponents: MDXComponents = {
   ErrorMessage,
   Quiz,
   EvalSteps,
+  Figure,
 };

@@ -1,222 +1,200 @@
-import figCh15DiscriminatedUnion from '../figures/ch15-discriminated-union.png';
+import figCh15CopyVsReference from '../figures/ch15-copy-vs-reference.png';
 
-## 形の違うデータを1つの型で表す
+## コピーと共有
 
-円と長方形の面積を求めるプログラムを考えます。円には「半径」、長方形には「幅と高さ」が必要で、データの形が違います。
-
-1つの型にすべてのプロパティを詰め込むと、どうなるでしょうか。
+数値や文字列を別の変数に代入すると、**値がコピー**されます。コピーしたあとで片方を変えても、もう片方は変わりません。
 
 ```ts
-type Shape = {
-  kind: string;
-  radius?: number;
-  width?: number;
-  height?: number;
-};
-
-const s: Shape = { kind: "circle", width: 10 }; // 円なのに width？ 半径がない？
-console.log(s);
-```
-
-「円なのに半径がない」「円なのに幅がある」といった、ありえないデータも作れてしまいます。
-
-## 判別可能なユニオン
-
-そこで、**形ごとに別の型**を作り、ユニオン型でまとめます。それぞれの型に、種類を表す共通のプロパティ（**タグ**）を付けておくのがポイントです。
-
-```ts
-type Circle = { kind: "circle"; radius: number };
-type Rect = { kind: "rect"; width: number; height: number };
-type Shape = Circle | Rect;
-
-const a: Shape = { kind: "circle", radius: 5 };
-const b: Shape = { kind: "rect", width: 3, height: 4 };
-const c: Shape = { kind: "circle", width: 10 }; // エラー
+let a: number = 10;
+let b: number = a; // 値がコピーされる
+b = 20;
 console.log(a, b);
 ```
 
-`kind` はリテラル型（`"circle"` や `"rect"`）なので、`kind: "circle"` なら `radius` が必要、と型で決まります。
-このように、タグで種類を見分けられるユニオン型を**判別可能なユニオン**（タグ付きユニオン）といいます。
-
-<Figure src={figCh15DiscriminatedUnion} alt="Shape = Circle | Rect の2つの型がタグ kind を持ち、switch (shape.kind) で型が絞り込まれる図" width={1080} height={440} />
-
-## タグで絞り込む
-
-タグを調べると、TypeScriptはそれがどの型なのかを判断して、**絞り込み**をしてくれます。
+ところが、オブジェクトや配列では様子が違います。
 
 ```ts
-type Circle = { kind: "circle"; radius: number };
-type Rect = { kind: "rect"; width: number; height: number };
-type Shape = Circle | Rect;
+type User = { name: string; age: number };
 
-function area(shape: Shape): number {
-  if (shape.kind === "circle") {
-    // ここでは shape は Circle
-    return Math.PI * shape.radius ** 2;
-  }
-  // ここでは shape は Rect
-  return shape.width * shape.height;
-}
+const original: User = { name: "佐藤", age: 20 };
+const copy: User = original;
+copy.age = 99;
 
-console.log(area({ kind: "circle", radius: 1 }));
-console.log(area({ kind: "rect", width: 3, height: 4 }));
+console.log(original);
+console.log(copy);
 ```
 
-if 文の中で `shape.width` と書こうとすると、`Circle` には `width` がないのでエラーになります。
-種類ごとに、**その種類にあるプロパティだけ**を使えるのです。
+`copy` を変えたのに、`original` まで変わってしまいました。
+オブジェクトや配列を代入したときは、中身がコピーされるのではなく、**同じオブジェクトを指す「参照」が共有**されるからです。
 
-switch 文でも同じように絞り込めます。種類が多いときは switch 文のほうが読みやすくなります。
+<Figure src={figCh15CopyVsReference} alt="数値は別々の箱にコピーされるが、オブジェクトは original と copy が同じオブジェクトを参照する図" width={1150} height={480} />
+
+数値・文字列・真偽値・`null`・`undefined` のような値を**プリミティブ**、オブジェクトや配列を**参照型**と呼ぶこともあります。
+
+### === で比べると
+
+`===` でオブジェクトを比べると、「中身が同じか」ではなく「**同じオブジェクトか**」が調べられます。
 
 ```ts
-type Shape =
-  | { kind: "circle"; radius: number }
-  | { kind: "rect"; width: number; height: number }
-  | { kind: "square"; size: number };
+const a = { x: 1 };
+const b = { x: 1 };
+const c = a;
 
-function describe(shape: Shape): string {
-  switch (shape.kind) {
-    case "circle":
-      return `半径${shape.radius}の円`;
-    case "rect":
-      return `${shape.width}×${shape.height}の長方形`;
-    case "square":
-      return `一辺${shape.size}の正方形`;
-  }
+console.log(a === b); // 中身は同じだが、別のオブジェクト
+console.log(a === c); // 同じオブジェクト
+```
+
+### 関数に渡したときも共有される
+
+関数にオブジェクトを渡すと、関数の中でも同じオブジェクトが共有されます。関数の中で書き換えると、呼び出し元のオブジェクトも変わります。
+
+```ts
+type Cart = { items: string[] };
+
+function addApple(cart: Cart): void {
+  cart.items.push("りんご"); // 引数のオブジェクトを書き換えている
 }
 
-console.log(describe({ kind: "square", size: 2 }));
+const myCart: Cart = { items: ["パン"] };
+addApple(myCart);
+console.log(myCart); // 呼び出し元も変わっている
 ```
+
+意図せず元のデータを変えてしまうと、見つけにくいバグになります。
+
+## スプレッド構文でコピーする
+
+`...`（**スプレッド構文**）を使うと、配列やオブジェクトの中身を展開して、新しい配列・オブジェクトを作れます。
+
+```ts
+const nums: number[] = [1, 2, 3];
+const copied: number[] = [...nums];      // 配列のコピー
+const added: number[] = [...nums, 4, 5]; // 要素を追加したコピー
+
+copied.push(100);
+console.log(nums, copied, added);
+```
+
+オブジェクトも同じようにコピーできます。あとに書いたプロパティで上書きできるのがポイントです。
+
+```ts
+type User = { name: string; age: number };
+const original: User = { name: "佐藤", age: 20 };
+
+const older: User = { ...original, age: 21 }; // age だけ変えたコピー
+
+console.log(original);
+console.log(older);
+```
+
+<Warning title="コピーは1段階だけ">
+スプレッド構文のコピーは**浅いコピー**です。オブジェクトの中にさらにオブジェクトや配列があると、その中身は共有されたままになります。
+
+```ts
+const a = { name: "佐藤", tags: ["学生"] };
+const b = { ...a };
+b.tags.push("社会人");
+console.log(a.tags); // a の tags も変わってしまう
+```
+
+入れ子になったデータを変えるときは、変えたい部分も `{ ...a, tags: [...a.tags, "社会人"] }` のように新しく作りましょう。
+</Warning>
+
+## 分割代入
+
+**分割代入**を使うと、配列やオブジェクトから値を取り出して、まとめて変数に入れられます。
+
+```ts
+type User = { name: string; age: number; faculty: string };
+const user: User = { name: "佐藤", age: 20, faculty: "工学部" };
+
+const { name, age } = user; // user.name と user.age を取り出す
+console.log(name, age);
+
+const scores: number[] = [90, 80, 70];
+const [first, second] = scores; // 先頭から順に取り出す
+console.log(first, second);
+```
+
+関数の引数でも使えます。
+
+```ts
+type User = { name: string; age: number };
+
+function introduce({ name, age }: User): string {
+  return `${name}（${age}歳）`;
+}
+
+console.log(introduce({ name: "鈴木", age: 22 }));
+```
+
+## イミュータブルな更新
+
+元のデータを書き換えずに、**変更を加えた新しいデータを作る**ことを、イミュータブル（不変）な更新といいます。
+
+```ts
+type Todo = { id: number; title: string; done: boolean };
+
+const todos: Todo[] = [
+  { id: 1, title: "買い物", done: false },
+  { id: 2, title: "掃除", done: false },
+];
+
+// 追加：新しい配列を作る
+const added: Todo[] = [...todos, { id: 3, title: "勉強", done: false }];
+
+// 更新：map で新しい配列を作り、変えたい要素だけ新しいオブジェクトにする
+const updated: Todo[] = todos.map((t) => (t.id === 1 ? { ...t, done: true } : t));
+
+// 削除：filter で新しい配列を作る
+const removed: Todo[] = todos.filter((t) => t.id !== 2);
+
+console.log(todos); // 元の配列は変わっていない
+console.log(added);
+console.log(updated);
+console.log(removed);
+```
+
+`条件 ? A : B` は**条件演算子**（三項演算子）といい、条件が `true` なら `A`、`false` なら `B` になる式です。
+
+<Hint title="なぜイミュータブルに書くのか">
+元のデータが変わらないので、「いつ・どこで書き換わったのか」を追いかける必要がなくなります。
+周辺知識編で学ぶ React では、画面の状態をこの方法で更新するのが基本です。
+</Hint>
 
 <Quiz
-  q="上の describe 関数の case 'rect': の中で、shape.size と書くとどうなる？"
-  choices={["型エラーになる", "undefined になる", "正方形の size が使える"]}
+  q="const a = [1, 2]; const b = [...a, 3]; b.push(4); のあと、a の中身は？"
+  choices={["[ 1, 2 ]", "[ 1, 2, 3 ]", "[ 1, 2, 3, 4 ]"]}
   answer={0}
-  explain="case 'rect' の中では shape は { kind: 'rect'; width; height } に絞り込まれているので、size はありません。"
+  explain="b はスプレッド構文で作った新しい配列なので、b を変えても a は変わりません。"
 />
 
-## never を使った網羅性チェック
+## TypeScriptならではのポイント
 
-あとから新しい種類（たとえば三角形）を追加したとき、それを処理するコードを書き忘れないようにしたいところです。
-そのために使うのが **`never` 型**です。`never` は「ありえない」ことを表す、値が1つも入らない型です。
+JavaScriptでは、「この関数は配列を書き換えない」という約束を守らせる方法がありません。
 
-```ts
-type Shape =
-  | { kind: "circle"; radius: number }
-  | { kind: "rect"; width: number; height: number };
-
-function area(shape: Shape): number {
-  switch (shape.kind) {
-    case "circle":
-      return Math.PI * shape.radius ** 2;
-    case "rect":
-      return shape.width * shape.height;
-    default: {
-      // すべての case を書いていれば、ここに来る shape は never 型
-      const unreachable: never = shape;
-      throw new Error(`未対応の図形: ${unreachable}`);
-    }
-  }
+```js
+function total(prices) {
+  prices.push(0); // うっかり書き換えても気づけない
+  return prices.reduce((a, b) => a + b, 0);
 }
-
-console.log(area({ kind: "rect", width: 2, height: 5 }));
 ```
 
-すべての種類を case で処理していると、`default` に来る `shape` の型は `never`（ありえない）になります。
-では、`Shape` に三角形を追加してみましょう。`area` 関数は変えずに、`Shape` に1行足しただけのコードです。
+TypeScriptでは、`readonly` を付けた配列の型 `readonly number[]` を使うと、書き換える操作がエラーになります。
 
 ```ts
-type Shape =
-  | { kind: "circle"; radius: number }
-  | { kind: "rect"; width: number; height: number }
-  | { kind: "triangle"; base: number; height: number }; // 追加
-
-function area(shape: Shape): number {
-  switch (shape.kind) {
-    case "circle":
-      return Math.PI * shape.radius ** 2;
-    case "rect":
-      return shape.width * shape.height;
-    default: {
-      const unreachable: never = shape;
-      throw new Error(`未対応の図形: ${unreachable}`);
-    }
-  }
+function total(prices: readonly number[]): number {
+  prices.push(0);
+  return prices.reduce((a, b) => a + b, 0);
 }
 ```
 
 ```error
-Type '{ kind: "triangle"; base: number; height: number; }' is not assignable to type 'never'.
-```
-
-三角形の case がないので、`default` に三角形が来る可能性が生まれ、`never` に入れられずにエラーになります。
-「新しい種類を追加したのに、処理を書き忘れている場所」を、TypeScriptがすべて教えてくれるのです。
-
-<Hint title="throw について">
-`throw new Error(...)` はエラーを起こしてプログラムを止める命令です。第19章でくわしく学びます。
-</Hint>
-
-## 状態を表す
-
-判別可能なユニオンは、アプリの**状態**を表すのにも向いています。たとえば、データを読み込む処理には「読み込み中」「成功」「失敗」の3つの状態があります。
-
-```ts
-type LoadState =
-  | { status: "loading" }
-  | { status: "success"; data: string[] }
-  | { status: "error"; message: string };
-
-function render(state: LoadState): string {
-  switch (state.status) {
-    case "loading":
-      return "読み込み中…";
-    case "success":
-      return `${state.data.length}件のデータ`;
-    case "error":
-      return `エラー: ${state.message}`;
-  }
-}
-
-console.log(render({ status: "loading" }));
-console.log(render({ status: "success", data: ["a", "b"] }));
-console.log(render({ status: "error", message: "通信に失敗しました" }));
-```
-
-「成功したときだけ `data` がある」「失敗したときだけ `message` がある」ことが型で表されているので、
-読み込み中なのに `data` を使ってしまう、といった間違いが起きません。
-
-## TypeScriptならではのポイント
-
-JavaScriptでは、種類を表す文字列を打ち間違えたり、新しい種類の処理を書き忘れたりしても、黙って `undefined` が返ってきます。
-
-```js
-function area(shape) {
-  switch (shape.kind) {
-    case "circle": return Math.PI * shape.radius ** 2;
-    case "rectangle": return shape.width * shape.height; // "rect" の打ち間違い
-  }
-}
-console.log(area({ kind: "rect", width: 3, height: 4 })); // undefined
-```
-
-TypeScriptでは、`case "rectangle":` と書いた時点で「`Shape` の `kind` に `"rectangle"` はない」とエラーになります。
-
-```ts
-type Shape =
-  | { kind: "circle"; radius: number }
-  | { kind: "rect"; width: number; height: number };
-
-function area(shape: Shape): number {
-  switch (shape.kind) {
-    case "circle":
-      return Math.PI * shape.radius ** 2;
-    case "rectangle":
-      return shape.width * shape.height;
-  }
-}
+Property 'push' does not exist on type 'readonly number[]'.
 ```
 
 <TsPoint>
-判別可能なユニオンは「ありえない状態を、そもそも作れないようにする」型の設計方法です。
-`never` による網羅性チェックと組み合わせると、種類が増えても処理の漏れを型が見つけてくれます。
-この考え方は、周辺知識編の Rust の `enum` にもそのままつながります。
+`readonly` は「このデータは書き換えません」という約束を型で表します。
+`map` や `filter`、スプレッド構文のように新しい配列を作る操作は、`readonly` の配列でも使えます。
+イミュータブルな更新と `readonly` を組み合わせると、意図しない書き換えを型で防げます。
 </TsPoint>

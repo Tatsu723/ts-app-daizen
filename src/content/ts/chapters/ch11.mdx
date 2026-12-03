@@ -1,163 +1,155 @@
-## 値がないことを表す null と undefined
+## ユニオン型
 
-「まだ決まっていない」「見つからなかった」のように、**値がない**ことを表したい場面はよくあります。
-JavaScript / TypeScript には、そのための特別な値が2つあります。
-
-- `undefined` … 値が**まだ入っていない**ことを表す。存在しない添字やプロパティを読むと、この値になる
-- `null` … 値が**ない**ことを、意図的に表す
+「数値**または**文字列」のように、いくつかの型のどれかになる値があります。
+TypeScriptでは、型を `|` でつないで表します。これを**ユニオン型**といいます。
 
 ```ts
-const fruits: string[] = ["りんご"];
-console.log(fruits[5]);
+let id: string | number;
 
-type User = { name: string; nickname?: string };
-const user: User = { name: "佐藤" };
-console.log(user.nickname);
-
-let selected: string | null = null; // まだ何も選ばれていない
-console.log(selected);
-selected = "みかん";
-console.log(selected);
+id = 101;
+console.log(id);
+id = "A-101";
+console.log(id);
 ```
 
-<Note title="どちらを使う？">
-2つの違いは小さく、実務でも混ざって使われます。この教材では、
-「オプショナルプロパティや見つからなかった結果」は `undefined`、
-「意図的に空にしておく値」は `null` を使います。
-</Note>
-
-## 値がないかもしれないことを型で表す
-
-TypeScriptでは、`null` や `undefined` になるかもしれない値を、ユニオン型で表します。
+`string | number` 型の変数には、文字列と数値のどちらも入れられます。それ以外の型はエラーになります。
 
 ```ts
-let nickname: string | undefined;
-let selectedId: number | null = null;
+let id: string | number = 101;
+id = true;
 ```
 
-ふつうの `string` 型の変数には、`null` や `undefined` を入れられません。
+関数の引数にも使えます。
 
 ```ts
-let userName: string = null;
+function printId(id: string | number): void {
+  console.log(`IDは ${id} です`);
+}
+
+printId(101);
+printId("A-101");
 ```
 
-```error
-Type 'null' is not assignable to type 'string'.
-```
+## リテラル型
 
-逆に、`string | null` の値は、そのまま `string` として使えません。
+`"up"` や `1` のような**具体的な値そのもの**も型として使えます。これを**リテラル型**といいます。
+ユニオン型と組み合わせると、「決まった値のどれか」を表せます。
 
 ```ts
-function greet(name: string | null): string {
-  return `こんにちは、${name.toUpperCase()}さん`;
+type Direction = "up" | "down" | "left" | "right";
+
+function move(dir: Direction): void {
+  console.log(`${dir} に動きます`);
+}
+
+move("up");
+move("left");
+move("forward");
+```
+
+`Direction` 型には4つの文字列しか入れられないので、`"forward"` はエラーになります。
+`move("` まで打つと、エディタが4つの候補を出してくれることも確かめてみましょう。
+
+<Hint title="string よりリテラル型">
+「入る値が決まっている」なら、`string` ではなくリテラル型のユニオンで書きましょう。
+`"up"` を `"Up"` や `"UP"` と書いてしまうような、つづりの間違いを防げます。
+</Hint>
+
+## 絞り込み（narrowing）
+
+ユニオン型の値は、そのままでは**すべての型に共通する操作**しかできません。
+
+```ts
+function shout(value: string | number): string {
+  return value.toUpperCase();
 }
 ```
 
 ```error
-'name' is possibly 'null'.
-（'name' は null の可能性があります）
+Property 'toUpperCase' does not exist on type 'string | number'.
+  Property 'toUpperCase' does not exist on type 'number'.
+（型 'string | number' にプロパティ 'toUpperCase' はありません。number には存在しないためです）
 ```
 
-第10章と同じように、**絞り込み**をすれば使えるようになります。
+`value` が数値の場合、`toUpperCase`（大文字にする機能）は使えないからです。
+そこで、`typeof` を使って「今は文字列のときだ」と確かめてから使います。
 
 ```ts
-function greet(name: string | null): string {
-  if (name === null) {
-    return "こんにちは、ゲストさん";
+function shout(value: string | number): string {
+  if (typeof value === "string") {
+    // ここでは value は string
+    return value.toUpperCase();
   }
-  // ここでは name は string
-  return `こんにちは、${name.toUpperCase()}さん`;
+  // ここでは value は number
+  return `${value}!`;
 }
 
-console.log(greet("hanako"));
-console.log(greet(null));
+console.log(shout("hello"));
+console.log(shout(42));
 ```
 
-## オプショナルチェーン ?.
+`if (typeof value === "string")` の中では、TypeScriptは `value` を `string` 型として扱います。
+if 文の外（`return` で抜けたあと）では、残りの `number` 型として扱います。
+このように、条件分岐で型を狭めていくことを**絞り込み**（narrowing）といいます。
+エディタで、それぞれの場所の `value` にマウスを乗せて、型が変わっていることを確かめましょう。
 
-`a?.b` と書くと、「`a` が `null` か `undefined` なら `undefined`、そうでなければ `a.b`」になります。
-これを**オプショナルチェーン**といいます。
+<EvalSteps
+  title="value: string | number が絞り込まれる様子"
+  steps={[
+    { expr: "value: string | number", note: "関数に入った直後" },
+    { expr: "if (typeof value === 'string') { value: string }", note: "if の中では string" },
+    { expr: "（if の外）value: number", note: "string のときは return したので、残りは number" },
+  ]}
+/>
 
-```ts
-type Profile = { bio: string };
-type User = { name: string; profile?: Profile };
-
-const a: User = { name: "佐藤", profile: { bio: "TypeScriptを勉強中" } };
-const b: User = { name: "鈴木" };
-
-console.log(a.profile?.bio);
-console.log(b.profile?.bio);
-```
-
-`b.profile` は `undefined` なので、`b.profile.bio` と書くとエラーになりますが、`?.` なら安全に `undefined` が返ります。
-
-## Null合体演算子 ??
-
-`a ?? b` と書くと、「`a` が `null` か `undefined` なら `b`、そうでなければ `a`」になります。
-**既定値**（値がないときに代わりに使う値）を決めるときに便利です。
-
-```ts
-type User = { name: string; nickname?: string };
-
-function displayName(user: User): string {
-  return user.nickname ?? user.name;
-}
-
-console.log(displayName({ name: "佐藤花子", nickname: "はなちゃん" }));
-console.log(displayName({ name: "鈴木太郎" }));
-```
-
-`?.` と `??` を組み合わせると、「なければ既定値」を短く書けます。
-
-```ts
-type User = { name: string; profile?: { bio: string } };
-const user: User = { name: "鈴木" };
-
-console.log(user.profile?.bio ?? "自己紹介は未登録です");
-```
-
-<Warning title="|| との違い">
-`a || b` も似た使い方をされますが、`||` は `0` や `""`（空文字列）、`false` のときも `b` になってしまいます。
-
-```ts
-const volume: number = 0;
-console.log(volume || 50); // 50（0 が「値がない」扱いされてしまう）
-console.log(volume ?? 50); // 0
-```
-
-既定値を決めるときは `??` を使いましょう。
-</Warning>
+`typeof` で調べられる主な型は、`"string"`、`"number"`、`"boolean"`、`"undefined"`、`"object"`、`"function"` です。
 
 <Quiz
-  q="const x: number | undefined = undefined; のとき、x ?? 10 の値は？"
-  choices={["10", "undefined", "0"]}
+  q="function f(x: number | boolean) の中で if (typeof x === 'number') { ... } else { ... } と書いたとき、else の中の x の型は？"
+  choices={["boolean", "number", "number | boolean"]}
   answer={0}
-  explain="x が undefined なので、?? の右側の 10 になります。"
+  explain="number の場合は if 側に入るので、else 側に来るのは残りの boolean だけです。"
 />
+
+### 等しいかどうかでの絞り込み
+
+リテラル型のユニオンは、`===` や switch 文でも絞り込めます。
+
+```ts
+type Size = "S" | "M" | "L";
+
+function price(size: Size): number {
+  switch (size) {
+    case "S":
+      return 300;
+    case "M":
+      return 400;
+    case "L":
+      return 500;
+  }
+}
+
+console.log(price("M"));
+```
+
+3つの場合をすべて書いているので、TypeScriptは「どれかの `return` に必ずたどり着く」と判断してくれます。
+試しに `case "L":` の2行を消すと、戻り値がない場合があるとしてエラーになります。
 
 ## TypeScriptならではのポイント
 
-JavaScriptで最もよく見るエラーの1つが、`undefined` のプロパティを読もうとしたときのエラーです。
+JavaScriptでは、「文字列が来ると思っていたら数値が来た」というとき、実行して初めてエラーになります。
 
 ```js
-const user = { name: "鈴木" };
-console.log(user.profile.bio);
-// TypeError: Cannot read properties of undefined (reading 'bio')
+function shout(value) {
+  return value.toUpperCase();
+}
+shout("hello"); // OK
+shout(42);      // TypeError: value.toUpperCase is not a function
 ```
 
-TypeScriptは、「`profile` はないかもしれない」ことを型で知っているので、書いた時点で止めてくれます。
-
-```ts
-type User = { name: string; profile?: { bio: string } };
-const user: User = { name: "鈴木" };
-console.log(user.profile.bio);
-```
-
-```error
-'user.profile' is possibly 'undefined'.
-```
+TypeScriptでは、`string | number` と書いておくことで「数値の場合を考え忘れている」ことを教えてくれます。
 
 <TsPoint>
-「値がないかもしれない」ことを型に書いておけば、その場合の処理を書き忘れることがなくなります。
-`?.` と `??` は、TypeScriptのこのチェックと組み合わせて使うことで、本当の力を発揮します。
+ユニオン型は「この値には何通りの可能性があるか」を正直に書く型です。
+絞り込みを書かないとエラーになるので、**すべての可能性を考えたコード**が自然と書けるようになります。
 </TsPoint>

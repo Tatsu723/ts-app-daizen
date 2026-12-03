@@ -3,148 +3,166 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch13-1',
-    title: '配列の最後の要素を返す last<T>',
+    title: 'for 文を map と filter で書き直す',
     kind: 'function',
-    prompt: `どんな型の配列でも、最後の要素を返す関数 \`last\` を、ジェネリクスを使って書きましょう。
-空の配列のときは \`undefined\` を返します。
+    prompt: `関数 \`doubleEvens\` は、配列から偶数だけを取り出し、それぞれ2倍にした配列を返す関数です。
+中身を、\`filter\` と \`map\` を使って書きましょう。
 
-\`last([1, 2, 3])\` の戻り値の型が \`number | undefined\` に、\`last(["a"])\` の戻り値の型が \`string | undefined\` になるようにします。`,
-    initial: `function last(items: any[]): any {
-  return items[items.length - 1];
+例：\`doubleEvens([1, 2, 3, 4])\` は \`[4, 8]\` を返す`,
+    initial: `function doubleEvens(nums: number[]): number[] {
+  // filter と map を使って書こう
+  return nums;
 }
 
-const n = last([1, 2, 3]);
-const s = last(["a", "b"]);
-console.log(n, s);
+console.log(doubleEvens([1, 2, 3, 4]));
 `,
-    solution: `function last<T>(items: T[]): T | undefined {
-  return items[items.length - 1];
+    solution: `function doubleEvens(nums: number[]): number[] {
+  return nums.filter((n) => n % 2 === 0).map((n) => n * 2);
 }
 
-const n = last([1, 2, 3]);
-const s = last(["a", "b"]);
-console.log(n, s);
+console.log(doubleEvens([1, 2, 3, 4]));
 `,
     tests: [
-      { expr: 'last([1, 2, 3])', expected: '3' },
-      { expr: 'last(["a", "b"])', expected: '"b"' },
-      { expr: 'last([])', expected: 'undefined' },
+      { expr: 'doubleEvens([1, 2, 3, 4])', expected: '[4, 8]' },
+      { expr: 'doubleEvens([1, 3, 5])', expected: '[]' },
+      { expr: 'doubleEvens([10, 11, 12])', expected: '[20, 24]' },
     ],
-    typeTests: `const __n = last([1, 2, 3]);
-__expectType<__Equal<typeof __n, number | undefined>>();
-const __s = last(["x"]);
-__expectType<__Equal<typeof __s, string | undefined>>();`,
-    forbid: { any: true },
-    hints: [
-      '関数名のあとに `<T>` を書き、引数を `items: T[]` にします。',
-      '戻り値の型は `T | undefined` です。',
-    ],
+    hints: ['まず `nums.filter((n) => ...)` で偶数だけ残します。', '続けて `.map((n) => n * 2)` で2倍にします。'],
   },
   {
     id: 'ch13-2',
-    title: '見つからなければ既定値を返す',
+    title: 'reduce で合計金額を求める',
     kind: 'function',
-    prompt: `配列と既定値を受け取り、配列の最初の要素を返す関数 \`firstOr\` をジェネリクスで書きましょう。
-配列が空のときは、既定値を返します。戻り値の型は \`T\` です（\`undefined\` にはなりません）。
+    prompt: `買い物かごの商品の配列を受け取り、合計金額（\`price × quantity\` の合計）を返す関数 \`totalPrice\` を、\`reduce\` を使って書きましょう。`,
+    initial: `type CartItem = { name: string; price: number; quantity: number };
 
-例：
-- \`firstOr([5, 6], 0)\` は \`5\`
-- \`firstOr([], "なし")\` は \`"なし"\``,
-    initial: `// ここに関数 firstOr を書こう
+const cart: CartItem[] = [
+  { name: "ノート", price: 150, quantity: 3 },
+  { name: "ペン", price: 100, quantity: 2 },
+];
 
-`,
-    solution: `function firstOr<T>(items: T[], fallback: T): T {
-  if (items.length === 0) {
-    return fallback;
-  }
-  return items[0];
+function totalPrice(items: CartItem[]): number {
+  // reduce を使って書こう
+  return 0;
 }
+
+console.log(totalPrice(cart));
+`,
+    solution: `type CartItem = { name: string; price: number; quantity: number };
+
+const cart: CartItem[] = [
+  { name: "ノート", price: 150, quantity: 3 },
+  { name: "ペン", price: 100, quantity: 2 },
+];
+
+function totalPrice(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
+console.log(totalPrice(cart));
 `,
     tests: [
-      { expr: 'firstOr([5, 6], 0)', expected: '5' },
-      { expr: 'firstOr([], "なし")', expected: '"なし"' },
-      { expr: 'firstOr(["a", "b"], "z")', expected: '"a"' },
+      { expr: 'totalPrice(cart)', expected: '650' },
+      { expr: 'totalPrice([])', expected: '0' },
+      { expr: 'totalPrice([{ name: "A", price: 1000, quantity: 1 }])', expected: '1000' },
     ],
-    typeTests: `const __x = firstOr([1, 2], 0);
-__expectType<__Equal<typeof __x, number>>();`,
-    forbid: { any: true },
-    hints: ['`function firstOr<T>(items: T[], fallback: T): T { ... }`', '`items.length === 0` のときに `fallback` を返します。'],
+    hints: ['`items.reduce((sum, item) => ..., 0)` の形で書きます。', 'コールバックでは `sum + item.price * item.quantity` を返します。'],
   },
   {
     id: 'ch13-3',
-    title: 'ジェネリックな型を定義する',
-    kind: 'type',
-    prompt: `API の結果を表す型 \`ApiResponse\` を、**型引数 \`T\` を受け取る**型に直しましょう。
-\`data\` の型が \`T\` になるようにします。
-
-- \`ApiResponse<number>\` は \`{ ok: boolean; data: number }\`
-- \`ApiResponse<string[]>\` は \`{ ok: boolean; data: string[] }\`
-
-正しく直すと、次のように出力されます。
+    title: 'find でユーザーを探す',
+    kind: 'fix',
+    prompt: `ユーザーの配列と ID を受け取り、その ID のユーザーの名前を返す関数 \`findUserName\` に型エラーがあります。
+見つからないときは \`"不明なユーザー"\` を返すように直し、次のように出力されるようにしましょう。
 
 \`\`\`
-42
-3件
+鈴木
+不明なユーザー
 \`\`\``,
-    initial: `type ApiResponse = { ok: boolean; data: any };
+    initial: `type User = { id: number; name: string };
 
-const a: ApiResponse<number> = { ok: true, data: 42 };
-const b: ApiResponse<string[]> = { ok: true, data: ["x", "y", "z"] };
+const users: User[] = [
+  { id: 1, name: "佐藤" },
+  { id: 2, name: "鈴木" },
+  { id: 3, name: "高橋" },
+];
 
-console.log(a.data);
-console.log(\`\${b.data.length}件\`);
+function findUserName(list: User[], id: number): string {
+  const user = list.find((u) => u.id === id);
+  return user.name;
+}
+
+console.log(findUserName(users, 2));
+console.log(findUserName(users, 99));
 `,
-    solution: `type ApiResponse<T> = { ok: boolean; data: T };
+    solution: `type User = { id: number; name: string };
 
-const a: ApiResponse<number> = { ok: true, data: 42 };
-const b: ApiResponse<string[]> = { ok: true, data: ["x", "y", "z"] };
+const users: User[] = [
+  { id: 1, name: "佐藤" },
+  { id: 2, name: "鈴木" },
+  { id: 3, name: "高橋" },
+];
 
-console.log(a.data);
-console.log(\`\${b.data.length}件\`);
+function findUserName(list: User[], id: number): string {
+  const user = list.find((u) => u.id === id);
+  return user?.name ?? "不明なユーザー";
+}
+
+console.log(findUserName(users, 2));
+console.log(findUserName(users, 99));
 `,
-    typeTests: `__expectType<__Equal<ApiResponse<number>, { ok: boolean; data: number }>>();
-__expectType<__Equal<ApiResponse<string[]>, { ok: boolean; data: string[] }>>();`,
-    expectedOutput: '42\n3件',
-    forbid: { any: true },
-    hints: ['型の名前のあとに `<T>` を付けると、型引数を受け取れるようになります。', '`type ApiResponse<T> = { ok: boolean; data: T };`'],
+    expectedOutput: '鈴木\n不明なユーザー',
+    hints: ['`find` の結果は `User | undefined` です。', '`user?.name ?? "不明なユーザー"` と書けます。'],
   },
   {
     id: 'ch13-4',
-    title: 'map を自分で作る',
+    title: '成人の名前を並べる',
     kind: 'function',
     advanced: true,
-    prompt: `配列のメソッド \`map\` を使わずに、同じ働きをする関数 \`mapArray\` を書きましょう。
-\`T\` の配列と「\`T\` を受け取って \`U\` を返す関数」を受け取り、\`U\` の配列を返します。
+    prompt: `人の配列を受け取り、18歳以上の人の名前だけを、**年齢の若い順**に並べた配列を返す関数 \`adultNames\` を書きましょう。
 
-例：\`mapArray([1, 2, 3], (n) => n * 10)\` は \`[10, 20, 30]\``,
-    initial: `function mapArray(items, f) {
-  // map を使わずに書こう
+並べ替えには \`配列.sort((a, b) => a.age - b.age)\` が使えます。
+ただし \`sort\` は元の配列を書き換えてしまうので、\`filter\` などで新しい配列を作ってから並べ替えましょう。`,
+    initial: `type Person = { name: string; age: number };
+
+const people: Person[] = [
+  { name: "佐藤", age: 22 },
+  { name: "鈴木", age: 15 },
+  { name: "高橋", age: 19 },
+  { name: "田中", age: 30 },
+];
+
+function adultNames(list: Person[]): string[] {
+  // ここに処理を書こう
+  return [];
 }
 
-console.log(mapArray([1, 2, 3], (n) => n * 10));
+console.log(adultNames(people));
 `,
-    solution: `function mapArray<T, U>(items: T[], f: (item: T) => U): U[] {
-  const result: U[] = [];
-  for (const item of items) {
-    result.push(f(item));
-  }
-  return result;
+    solution: `type Person = { name: string; age: number };
+
+const people: Person[] = [
+  { name: "佐藤", age: 22 },
+  { name: "鈴木", age: 15 },
+  { name: "高橋", age: 19 },
+  { name: "田中", age: 30 },
+];
+
+function adultNames(list: Person[]): string[] {
+  return list
+    .filter((p) => p.age >= 18)
+    .sort((a, b) => a.age - b.age)
+    .map((p) => p.name);
 }
 
-console.log(mapArray([1, 2, 3], (n) => n * 10));
+console.log(adultNames(people));
 `,
     tests: [
-      { expr: 'mapArray([1, 2, 3], (n) => n * 10)', expected: '[10, 20, 30]' },
-      { expr: 'mapArray(["a", "bb"], (s) => s.length)', expected: '[1, 2]' },
-      { expr: 'mapArray([], (n) => n)', expected: '[]' },
+      { expr: 'adultNames(people)', expected: '["高橋", "佐藤", "田中"]' },
+      { expr: '(adultNames(people), people[0].name)', expected: '"佐藤"' },
+      { expr: 'adultNames([{ name: "A", age: 10 }])', expected: '[]' },
     ],
-    typeTests: `const __r = mapArray([1, 2], (n) => \`\${n}\`);
-__expectType<__Equal<typeof __r, string[]>>();`,
-    forbid: { any: true },
-    hints: [
-      '型引数を2つ使います：`function mapArray<T, U>(items: T[], f: (item: T) => U): U[]`',
-      '結果を入れる配列 `const result: U[] = [];` を用意して、for...of で `f(item)` を push します。',
-    ],
+    hints: ['`filter` → `sort` → `map` の順につなげます。', '`filter` が新しい配列を作るので、そのあとの `sort` は元の配列 `people` を変えません。'],
   },
 ];
 

@@ -17,7 +17,7 @@ type Props = {
 const LINE_HEIGHT = 20;
 
 /**
- * Monaco Editor のラッパー。複数ファイルのときはタブで切り替える（第21章で使う）。
+ * Monaco Editor のラッパー。複数ファイルのときはタブで切り替える（第22章で使う）。
  * import を解決できるように、表示していないファイルのモデルも常に作っておく。
  */
 export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Props) {

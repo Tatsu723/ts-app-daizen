@@ -1,0 +1,240 @@
+import figCh23SyncAsync from '../figures/ch23-sync-async.png';
+
+## 同期処理と非同期処理
+
+これまでのプログラムは、上から順に1行ずつ、前の処理が終わってから次の処理を実行していました。これを**同期処理**といいます。
+
+ところが、アプリには「時間のかかる処理」があります。インターネットからデータを取ってくる、ファイルを読み込む、といった処理です。
+その間ずっとプログラムが止まっていると、画面が固まって何も操作できなくなってしまいます。
+
+そこで、時間のかかる処理は「始めておいて、終わったら知らせてもらう」形で書きます。これを**非同期処理**といいます。
+
+<Figure src={figCh23SyncAsync} alt="同期処理ではデータ取得を待つ間なにもできないが、非同期処理では取得を始めたあと他の処理を進め、終わったら結果を使う図" width={1150} height={470} />
+
+## コールバックで待つ
+
+`setTimeout(関数, ミリ秒)` は、指定した時間がたったあとに関数を呼び出します。もっとも簡単な非同期処理です。
+
+```ts
+console.log("1. 注文しました");
+
+setTimeout(() => {
+  console.log("3. 料理ができました");
+}, 1000);
+
+console.log("2. 席で待っています");
+```
+
+出力の順番に注目しましょう。`setTimeout` は「1秒後にこの関数を呼んでね」と**予約するだけ**で、すぐに次の行へ進みます。
+そのため「2」が先に表示され、1秒後に「3」が表示されます。
+
+<EvalSteps
+  title="上のコードの実行の流れ"
+  steps={[
+    { expr: "console.log('1. 注文しました')", note: "すぐに実行" },
+    { expr: "setTimeout(..., 1000)", note: "1秒後の実行を予約して、すぐ次へ" },
+    { expr: "console.log('2. 席で待っています')", note: "すぐに実行" },
+    { expr: "（1秒たつ）" },
+    { expr: "console.log('3. 料理ができました')", note: "予約していた関数が呼ばれる" },
+  ]}
+/>
+
+このように、「終わったら呼んでもらう関数」を渡す方法を**コールバック**といいます。
+ただ、「Aが終わったらB、Bが終わったらC…」と続けていくと、コールバックの中にコールバックを書くことになり、読みにくくなっていきます。
+
+## Promise
+
+**Promise** は、「今はまだないけれど、**あとで結果が届く**」ことを表すオブジェクトです。
+
+```ts
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(), ms);
+  });
+}
+
+console.log("待ちます");
+wait(500).then(() => {
+  console.log("0.5秒たちました");
+});
+```
+
+- `new Promise((resolve) => { ... })` で Promise を作ります。処理が終わったら `resolve(結果)` を呼びます。
+- `Promise<void>` は「結果のない Promise」、`Promise<number>` なら「あとで `number` が届く Promise」です（ジェネリクスですね）。
+- `.then(関数)` で、結果が届いたときの処理を書きます。
+
+## async / await
+
+Promise は `async` / `await` を使うと、**同期処理と同じように上から順に**書けます。
+
+```ts
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function main(): Promise<void> {
+  console.log("1. 注文しました");
+  await wait(500);
+  console.log("2. 料理ができました");
+  await wait(500);
+  console.log("3. 食べ終わりました");
+}
+
+main();
+```
+
+- `async function` と書いた関数の中では、`await` が使えます。
+- `await Promise` と書くと、その Promise の結果が届くまで**待ってから**次の行へ進みます。
+- `async` 関数の戻り値は、必ず Promise になります。戻り値の型は `Promise<戻り値の型>` と書きます。
+
+`await` で受け取った値には、ちゃんと型が付きます。
+
+```ts
+function fetchNumber(): Promise<number> {
+  return new Promise((resolve) => setTimeout(() => resolve(42), 300));
+}
+
+async function main(): Promise<void> {
+  const n = await fetchNumber(); // n は number
+  console.log(n * 2);
+}
+
+main();
+```
+
+<Quiz
+  q="async function f(): Promise<string> { return 'hi'; } のとき、const x = await f(); の x の型は？"
+  choices={["string", "Promise<string>", "void"]}
+  answer={0}
+  explain="await は Promise の中身を取り出すので、Promise<string> から string になります。"
+/>
+
+## fetch で外部のデータを取得する
+
+**fetch** は、インターネット上の API（データを返してくれるサーバー）にリクエストを送る機能です。結果は Promise で返ってきます。
+
+この教材では、練習用の API（`https://api.example.com`）を用意しています。実際の通信はせず、アプリの中でデータを返す**モック**です。
+
+- `GET https://api.example.com/users` … ユーザーの一覧
+- `GET https://api.example.com/users/1` … ID が 1 のユーザー
+- `GET https://api.example.com/todos?userId=1` … ユーザー 1 の ToDo の一覧
+
+```ts
+async function main(): Promise<void> {
+  const res = await fetch("https://api.example.com/users/1");
+  console.log(res.status); // 200 なら成功
+  const data = await res.json();
+  console.log(data);
+}
+
+main();
+```
+
+1. `await fetch(URL)` で、レスポンス（`Response` 型）を受け取ります。
+2. `await res.json()` で、中身の JSON を値に変換します。
+
+### 取得したデータに型を付ける
+
+`res.json()` の戻り値にマウスを乗せると、`Promise<any>` になっています。サーバーから何が返ってくるかは、TypeScriptにはわからないからです。
+`any` のままでは危険なので、**APIの仕様に合わせた型**を自分で書いて付けましょう。
+
+```ts
+type User = { id: number; name: string; email: string; age: number };
+
+async function fetchUser(id: number): Promise<User> {
+  const res = await fetch(`https://api.example.com/users/${id}`);
+  const user: User = await res.json();
+  return user;
+}
+
+async function main(): Promise<void> {
+  const user = await fetchUser(2);
+  console.log(`${user.name}（${user.age}歳）`);
+}
+
+main();
+```
+
+`user` が `User` 型になったので、`user.` と打つとプロパティの候補が出るようになり、つづりの間違いも見つかるようになります。
+
+<Warning title="型を付けても中身は確かめられていない">
+`const user: User = await res.json()` は、実質的には「`User` だと思って」と伝えているだけです（第18章の `as` と同じ）。
+サーバーが仕様と違うデータを返したら、実行時にエラーになります。
+本格的なアプリでは、Zod などで中身を確かめてから使います（周辺知識編で扱います）。
+</Warning>
+
+### 失敗に備える
+
+通信は失敗することがあります。存在しないデータを指定すると、サーバーは `404`（見つからない）を返します。
+`res.ok` は、ステータスが成功（200番台）のときだけ `true` になります。
+
+```ts
+type User = { id: number; name: string };
+
+async function main(): Promise<void> {
+  const res = await fetch("https://api.example.com/users/99");
+  if (!res.ok) {
+    console.log(`取得に失敗しました（${res.status}）`);
+    return;
+  }
+  const user: User = await res.json();
+  console.log(user.name);
+}
+
+main();
+```
+
+通信そのものが失敗したとき（ネットワークにつながらないなど）は、`fetch` が例外を投げます。第20章の `try` / `catch` で受け止めましょう。
+
+### 複数の処理を同時に待つ
+
+`Promise.all([...])` を使うと、複数の Promise を**同時に**進めて、すべて終わるのを待てます。
+
+```ts
+type User = { id: number; name: string };
+
+async function fetchUser(id: number): Promise<User> {
+  const res = await fetch(`https://api.example.com/users/${id}`);
+  return await res.json();
+}
+
+async function main(): Promise<void> {
+  const users = await Promise.all([fetchUser(1), fetchUser(2), fetchUser(3)]);
+  console.log(users.map((u) => u.name));
+}
+
+main();
+```
+
+## TypeScriptならではのポイント
+
+非同期処理でよくある間違いが、**`await` の書き忘れ**です。JavaScriptでは、Promise のまま使ってしまっても気づきにくく、`undefined` が表示されるだけになります。
+
+```js
+async function main() {
+  const res = fetch("https://api.example.com/users/1"); // await を忘れた
+  console.log(res.status); // undefined（res は Promise なので status がない）
+}
+```
+
+TypeScriptでは、`res` の型が `Promise<Response>` になるので、`status` がないことを教えてくれます。
+
+```ts
+async function main(): Promise<void> {
+  const res = fetch("https://api.example.com/users/1");
+  console.log(res.status);
+}
+
+main();
+```
+
+```error
+Property 'status' does not exist on type 'Promise<Response>'.
+（型 'Promise<Response>' にプロパティ 'status' は存在しません）
+```
+
+<TsPoint>
+`Promise<Response>` と `Response` は別の型なので、`await` を忘れるとすぐにわかります。
+VS Code では、エラーの補足として `Did you forget to use 'await'?`（await を忘れていませんか？）と、直し方まで教えてくれます。
+これで TypeScript編は終わりです。周辺知識編では、ここまでの知識を使って、本物の Webアプリを作っていきます。
+</TsPoint>

@@ -1,184 +1,193 @@
-JavaScript / TypeScript には、よく使う機能があらかじめ用意されています。これを**組み込みオブジェクト**といいます。
-これまでにも `Math` や `Array`、`Error` を使ってきました。この章では、特によく使う4つを紹介します。
+## 例外を投げる
 
-## Map：キーと値の対応表
+プログラムを書いていると、「このまま処理を続けるとおかしなことになる」場面があります。
+たとえば、年齢に `-5` が渡されたり、0 で割り算しようとしたりしたときです。
 
-**Map** は、「キー → 値」の対応を覚えておくためのオブジェクトです。辞書のようなものだと考えましょう。
+そんなときは、`throw` で**例外**（エラー）を投げて、処理を止めます。
 
 ```ts
-const stock = new Map<string, number>(); // キーが string、値が number の Map
+function divide(a: number, b: number): number {
+  if (b === 0) {
+    throw new Error("0で割ることはできません");
+  }
+  return a / b;
+}
 
-stock.set("りんご", 3);
-stock.set("みかん", 5);
-stock.set("りんご", 10); // 同じキーは上書きされる
-
-console.log(stock.get("りんご"));
-console.log(stock.has("ぶどう"));
-console.log(stock.size);
-console.log(stock);
+console.log(divide(10, 2));
+console.log(divide(1, 0));
+console.log("ここは実行されない");
 ```
 
-- `new Map<キーの型, 値の型>()` で作ります。型引数（第13章）でキーと値の型を決めます。
-- `set(キー, 値)` で登録、`get(キー)` で取り出し、`has(キー)` で登録済みか調べます。
-- `delete(キー)` で削除、`size` で登録数がわかります。
+- `new Error("メッセージ")` で、エラーを表すオブジェクトを作ります。
+- `throw` すると、その場で関数が終わり、さらに呼び出し元へとエラーが伝わっていきます。
+- 誰も受け止めなければ、プログラム全体が止まります。
 
-### get の戻り値は undefined かもしれない
+## try / catch で受け止める
 
-`get` の戻り値の型にマウスを乗せると、`number | undefined` になっています。登録されていないキーを指定すると `undefined` が返るからです。
+投げられた例外は、`try` / `catch` で受け止められます。
 
 ```ts
-const stock = new Map<string, number>([["りんご", 3]]);
+function divide(a: number, b: number): number {
+  if (b === 0) {
+    throw new Error("0で割ることはできません");
+  }
+  return a / b;
+}
 
-const count = stock.get("ぶどう") ?? 0; // なければ 0
-console.log(count);
+try {
+  console.log(divide(10, 2));
+  console.log(divide(1, 0));
+  console.log("ここは実行されない");
+} catch (error) {
+  console.log("エラーが起きました");
+} 
+
+console.log("プログラムは続きます");
 ```
 
-`new Map([[キー, 値], [キー, 値]])` のように、最初から中身を入れて作ることもできます。
+- `try { ... }` の中で例外が起きると、残りの処理を飛ばして `catch { ... }` に移ります。
+- 例外を受け止めたので、プログラムは止まらずに続きます。
 
-### Map を回す
+### finally
 
-for...of で、登録順に `[キー, 値]` の組を取り出せます。分割代入（第14章）と組み合わせると便利です。
+`finally { ... }` は、例外が起きても起きなくても**必ず最後に実行**されます。後片付けの処理に使います。
 
 ```ts
-const stock = new Map<string, number>([
-  ["りんご", 3],
-  ["みかん", 5],
-]);
-
-for (const [name, count] of stock) {
-  console.log(`${name}: ${count}個`);
+try {
+  console.log("処理を開始");
+  throw new Error("失敗しました");
+} catch (error) {
+  console.log("エラーを処理");
+} finally {
+  console.log("後片付け（必ず実行される）");
 }
 ```
 
-<Hint title="オブジェクトとの違い">
-`{ りんご: 3 }` のようなオブジェクトでも対応表は作れますが、Map は「あとからキーを増やしたり消したりする」用途に向いています。
-キーに数値やオブジェクトも使え、`size` で数もすぐわかります。
-</Hint>
+## catch した値は unknown
 
-## Set：重複のない集まり
+`catch (error)` の `error` の型にマウスを乗せると、`unknown` になっています。
 
-**Set** は、同じ値を2回以上持たない「集まり」です。
+JavaScriptでは、`throw "文字列"` や `throw 42` のように、**どんな値でも投げられる**からです。
+TypeScriptは「何が飛んでくるかわからない」ことを正直に `unknown` で表しています。
 
 ```ts
-const tags = new Set<string>();
-tags.add("TypeScript");
-tags.add("React");
-tags.add("TypeScript"); // すでにあるので増えない
-
-console.log(tags.size);
-console.log(tags.has("React"));
-console.log(tags);
-```
-
-配列の重複を取り除くのによく使われます。Set を作って、スプレッド構文で配列に戻します。
-
-```ts
-const numbers: number[] = [3, 1, 3, 2, 1];
-const unique: number[] = [...new Set(numbers)];
-console.log(unique);
-```
-
-<Quiz
-  q="new Set(['a', 'b', 'a', 'c', 'b']).size の値は？"
-  choices={["3", "5", "2"]}
-  answer={0}
-  explain="重複が取り除かれて 'a', 'b', 'c' の3つになります。"
-/>
-
-## Date：日付と時刻
-
-**Date** は日付と時刻を扱うオブジェクトです。
-
-```ts
-const d = new Date(2026, 10, 27, 9, 30); // 2026年11月27日 9時30分
-
-console.log(d.getFullYear());
-console.log(d.getMonth()); // 10（11月）
-console.log(d.getDate());
-console.log(d.getDay()); // 曜日（0が日曜日）
-```
-
-<Warning title="月は 0 から始まる">
-`new Date(2026, 10, 27)` は**11月**27日です。月だけは 0（1月）から 11（12月）で数えます。
-表示するときは `getMonth() + 1` にするのを忘れないようにしましょう。
-</Warning>
-
-`new Date()` と引数なしで書くと、**今の日時**になります。
-
-```ts
-const now = new Date();
-console.log(`今日は${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日です`);
-```
-
-2つの日時の差は、`getTime()`（1970年1月1日からのミリ秒数）の引き算で求められます。
-
-```ts
-const start = new Date(2026, 0, 1);
-const end = new Date(2026, 0, 31);
-const days = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
-console.log(`${days}日後`);
-```
-
-<Note>
-日付の計算はタイムゾーンや夏時間がからみ、思った以上に難しい分野です。本格的に扱うときは専用のライブラリを使うことも検討しましょう。
-</Note>
-
-## JSON：データを文字列にする
-
-**JSON** は、データを文字列で表すための書き方です。通信やファイルの保存で、データをやりとりするときに使われます。
-
-```ts
-type User = { name: string; age: number; tags: string[] };
-const user: User = { name: "佐藤", age: 20, tags: ["学生"] };
-
-const text: string = JSON.stringify(user); // オブジェクト → 文字列
-console.log(text);
-
-const back = JSON.parse(text); // 文字列 → オブジェクト
-console.log(back.name);
-```
-
-- `JSON.stringify(値)` … 値を JSON の文字列にする
-- `JSON.parse(文字列)` … JSON の文字列を値に戻す
-
-### JSON.parse の戻り値は any
-
-`back` にマウスを乗せると、型が `any` になっています。文字列の中身は実行してみるまでわからないからです。
-第17章で学んだように、`any` のまま使うのは危険です。`unknown` として受け取り、確かめてから使いましょう。
-
-```ts
-const data: unknown = JSON.parse('{"name":"佐藤","age":20}');
-
-if (typeof data === "object" && data !== null && "name" in data && typeof data.name === "string") {
-  console.log(data.name.toUpperCase());
+try {
+  throw new Error("ファイルが見つかりません");
+} catch (error) {
+  console.log(error.message); // エラー：error は unknown
 }
-```
-
-## TypeScriptならではのポイント
-
-JavaScriptでは、Map に入れた値の型も、取り出した値があるかどうかも、自分で覚えておくしかありません。
-
-```js
-const stock = new Map();
-stock.set("りんご", "3個"); // 数値のつもりが文字列を入れてしまった
-console.log(stock.get("みかん") + 1); // NaN（undefined + 1）
-```
-
-TypeScriptでは、Map の型引数で値の型が決まり、`get` の結果が `undefined` かもしれないことも型で教えてくれます。
-
-```ts
-const stock = new Map<string, number>();
-stock.set("りんご", "3個");
-console.log(stock.get("みかん") + 1);
 ```
 
 ```error
-Argument of type 'string' is not assignable to parameter of type 'number'.
-Object is possibly 'undefined'.
-（オブジェクトが undefined の可能性があります）
+'error' is of type 'unknown'.
 ```
 
+第18章で学んだように、`unknown` は絞り込んでから使います。`Error` かどうかは `instanceof` で調べられます。
+
+```ts
+try {
+  throw new Error("ファイルが見つかりません");
+} catch (error) {
+  if (error instanceof Error) {
+    console.log(`エラー: ${error.message}`);
+  } else {
+    console.log("予期しないエラー");
+  }
+}
+```
+
+`値 instanceof クラス` は、値がそのクラスのインスタンスかどうかを調べる式で、`typeof` と同じように絞り込みに使えます。
+
+### 独自のエラークラス
+
+`Error` を `extends` して、エラーの種類ごとにクラスを作ることもできます。
+
+```ts
+class ValidationError extends Error {
+  constructor(public field: string, message: string) {
+    super(message); // 親クラス Error のコンストラクタを呼ぶ
+    this.name = "ValidationError";
+  }
+}
+
+function checkAge(age: number): void {
+  if (age < 0) {
+    throw new ValidationError("age", "年齢は0以上にしてください");
+  }
+}
+
+try {
+  checkAge(-1);
+} catch (error) {
+  if (error instanceof ValidationError) {
+    console.log(`${error.field} の入力エラー: ${error.message}`);
+  }
+}
+```
+
+<Quiz
+  q="try の中で例外が起きなかったとき、実行されないのはどれ？"
+  choices={["catch の中", "try の残りの処理", "finally の中"]}
+  answer={0}
+  explain="catch は例外が起きたときだけ実行されます。finally は例外の有無にかかわらず必ず実行されます。"
+/>
+
+## エラーを型で表現する
+
+例外には弱点があります。関数の型を見ただけでは、**その関数が例外を投げるかどうかがわからない**のです。
+
+```text
+function divide(a: number, b: number): number
+```
+
+この型からは「0 のときに例外を投げる」ことは読み取れず、`try` / `catch` を書き忘れても型エラーになりません。
+
+そこで、失敗する可能性を**戻り値の型**で表す方法があります。第16章の判別可能なユニオンを使います。
+
+```ts
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string };
+
+function safeDivide(a: number, b: number): Result<number> {
+  if (b === 0) {
+    return { ok: false, error: "0で割ることはできません" };
+  }
+  return { ok: true, value: a / b };
+}
+
+const r = safeDivide(10, 0);
+if (r.ok) {
+  console.log(`結果: ${r.value}`);
+} else {
+  console.log(`失敗: ${r.error}`);
+}
+```
+
+- 戻り値の型 `Result<number>` を見るだけで、「失敗するかもしれない」ことがわかります。
+- `r.value` は `r.ok` が `true` のときにしか使えないので、**失敗の処理を書き忘れることがありません**。
+
+<Hint title="どちらを使う？">
+「起きるはずのない、プログラムのバグ」には例外を、「入力の間違いや通信の失敗など、普通に起こりうる失敗」には Result 型を使う、という使い分けがよく行われます。
+この `Result` の考え方は、周辺知識編で学ぶ Rust の `Result` 型と同じです。
+</Hint>
+
+## TypeScriptならではのポイント
+
+JavaScriptでは、`catch` した値を何も考えずに使ってしまいがちです。投げられたのが `Error` でなかった場合、エラー処理の中で新たなエラーが起きます。
+
+```js
+try {
+  throw "失敗"; // 文字列を投げている
+} catch (error) {
+  console.log(error.message.toUpperCase()); // TypeError: Cannot read properties of undefined
+}
+```
+
+TypeScriptでは `error` が `unknown` なので、`instanceof` などで確かめない限り、プロパティを使えません。
+
 <TsPoint>
-組み込みオブジェクトにも、すべて型が付いています。エディタで `stock.` と打てば使える機能の一覧が出て、
-戻り値の型（`get` なら `number | undefined`）を見るだけで、どんな場合に気を付けるべきかがわかります。
+TypeScriptは「何が投げられるかわからない」ことを `unknown` で表し、確かめてから使うことを求めます。
+さらに Result 型を使えば、失敗の可能性そのものを関数の型に書いておけます。
+「エラーを型で表す」ことで、エラー処理の書き忘れを防げます。
 </TsPoint>

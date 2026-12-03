@@ -5,10 +5,28 @@ import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
 
+const SIDEBAR_HIDDEN_KEY = 'ts-app-daizen:sidebar-hidden';
+
+function loadHidden(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_HIDDEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function Layout({ sidebar = true }: { sidebar?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(loadHidden);
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_HIDDEN_KEY, hidden ? '1' : '0');
+    } catch {
+      /* 保存できなくても動作には影響しない */
+    }
+  }, [hidden]);
 
   return (
     <div className="app">
@@ -27,8 +45,16 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
       <div className="app-body">
         {sidebar && (
           <>
-            <aside className={`sidebar ${open ? 'open' : ''}`}>
-              <Sidebar />
+            <aside className={`sidebar ${open ? 'open' : ''} ${hidden ? 'hidden' : ''}`}>
+              <button className="sidebar-expand" onClick={() => setHidden(false)} aria-label="サイドバーを開く" title="サイドバーを開く">
+                »
+              </button>
+              <div className="sidebar-scroll">
+                <Sidebar />
+              </div>
+              <button className="sidebar-collapse" onClick={() => setHidden(true)} aria-label="サイドバーを閉じる" title="サイドバーを閉じる">
+                «
+              </button>
             </aside>
             {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
           </>
@@ -93,42 +119,62 @@ function Footer() {
   );
 }
 
-/** 編 → 部 → 章 の 3 階層の目次（仕様書 3.1） */
+/** 編 → 部 → 章 の 3 階層の目次（仕様書 3.1）。見た目は ut.code(); Learn（Docusaurus）のサイドバーに合わせる */
 function Sidebar() {
   const p = useProgress();
-  const { edition: currentEdition } = useParams();
+  const { edition: currentEdition, chapterId } = useParams();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const toggle = (key: string, now: boolean) => setExpanded((s) => ({ ...s, [key]: !now }));
 
   return (
     <nav className="toc" aria-label="目次">
-      {editions.map((ed) => {
-        const isOpen = expanded[ed.id] ?? (currentEdition ? currentEdition === ed.id : ed.id === 'ts');
-        return (
-          <div key={ed.id} className="toc-edition">
-            <button
-              className="toc-edition-title"
-              aria-expanded={isOpen}
-              onClick={() => setExpanded((s) => ({ ...s, [ed.id]: !isOpen }))}
-            >
-              {isOpen ? '▾' : '▸'} {ed.title}
-            </button>
-            {isOpen &&
-              ed.parts.map((part) => (
-                <div key={part.title} className="toc-part">
-                  <div className="toc-part-title">{part.title}</div>
-                  <ul>
-                    {part.chapters.map((ch) => (
-                      <li key={ch.id}>
-                        <ChapterLink ch={ch} status={chapterStatus(p, ch)} />
+      <ul className="toc-list">
+        {editions.map((ed) => {
+          const edActive = currentEdition === ed.id;
+          const edOpen = expanded[ed.id] ?? (currentEdition ? edActive : ed.id === 'ts');
+          return (
+            <li key={ed.id}>
+              <Category label={ed.title} open={edOpen} active={edActive} onToggle={() => toggle(ed.id, edOpen)} />
+              {edOpen && (
+                <ul className="toc-list toc-sub">
+                  {ed.parts.map((part, i) => {
+                    const key = `${ed.id}/${part.title}`;
+                    const partActive = edActive && part.chapters.some((c) => c.id === chapterId);
+                    // 開いている章を含む部だけを最初から開く（ページがないときは最初の部）
+                    const partOpen = expanded[key] ?? (partActive || (!chapterId && edOpen && i === 0));
+                    return (
+                      <li key={part.title}>
+                        <Category label={part.title} open={partOpen} active={partActive} onToggle={() => toggle(key, partOpen)} />
+                        {partOpen && (
+                          <ul className="toc-list toc-sub">
+                            {part.chapters.map((ch) => (
+                              <li key={ch.id}>
+                                <ChapterLink ch={ch} status={chapterStatus(p, ch)} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
-        );
-      })}
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
+  );
+}
+
+function Category({ label, open, active, onToggle }: { label: string; open: boolean; active: boolean; onToggle: () => void }) {
+  return (
+    <button className={`toc-category ${active ? 'active' : ''}`} aria-expanded={open} onClick={onToggle}>
+      <span className="toc-category-label">{label}</span>
+      <svg className={`toc-caret ${open ? 'open' : ''}`} width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" fill="currentColor" />
+      </svg>
+    </button>
   );
 }
 
@@ -136,9 +182,14 @@ function ChapterLink({ ch, status }: { ch: ChapterMeta; status: ChapterStatus })
   const ready = !!ch.load;
   return (
     <NavLink to={chapterPath(ch)} className={({ isActive }) => `toc-link ${isActive ? 'active' : ''} ${ready ? '' : 'pending'}`}>
-      {ready ? <StatusIcon status={status} /> : <span className="status-icon soon">…</span>}
       <span className="toc-num">{chapterLabel(ch)}</span>
       <span className="toc-title">{ch.title}</span>
+      {ready && status === 'done' && (
+        <span className="toc-done" title="完了" aria-label="完了">
+          ✓
+        </span>
+      )}
+      {!ready && <span className="toc-soon">準備中</span>}
     </NavLink>
   );
 }

@@ -18,7 +18,7 @@ console.log(user);
 
 ### メソッドを持つ型
 
-オブジェクトのプロパティには関数も入れられます。オブジェクトに入った関数を**メソッド**といいます。
+第9章で学んだメソッドも、interface に書けます。書き方は `type` のときと同じです。
 
 ```ts
 interface Greeter {
@@ -36,7 +36,7 @@ const greeter: Greeter = {
 console.log(greeter.greet());
 ```
 
-メソッドの中の `this` は、そのメソッドを持っているオブジェクト自身を指します。
+メソッドの中の `this` は、呼び出したときの「`.`」の左側のオブジェクト（ここでは `greeter`）を指します（第9章）。
 
 ### extends で拡張する
 

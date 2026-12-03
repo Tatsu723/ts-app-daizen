@@ -3,6 +3,7 @@ import figCh09ObjectAnatomy from '../figures/ch09-object-anatomy.png';
 import figCh09DotAccess from '../figures/ch09-dot-access.png';
 import figCh09TypeShape from '../figures/ch09-type-shape.png';
 import figCh09ArrayOfObjects from '../figures/ch09-array-of-objects.png';
+import figCh09MethodCall from '../figures/ch09-method-call.png';
 
 ## オブジェクトが必要になる場面
 
@@ -229,6 +230,120 @@ console.log(member.address.city);
 
 `member.address.city` は、左から順に「member **の** address **の** city」と読みます。
 まず `member.address` が `{ prefecture: "東京都", city: "文京区" }` に置きかわり、そのオブジェクトの `city` が取り出されます。
+
+## メソッド：オブジェクトに入った関数
+
+第8章で、関数も数値や文字列と同じ**値**だと学びました。値なので、関数もオブジェクトのプロパティに入れられます。
+オブジェクトのプロパティに入った関数を**メソッド**といいます。
+
+```ts
+const calculator = {
+  name: "かんたん電卓",
+  add(a: number, b: number): number {
+    return a + b;
+  },
+};
+
+console.log(calculator.name);
+console.log(calculator.add(3, 4));
+```
+
+- `add(a: number, b: number): number { ... }` が**メソッド**です。関数の宣言から `function` を取った形で書きます。
+- 呼び出すときは `オブジェクト.メソッド名(引数)` と書きます。`calculator.add(3, 4)` は「calculator **の** add を、3 と 4 を渡して呼び出す」です。
+
+### これまでに使ってきたメソッド
+
+実は、メソッドはこれまでにも何度も使っています。
+
+- `console.log("こんにちは")` … `console` というオブジェクトの `log` メソッド
+- `Math.floor(3.7)` … `Math` というオブジェクトの `floor` メソッド
+- `todos.push("掃除")` … 配列 `todos` の `push` メソッド
+
+どれも「`.`（〜の）」でオブジェクトからメソッドを取り出し、`( )` で呼び出しています。`student.name` の「`.`」と同じ意味だったのです。
+配列や文字列には便利なメソッドがたくさん用意されていて、第12章や第20章でくわしく学びます。
+
+### this：自分自身のプロパティを使う
+
+メソッドの中で、同じオブジェクトのほかのプロパティを使いたいことがよくあります。そのときは **`this`** を使います。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  introduce(): string {
+    return `${this.name}です。${this.age}歳です。`;
+  },
+  haveBirthday(): void {
+    this.age = this.age + 1;
+  },
+};
+
+console.log(student.introduce());
+student.haveBirthday();
+console.log(student.introduce());
+```
+
+<Figure src={figCh09MethodCall} alt="student.introduce() を呼び出すと、introduce の中の this は「.」の左側の student を指す。this.name は student の name の欄の「佐藤花子」になり、戻り値は「佐藤花子です。19歳です。」になる" width={1150} height={560} />
+
+- メソッドの中の `this` は、**そのメソッドを呼び出したときの「`.`」の左側のオブジェクト**を指します。`student.introduce()` なら `this` は `student` です。
+- `this.name` は「このオブジェクト**の** name」なので、`student.name` と同じ値になります。
+- `haveBirthday` のように、メソッドから自分のプロパティを書き換えることもできます。2回目の `introduce()` では20歳になっています。
+
+データ（プロパティ）と、そのデータを使う処理（メソッド）を1つのオブジェクトにまとめておくと、「学生に自己紹介させる」「学生の年齢を1つ増やす」のように、**オブジェクトに仕事を頼む**形でプログラムを書けるようになります。
+
+<Quiz
+  q="const dog = { name: 'ポチ', bark(): string { return `${this.name}：ワン`; } }; のとき、dog.bark() の値は？"
+  choices={["ポチ：ワン", "this.name：ワン", "undefined：ワン"]}
+  answer={0}
+  explain="dog.bark() と呼び出したので、bark の中の this は dog です。this.name は 'ポチ' になります。"
+/>
+
+<Warning title="アロー関数で書くと this が使えない">
+メソッドを第8章のアロー関数で書くと、`this` がオブジェクトを指さなくなります。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  introduce: () => `${this.name}です`,
+};
+console.log(student.introduce());
+```
+
+```error
+Object is possibly 'undefined'.
+（オブジェクトは 'undefined' である可能性があります）
+```
+
+アロー関数の中の `this` は、オブジェクトではなく「外側の `this`」になるためです。`this` を使うメソッドは `名前() { ... }` の形で書きましょう。
+</Warning>
+
+### メソッドの型
+
+型エイリアスの中にメソッドを書くときは、`メソッド名(引数: 型): 戻り値の型;` と書きます。中身（`{ }` の部分）は書きません。
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  introduce(): string; // 引数なしで string を返すメソッド
+};
+
+const hanako: Student = {
+  name: "佐藤花子",
+  age: 19,
+  introduce() {
+    return `${this.name}です。`;
+  },
+};
+
+console.log(hanako.introduce());
+```
+
+型に書いておけば、`introduce` を書き忘れたり、`number` を返すように書いてしまったりしたときにエラーで教えてくれます。
+
+<Note title="プロパティとして関数の型を書く方法">
+第8章で学んだ関数の型を使って、`introduce: () => string;` と書くこともできます。意味はほとんど同じです。この教材では、メソッドには `introduce(): string;` の書き方を使います。
+</Note>
 
 ## オブジェクトの配列
 

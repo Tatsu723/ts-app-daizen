@@ -140,6 +140,64 @@ for (const book of books) {
     hints: ['書き換えられないプロパティは、名前の前に `readonly` を付けます。', 'なくてもよいプロパティは、名前のあとに `?` を付けます（`subtitle?: string;`）。'],
   },
   {
+    id: 'ch09-5',
+    title: '合計金額を返すメソッド',
+    kind: 'function',
+    prompt: `買い物かごの1行を表すオブジェクト \`item\` に、合計金額（\`price × count\`）を返すメソッド \`total\` を完成させましょう。
+
+\`this\` を使って、同じオブジェクトの \`price\` と \`count\` を使うこと。正しく書けると、次のように出力されます。
+
+\`\`\`
+ノート：450円
+\`\`\``,
+    initial: `type Item = {
+  name: string;
+  price: number;
+  count: number;
+  total(): number;
+};
+
+const item: Item = {
+  name: "ノート",
+  price: 150,
+  count: 3,
+  total() {
+    // ここに処理を書こう
+    return 0;
+  },
+};
+
+console.log(\`\${item.name}：\${item.total()}円\`);
+`,
+    solution: `type Item = {
+  name: string;
+  price: number;
+  count: number;
+  total(): number;
+};
+
+const item: Item = {
+  name: "ノート",
+  price: 150,
+  count: 3,
+  total() {
+    return this.price * this.count;
+  },
+};
+
+console.log(\`\${item.name}：\${item.total()}円\`);
+`,
+    tests: [
+      { expr: 'item.total()', expected: '450' },
+      { expr: '({ name: "ペン", price: 120, count: 2, total: item.total }).total()', expected: '240' },
+      { expr: '({ name: "消しゴム", price: 80, count: 0, total: item.total }).total()', expected: '0' },
+    ],
+    hints: [
+      'メソッドの中では、`this.price` で「このオブジェクトの price」を取り出せます。',
+      '`return this.price * this.count;` と書きます。',
+    ],
+  },
+  {
     id: 'ch09-4',
     title: '最年長の学生を探す',
     kind: 'function',

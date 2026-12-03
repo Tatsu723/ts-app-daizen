@@ -1,7 +1,34 @@
-## オブジェクト
+import figCh09WhyObject from '../figures/ch09-why-object.png';
+import figCh09ObjectAnatomy from '../figures/ch09-object-anatomy.png';
+import figCh09DotAccess from '../figures/ch09-dot-access.png';
+import figCh09TypeShape from '../figures/ch09-type-shape.png';
+import figCh09ArrayOfObjects from '../figures/ch09-array-of-objects.png';
 
-学生の名前・年齢・学部のように、**関連する複数の値**をまとめて扱いたいことがあります。
-そんなときは**オブジェクト**を使います。`{ }` の中に `名前: 値` の組を並べて書きます。
+## オブジェクトが必要になる場面
+
+学生1人分の情報（名前・年齢・学部）を、これまでに習った変数で表してみましょう。
+
+```ts
+const studentName: string = "佐藤花子";
+const studentAge: number = 19;
+const studentFaculty: string = "工学部";
+
+console.log(`${studentFaculty}の${studentName}さん（${studentAge}歳）`);
+```
+
+これでも動きますが、困ったことがあります。
+
+- 3つの変数が「同じ学生の情報」だということは、変数名から想像するしかありません。
+- 学生が2人、3人と増えると、`student2Name`、`student2Age`… と変数がどんどん増えていきます。
+- 関数に「学生1人分の情報」を渡したいとき、3つの値をバラバラに渡すことになります。
+
+そこで、**関係のある値をひとまとめにして、1つの値として扱える**しくみがあると便利です。それが**オブジェクト**です。
+
+<Figure src={figCh09WhyObject} alt="左はバラバラの3つの変数 studentName・studentAge・studentFaculty。右は student という1つのオブジェクトにまとめ、name・age・faculty という名前の欄に値が入っている表" width={1150} height={470} />
+
+## オブジェクトの書き方
+
+オブジェクトは `{ }`（波かっこ）の中に、`名前: 値` の組をカンマで区切って並べて書きます。
 
 ```ts
 const student = {
@@ -11,14 +38,45 @@ const student = {
 };
 
 console.log(student);
-console.log(student.name);
-console.log(student.age);
 ```
 
-- `name: "佐藤花子"` の1組1組を**プロパティ**といいます。`name` がプロパティ名、`"佐藤花子"` が値です。
-- `オブジェクト.プロパティ名` で値を取り出せます。
+<Figure src={figCh09ObjectAnatomy} alt="const student = { name: 「佐藤花子」, age: 19, faculty: 「工学部」 }; のうち、波かっこで囲んだ全体がオブジェクト、name: 「佐藤花子」 の1組がプロパティ。右に、名前の欄と値の欄が並んだ表としてのイメージ" width={1150} height={470} />
 
-プロパティの値は書き換えられます。
+- `name: "佐藤花子"` のような「名前と値」の1組を**プロパティ**といいます。
+- `name` の部分を**プロパティ名**、`"佐藤花子"` の部分を**プロパティの値**といいます。
+- オブジェクトは、**名前の付いた欄が並んだ表**のようなものだとイメージするとわかりやすくなります。
+
+<Hint title="書き方のルール">
+- 名前と値の間は `:`（コロン）、プロパティどうしの間は `,`（カンマ）で区切ります。
+- 最後のプロパティの後ろのカンマはあってもなくてもかまいません。あとからプロパティを追加しやすいように、付けておくことが多いです。
+- 改行は見やすさのためなので、`{ name: "佐藤花子", age: 19 }` のように1行で書いてもかまいません。
+</Hint>
+
+## プロパティの値を取り出す
+
+オブジェクトの中の値は、`オブジェクト.プロパティ名` と書いて取り出します。
+この `.`（ドット）は、**「〜の」**と読むとわかりやすくなります。`student.name` は「student の name」です。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  faculty: "工学部",
+};
+
+console.log(student.name);
+console.log(student.age);
+console.log(`${student.faculty}の${student.name}さん`);
+```
+
+<Figure src={figCh09DotAccess} alt="student.name が評価されて 「佐藤花子」 になる。student の表から name の欄を探して、その値を取り出す" width={1100} height={420} />
+
+`student.name` も式の一種です。評価されると、**name の欄に入っている値に置きかわります**。
+そのため、`student.age + 1` のように、取り出した値をそのまま計算に使えます。
+
+### プロパティの値を書き換える
+
+`オブジェクト.プロパティ名 = 新しい値` で、プロパティの値を書き換えられます。
 
 ```ts
 const student = { name: "佐藤花子", age: 19 };
@@ -26,15 +84,41 @@ student.age = 20;
 console.log(student);
 ```
 
+`const` で宣言しているのに書き換えられるのは、配列のときと同じ理由です。`const` が禁止するのは「変数 `student` に別のオブジェクトを入れ直すこと」で、オブジェクトの中身の変更は禁止しません（くわしくは第14章）。
+
+<Quiz
+  q="const book = { title: 'こころ', price: 600 }; のとき、book.price * 2 の値は？"
+  choices={["1200", "600", "エラーになる"]}
+  answer={0}
+  explain="book.price は 600 に置きかわるので、600 * 2 = 1200 になります。"
+/>
+
+## 配列とオブジェクトの違い
+
+配列もオブジェクトも「複数の値をまとめるもの」ですが、**中の値をどうやって指定するか**が違います。
+
+- **配列** `[72, 95, 88]`
+  - 値を**番号**（添字）で指定する：`scores[0]`
+  - 同じ種類の値が**順番に並んだ**ものに向いている（点数の一覧、ToDoのリストなど）
+- **オブジェクト** `{ name: "佐藤", age: 19 }`
+  - 値を**名前**（プロパティ名）で指定する：`student.name`
+  - 種類の違う値を組み合わせて**1つのものを表す**のに向いている（1人の学生、1冊の本など）
+
+「`scores[0]` が国語、`scores[1]` が数学…」のように、番号に意味を持たせたくなったら、オブジェクトを使う合図です。
+`{ japanese: 72, math: 95 }` と書けば、`scores.math` のように名前で取り出せて、間違えにくくなります。
+
 ## オブジェクトの型
 
-`student` にマウスを乗せると、次のような型が推論されているのがわかります。
+数値に `number`、文字列に `string` という型があるように、オブジェクトにも型があります。
+上のコードの `student` にマウスを乗せると、次のような型が推論されているのがわかります。
 
 ```text
 { name: string; age: number; faculty: string; }
 ```
 
-これが**オブジェクト型**です。「`name` は `string`、`age` は `number`…」という形を表しています。
+これが**オブジェクト型**です。オブジェクト型は、**「どんな名前の欄があって、そこにどんな種類の値が入るか」という形**を表します。
+具体的な値（`"佐藤花子"` や `19`）ではなく、値の種類（`string` や `number`）を並べているのがポイントです。
+
 変数に型注釈として書くこともできます。
 
 ```ts
@@ -60,18 +144,19 @@ type Student = {
 const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
 const taro: Student = { name: "鈴木太郎", age: 22, faculty: "文学部" };
 
-function introduce(s: Student): string {
-  return `${s.faculty}の${s.name}です（${s.age}歳）`;
-}
-
-console.log(introduce(hanako));
-console.log(introduce(taro));
+console.log(hanako.name);
+console.log(taro.name);
 ```
 
+- `type 型の名前 = 型;` と書きます。`const` が値に名前を付けるのに対して、`type` は**型に名前を付けます**。
 - 型の名前は `Student` のように**大文字で始める**のが一般的です。
-- 関数の引数にも型の名前を使えるので、「学生を受け取る関数」だとひと目でわかります。
+- `const hanako: Student` は「`hanako` には `Student` の形をしたオブジェクトが入る」という意味です。
 
-`Student` 型の変数には、決めた形のオブジェクトしか入れられません。プロパティが足りなかったり、余計なプロパティがあったりするとエラーになります。
+型は、オブジェクトの**形の約束**です。`Student` 型の変数には、約束どおりの形をしたオブジェクトしか入れられません。
+
+<Figure src={figCh09TypeShape} alt="Student 型は name が string、age が number、faculty が string という形の約束。hanako はすべてそろっているので OK、taro は age がないのでエラー" width={1150} height={560} />
+
+プロパティが足りなかったり、約束にないプロパティがあったりするとエラーになります。
 
 ```ts
 type Student = { name: string; age: number };
@@ -88,9 +173,66 @@ Object literal may only specify known properties, and 'club' does not exist in t
 （オブジェクトリテラルには既知のプロパティしか書けません。'club' は型 'Student' にありません）
 ```
 
+## オブジェクトを受け取る関数・返す関数
+
+型に名前を付けると、関数の引数や戻り値にも使えます。「学生を受け取る関数」だとひと目でわかるようになります。
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  faculty: string;
+};
+
+// オブジェクトを受け取る関数
+function introduce(s: Student): string {
+  return `${s.faculty}の${s.name}です（${s.age}歳）`;
+}
+
+// オブジェクトを作って返す関数
+function createStudent(name: string, age: number): Student {
+  return { name: name, age: age, faculty: "未定" };
+}
+
+const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
+console.log(introduce(hanako));
+console.log(introduce(createStudent("高橋", 18)));
+```
+
+バラバラの3つの値を渡す代わりに、オブジェクト1つを渡すだけで済みます。これが、章のはじめに挙げた困りごとの解決です。
+
+## プロパティにはどんな値でも入る
+
+プロパティの値には、数値や文字列だけでなく、**配列や別のオブジェクト**も入れられます。
+
+```ts
+type Address = {
+  prefecture: string;
+  city: string;
+};
+
+type Member = {
+  name: string;
+  hobbies: string[];   // 配列
+  address: Address;    // オブジェクト
+};
+
+const member: Member = {
+  name: "佐藤花子",
+  hobbies: ["読書", "テニス"],
+  address: { prefecture: "東京都", city: "文京区" },
+};
+
+console.log(member.hobbies[0]);
+console.log(member.address.city);
+```
+
+`member.address.city` は、左から順に「member **の** address **の** city」と読みます。
+まず `member.address` が `{ prefecture: "東京都", city: "文京区" }` に置きかわり、そのオブジェクトの `city` が取り出されます。
+
 ## オブジェクトの配列
 
-オブジェクトも配列にまとめられます。型は `Student[]` のように書きます。
+逆に、オブジェクトを配列にまとめることもできます。型は `Student[]` のように `型の名前[]` と書きます。
 
 ```ts
 type Student = { name: string; score: number };
@@ -106,13 +248,16 @@ for (const s of students) {
 }
 ```
 
+<Figure src={figCh09ArrayOfObjects} alt="students 配列の添字 0, 1, 2 にそれぞれオブジェクトが入っている。students[1].name は、まず students[1] が { name: 「鈴木」, score: 67 } に置きかわり、次に .name で 「鈴木」 になる" width={1150} height={560} />
+
+`for...of` の `s` には、配列の要素（オブジェクト）が1つずつ入ります。そのため、ループの中では `s.name` のように書けます。
 アプリで扱うデータの多くは、このような「オブジェクトの配列」の形をしています。
 
 <Quiz
   q="students[1].name の値はどれでしょう？（上のコードの students を使います）"
   choices={["鈴木", "佐藤", "undefined"]}
   answer={0}
-  explain="添字は 0 から始まるので、students[1] は2番目の { name: '鈴木', score: 67 } です。"
+  explain="添字は 0 から始まるので、students[1] は2番目の { name: '鈴木', score: 67 } です。その name なので '鈴木' です。"
 />
 
 ## オプショナルプロパティ

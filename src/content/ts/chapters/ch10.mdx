@@ -1,155 +1,276 @@
-## ユニオン型
+import figCh10TypeShape from '../figures/ch10-type-shape.png';
 
-「数値**または**文字列」のように、いくつかの型のどれかになる値があります。
-TypeScriptでは、型を `|` でつないで表します。これを**ユニオン型**といいます。
+## オブジェクトにも型がある
 
-```ts
-let id: string | number;
-
-id = 101;
-console.log(id);
-id = "A-101";
-console.log(id);
-```
-
-`string | number` 型の変数には、文字列と数値のどちらも入れられます。それ以外の型はエラーになります。
+数値には `number`、文字列には `string` という型がありました。オブジェクトにも型があります。
+次のコードの `student` にマウスを乗せてみましょう。
 
 ```ts
-let id: string | number = 101;
-id = true;
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  faculty: "工学部",
+};
+console.log(student);
 ```
 
-関数の引数にも使えます。
+次のような型が推論されているのがわかります。
+
+```text
+{ name: string; age: number; faculty: string; }
+```
+
+これが**オブジェクト型**です。オブジェクト型は、**「どんな名前の欄があって、そこにどんな種類の値が入るか」という形**を表します。
+具体的な値（`"佐藤花子"` や `19`）ではなく、値の種類（`string` や `number`）を並べているのがポイントです。
+
+第4章で変数に `: number` と型注釈を書いたように、オブジェクト型も型注釈として書けます。
 
 ```ts
-function printId(id: string | number): void {
-  console.log(`IDは ${id} です`);
-}
-
-printId(101);
-printId("A-101");
+const student: { name: string; age: number } = {
+  name: "佐藤花子",
+  age: 19,
+};
+console.log(student.name);
 ```
 
-## リテラル型
-
-`"up"` や `1` のような**具体的な値そのもの**も型として使えます。これを**リテラル型**といいます。
-ユニオン型と組み合わせると、「決まった値のどれか」を表せます。
-
-```ts
-type Direction = "up" | "down" | "left" | "right";
-
-function move(dir: Direction): void {
-  console.log(`${dir} に動きます`);
-}
-
-move("up");
-move("left");
-move("forward");
-```
-
-`Direction` 型には4つの文字列しか入れられないので、`"forward"` はエラーになります。
-`move("` まで打つと、エディタが4つの候補を出してくれることも確かめてみましょう。
-
-<Hint title="string よりリテラル型">
-「入る値が決まっている」なら、`string` ではなくリテラル型のユニオンで書きましょう。
-`"up"` を `"Up"` や `"UP"` と書いてしまうような、つづりの間違いを防げます。
+<Hint title="値と型の書き方の違い">
+オブジェクトの**値**は `{ name: "佐藤花子", age: 19 }` のように `,` で区切り、オブジェクトの**型**は `{ name: string; age: number }` のように `;` で区切ります。
+値には具体的な値を、型には値の種類を書きます。
 </Hint>
 
-## 絞り込み（narrowing）
+## type で型に名前を付ける
 
-ユニオン型の値は、そのままでは**すべての型に共通する操作**しかできません。
+同じ形のオブジェクトをいくつも作るとき、毎回 `{ name: string; age: number }` と書くのは大変です。
+`type` を使うと、型に名前を付けられます。これを**型エイリアス**といいます（エイリアスは「別名」という意味です）。
 
 ```ts
-function shout(value: string | number): string {
-  return value.toUpperCase();
+type Student = {
+  name: string;
+  age: number;
+  faculty: string;
+};
+
+const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
+const taro: Student = { name: "鈴木太郎", age: 22, faculty: "文学部" };
+
+console.log(hanako.name);
+console.log(taro.name);
+```
+
+- `type 型の名前 = 型;` と書きます。`const` が**値**に名前を付けるのに対して、`type` は**型**に名前を付けます。
+- 型の名前は `Student` のように**大文字で始める**のが一般的です。
+- `const hanako: Student` は「`hanako` には `Student` の形をしたオブジェクトが入る」という意味です。
+
+## 型は「形の約束」
+
+型は、オブジェクトの**形の約束**です。`Student` 型の変数には、約束どおりの形をしたオブジェクトしか入れられません。
+
+<Figure src={figCh10TypeShape} alt="Student 型は name が string、age が number、faculty が string という形の約束。hanako はすべてそろっているので OK、taro は age がないのでエラー" width={1150} height={560} />
+
+プロパティが足りなかったり、約束にないプロパティがあったりするとエラーになります。
+
+```ts
+type Student = { name: string; age: number };
+
+const a: Student = { name: "佐藤" };
+const b: Student = { name: "鈴木", age: 20, club: "テニス" };
+```
+
+```error
+Property 'age' is missing in type '{ name: string; }' but required in type 'Student'.
+（型 '...' にはプロパティ 'age' がありませんが、型 'Student' では必須です）
+
+Object literal may only specify known properties, and 'club' does not exist in type 'Student'.
+（オブジェクトリテラルには既知のプロパティしか書けません。'club' は型 'Student' にありません）
+```
+
+型は、プログラムを実行する前にTypeScriptが確かめるための約束です。実行されるときには消えてしまうので、`console.log(Student)` のように値として使うことはできません（第0章で見たように、TypeScriptは型を取り除いたJavaScriptに変換されてから動きます）。
+
+<Quiz
+  q="type Book = { title: string; price: number }; のとき、型エラーにならないのはどれ？"
+  choices={["{ title: 'こころ', price: 600 }", "{ title: 'こころ' }", "{ title: 'こころ', price: '600円' }"]}
+  answer={0}
+  explain="2つ目は price が足りず、3つ目は price が number ではなく string なのでエラーになります。"
+/>
+
+## オブジェクトを受け取る関数・返す関数
+
+型に名前を付けると、関数の引数や戻り値にも使えます。「学生を受け取る関数」だとひと目でわかるようになります。
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  faculty: string;
+};
+
+// オブジェクトを受け取る関数
+function introduce(s: Student): string {
+  return `${s.faculty}の${s.name}です（${s.age}歳）`;
+}
+
+// オブジェクトを作って返す関数
+function createStudent(name: string, age: number): Student {
+  return { name: name, age: age, faculty: "未定" };
+}
+
+const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
+console.log(introduce(hanako));
+console.log(introduce(createStudent("高橋", 18)));
+```
+
+第9章のはじめに挙げた「学生の情報をバラバラに渡すことになる」という困りごとが、オブジェクトと型エイリアスで解決できました。
+
+## 型を組み合わせる
+
+### オブジェクトの配列の型
+
+`Student` 型のオブジェクトが並んだ配列の型は、`number[]` と同じように `Student[]` と書きます。
+
+```ts
+type Student = { name: string; score: number };
+
+const students: Student[] = [
+  { name: "佐藤", score: 82 },
+  { name: "鈴木", score: 67 },
+  { name: "高橋", score: 91 },
+];
+
+function average(list: Student[]): number {
+  let total: number = 0;
+  for (const s of list) {
+    total += s.score;
+  }
+  return total / list.length;
+}
+
+console.log(average(students));
+```
+
+### プロパティに配列やオブジェクトが入る型
+
+プロパティの型にも、配列の型や別の型エイリアスを使えます。
+
+```ts
+type Address = {
+  prefecture: string;
+  city: string;
+};
+
+type Member = {
+  name: string;
+  hobbies: string[];   // 文字列の配列
+  address: Address;    // 別の型エイリアス
+};
+
+const member: Member = {
+  name: "佐藤花子",
+  hobbies: ["読書", "テニス"],
+  address: { prefecture: "東京都", city: "文京区" },
+};
+
+console.log(member.address.city);
+```
+
+小さな型を組み合わせて大きな型を作れるので、複雑なデータも読みやすく表せます。
+
+## メソッドの型
+
+第9章で学んだメソッドも、型に書けます。`メソッド名(引数: 型): 戻り値の型;` と書き、中身（`{ }` の部分）は書きません。
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  introduce(): string; // 引数なしで string を返すメソッド
+};
+
+const hanako: Student = {
+  name: "佐藤花子",
+  age: 19,
+  introduce() {
+    return `${this.name}です。`;
+  },
+};
+
+console.log(hanako.introduce());
+```
+
+型にはメソッドの**呼び出し方**（引数と戻り値の型）だけを書き、**中身**は値のほうに書きます。
+型に書いておけば、`introduce` を書き忘れたり、`number` を返すように書いてしまったりしたときにエラーで教えてくれます。
+
+<Note title="プロパティとして関数の型を書く方法">
+メソッドは「値が関数になっているプロパティ」なので、第8章で学んだ関数の型を使って `introduce: () => string;` と書くこともできます。意味はほとんど同じです。
+この教材では、メソッドには `introduce(): string;` の書き方を使います。
+</Note>
+
+## オプショナルプロパティ
+
+「あってもなくてもよい」プロパティは、名前のあとに `?` を付けます。これを**オプショナルプロパティ**といいます。
+
+```ts
+type User = {
+  name: string;
+  nickname?: string; // なくてもよい
+};
+
+const a: User = { name: "佐藤花子", nickname: "はなちゃん" };
+const b: User = { name: "鈴木太郎" };
+
+console.log(a.nickname);
+console.log(b.nickname);
+```
+
+`nickname` がないとき、`b.nickname` は `undefined` になります。
+そのため `nickname` の型は `string | undefined`（文字列か undefined）になります。この書き方は第11章・第12章でくわしく学びます。
+
+## readonly
+
+プロパティ名の前に `readonly` を付けると、あとから書き換えられなくなります。ID のように変わってはいけない値に使います。
+
+```ts
+type Book = {
+  readonly id: number;
+  title: string;
+};
+
+const book: Book = { id: 1, title: "TypeScript入門" };
+book.title = "TypeScript実践"; // OK
+book.id = 2; // エラー
+```
+
+```error
+Cannot assign to 'id' because it is a read-only property.
+（'id' は読み取り専用プロパティなので代入できません）
+```
+
+## TypeScriptならではのポイント
+
+JavaScriptには型がないので、オブジェクトを作るときにプロパティ名を打ち間違えても、そのまま動いてしまいます。間違いに気づくのは、あとでそのプロパティを使おうとして `undefined` が出たときです。
+
+```js
+function createStudent(name, age) {
+  return { nmae: name, age: age }; // name を nmae と打ち間違えた
+}
+console.log(createStudent("佐藤", 19).name); // undefined
+```
+
+TypeScriptでは、戻り値の型を `Student` と決めておけば、オブジェクトを**作った時点で**間違いを見つけてくれます。
+
+```ts
+type Student = { name: string; age: number };
+
+function createStudent(name: string, age: number): Student {
+  return { nmae: name, age: age };
 }
 ```
 
 ```error
-Property 'toUpperCase' does not exist on type 'string | number'.
-  Property 'toUpperCase' does not exist on type 'number'.
-（型 'string | number' にプロパティ 'toUpperCase' はありません。number には存在しないためです）
+Object literal may only specify known properties, and 'nmae' does not exist in type 'Student'.
+（オブジェクトリテラルには既知のプロパティしか書けません。'nmae' は型 'Student' にありません）
 ```
-
-`value` が数値の場合、`toUpperCase`（大文字にする機能）は使えないからです。
-そこで、`typeof` を使って「今は文字列のときだ」と確かめてから使います。
-
-```ts
-function shout(value: string | number): string {
-  if (typeof value === "string") {
-    // ここでは value は string
-    return value.toUpperCase();
-  }
-  // ここでは value は number
-  return `${value}!`;
-}
-
-console.log(shout("hello"));
-console.log(shout(42));
-```
-
-`if (typeof value === "string")` の中では、TypeScriptは `value` を `string` 型として扱います。
-if 文の外（`return` で抜けたあと）では、残りの `number` 型として扱います。
-このように、条件分岐で型を狭めていくことを**絞り込み**（narrowing）といいます。
-エディタで、それぞれの場所の `value` にマウスを乗せて、型が変わっていることを確かめましょう。
-
-<EvalSteps
-  title="value: string | number が絞り込まれる様子"
-  steps={[
-    { expr: "value: string | number", note: "関数に入った直後" },
-    { expr: "if (typeof value === 'string') { value: string }", note: "if の中では string" },
-    { expr: "（if の外）value: number", note: "string のときは return したので、残りは number" },
-  ]}
-/>
-
-`typeof` で調べられる主な型は、`"string"`、`"number"`、`"boolean"`、`"undefined"`、`"object"`、`"function"` です。
-
-<Quiz
-  q="function f(x: number | boolean) の中で if (typeof x === 'number') { ... } else { ... } と書いたとき、else の中の x の型は？"
-  choices={["boolean", "number", "number | boolean"]}
-  answer={0}
-  explain="number の場合は if 側に入るので、else 側に来るのは残りの boolean だけです。"
-/>
-
-### 等しいかどうかでの絞り込み
-
-リテラル型のユニオンは、`===` や switch 文でも絞り込めます。
-
-```ts
-type Size = "S" | "M" | "L";
-
-function price(size: Size): number {
-  switch (size) {
-    case "S":
-      return 300;
-    case "M":
-      return 400;
-    case "L":
-      return 500;
-  }
-}
-
-console.log(price("M"));
-```
-
-3つの場合をすべて書いているので、TypeScriptは「どれかの `return` に必ずたどり着く」と判断してくれます。
-試しに `case "L":` の2行を消すと、戻り値がない場合があるとしてエラーになります。
-
-## TypeScriptならではのポイント
-
-JavaScriptでは、「文字列が来ると思っていたら数値が来た」というとき、実行して初めてエラーになります。
-
-```js
-function shout(value) {
-  return value.toUpperCase();
-}
-shout("hello"); // OK
-shout(42);      // TypeError: value.toUpperCase is not a function
-```
-
-TypeScriptでは、`string | number` と書いておくことで「数値の場合を考え忘れている」ことを教えてくれます。
 
 <TsPoint>
-ユニオン型は「この値には何通りの可能性があるか」を正直に書く型です。
-絞り込みを書かないとエラーになるので、**すべての可能性を考えたコード**が自然と書けるようになります。
+型エイリアスは、データの**設計図**のようなものです。先に `type` で形を決めておくと、その形に合わないデータを作ったり使ったりしたときに、すぐにエラーで教えてくれます。
+また、`hanako.` と打った時点でエディタが `name` や `introduce` を候補に出してくれるので、「どんなプロパティがあったっけ？」と元のコードを探しに行く必要もなくなります。
 </TsPoint>

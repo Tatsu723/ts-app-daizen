@@ -1,7 +1,7 @@
 # TypeScriptから始めるアプリ開発大全
 
 プログラミング初学者が TypeScript を軸に学ぶための学習 Web アプリです。
-仕様書「Typescriptから始めるアプリ開発大全」にもとづく雛形で、**TypeScript編（第0〜22章）の本文と演習問題**を収録しています。
+仕様書「Typescriptから始めるアプリ開発大全」にもとづく雛形で、**TypeScript編（第0〜23章）の本文と演習問題**を収録しています。
 周辺知識編（22章）は目次のみで、本文は「準備中」です。
 
 ## 使い方
@@ -78,7 +78,7 @@ MDX では本文中の `{` `<` が JSX として解釈されるので、コー�
 
 ## 決めたこと・今後の検討事項
 
-- **第22章の fetch**：オフラインでも採点が安定するよう、アプリ内のモック API（`https://api.example.com`、`src/runtime/mockApi.ts`）を採用。それ以外の URL は実際の fetch に流れます。
+- **第23章の fetch**：オフラインでも採点が安定するよう、アプリ内のモック API（`https://api.example.com`、`src/runtime/mockApi.ts`）を採用。それ以外の URL は実際の fetch に流れます。
 - **バージョン固定**：Monaco は `0.52.2`（`monaco.languages.typescript` API が安定している版）、TypeScript は `5.9`（検証スクリプトで Compiler API を使うため）に固定しています。
 - **検証スクリプトと実機の差**：ブラウザは ES Modules（Blob URL）で実行し、検証スクリプトは CommonJS に変換して Node.js で実行します。採点ロジック（`grade.ts` / `testRunner.ts` / `format.ts`）は共通です。
 - 仕様書 7章の未決事項（周辺知識編の練習問題、AI による解説、ログイン、執筆体制、第20章の扱い）は未着手です。

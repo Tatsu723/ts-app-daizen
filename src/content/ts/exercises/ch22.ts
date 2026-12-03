@@ -3,172 +3,184 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch22-1',
-    title: '指定した時間だけ待つ Promise',
-    kind: 'function',
-    prompt: `指定したミリ秒だけ待ってから完了する Promise を返す関数 \`wait\` を書きましょう。
+    title: '関数を export する',
+    kind: 'fix',
+    prompt: `\`main.ts\` から \`math.ts\` の関数を使おうとしていますが、型エラーになっています。
+エディタ上のタブで \`math.ts\` に切り替え、必要な関数を \`export\` しましょう。
 
-\`\`\`ts
-await wait(100); // 0.1秒待つ
+\`\`\`
+5
+12
 \`\`\``,
-    initial: `function wait(ms: number): Promise<void> {
-  // new Promise と setTimeout を使って書こう
-}
+    initial: {
+      'main.ts': `import { add, multiply } from "./math";
 
-async function main(): Promise<void> {
-  console.log("スタート");
-  await wait(300);
-  console.log("0.3秒たちました");
-}
-
-main();
+console.log(add(2, 3));
+console.log(multiply(3, 4));
 `,
-    solution: `function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(), ms);
-  });
+      'math.ts': `function add(a: number, b: number): number {
+  return a + b;
 }
 
-async function main(): Promise<void> {
-  console.log("スタート");
-  await wait(300);
-  console.log("0.3秒たちました");
+function multiply(a: number, b: number): number {
+  return a * b;
 }
-
-main();
 `,
-    tests: [
-      { expr: 'wait(10).then(() => "完了")', expected: '"完了"' },
-      {
-        expr: '(async () => { const start = Date.now(); await wait(100); return Date.now() - start >= 90; })()',
-        expected: 'true',
-      },
+    },
+    solution: {
+      'main.ts': `import { add, multiply } from "./math";
+
+console.log(add(2, 3));
+console.log(multiply(3, 4));
+`,
+      'math.ts': `export function add(a: number, b: number): number {
+  return a + b;
+}
+
+export function multiply(a: number, b: number): number {
+  return a * b;
+}
+`,
+    },
+    expectedOutput: '5\n12',
+    hints: [
+      'エラーメッセージは「`math.ts` で宣言されているが export されていない」と言っています。',
+      '`math.ts` の2つの関数の先頭に `export` を付けます。',
     ],
-    hints: ['`return new Promise((resolve) => { ... });` の形で書きます。', '`setTimeout` で `ms` ミリ秒後に `resolve()` を呼びます。'],
   },
   {
     id: 'ch22-2',
-    title: 'await の書き忘れを直す',
+    title: '型と関数を別のファイルから読み込む',
     kind: 'fix',
-    prompt: `API からユーザーを取得して名前を表示するプログラムですが、型エラーがあります。
-エラーメッセージを読んで直し、次のように出力されるようにしましょう。
+    prompt: `\`types.ts\` には型が、\`users.ts\` にはユーザーを作る関数が書かれています。
+\`main.ts\` の先頭に \`import\` を書いて、型エラーをなくしましょう。型は \`import type\` で読み込みます。
 
 \`\`\`
-佐藤 花子
+1: 佐藤
+2: 鈴木
 \`\`\``,
-    initial: `type User = { id: number; name: string; email: string; age: number };
+    initial: {
+      'main.ts': `// ここに import を書こう
 
-async function main(): Promise<void> {
-  const res = fetch("https://api.example.com/users/1");
-  const user: User = res.json();
-  console.log(user.name);
+const users: User[] = [createUser(1, "佐藤"), createUser(2, "鈴木")];
+
+for (const user of users) {
+  console.log(\`\${user.id}: \${user.name}\`);
 }
-
-main();
 `,
-    solution: `type User = { id: number; name: string; email: string; age: number };
+      'types.ts': `export type User = {
+  id: number;
+  name: string;
+};
+`,
+      'users.ts': `import type { User } from "./types";
 
-async function main(): Promise<void> {
-  const res = await fetch("https://api.example.com/users/1");
-  const user: User = await res.json();
-  console.log(user.name);
+export function createUser(id: number, name: string): User {
+  return { id, name };
 }
-
-main();
 `,
-    expectedOutput: '佐藤 花子',
-    hints: ['`fetch` も `res.json()` も Promise を返します。', '2か所に `await` を付けます。'],
+    },
+    solution: {
+      'main.ts': `import type { User } from "./types";
+import { createUser } from "./users";
+
+const users: User[] = [createUser(1, "佐藤"), createUser(2, "鈴木")];
+
+for (const user of users) {
+  console.log(\`\${user.id}: \${user.name}\`);
+}
+`,
+      'types.ts': `export type User = {
+  id: number;
+  name: string;
+};
+`,
+      'users.ts': `import type { User } from "./types";
+
+export function createUser(id: number, name: string): User {
+  return { id, name };
+}
+`,
+    },
+    expectedOutput: '1: 佐藤\n2: 鈴木',
+    hints: [
+      '`User` は `types.ts` に、`createUser` は `users.ts` にあります。`users.ts` の1行目も参考になります。',
+      '`import type { User } from "./types";` と `import { createUser } from "./users";` の2行を書きます。',
+    ],
   },
   {
     id: 'ch22-3',
-    title: '取得したデータに型を付けて表示する',
+    title: '複数ファイルに分けたコードを完成させる',
     kind: 'output',
-    prompt: `API から、ユーザー 1 の ToDo の一覧を取得して表示しましょう。
+    advanced: true,
+    prompt: `買い物かごのプログラムを3つのファイルに分けました。足りない部分を書いて完成させましょう。
 
-- URL は \`https://api.example.com/todos?userId=1\`
-- 返ってくるデータは \`Todo\` の配列（\`Todo\` 型は用意済み）
-- 完了していれば \`[x]\`、していなければ \`[ ]\` を先頭に付ける
+- \`cart.ts\`：\`CartItem\` 型と、合計金額を返す関数 \`total\` を **export** する（\`total\` の中身も書く）
+- \`format.ts\`：金額を \`"1,500円"\` のような文字列にする関数 \`yen\` は完成済み
+- \`main.ts\`：\`cart.ts\` と \`format.ts\` から必要なものを import する
+
+数値を3桁ごとにカンマで区切るには \`数値.toLocaleString("ja-JP")\` を使います（\`format.ts\` で使っています）。
 
 \`\`\`
-[x] レポートを書く
-[ ] 教材の第22章を読む
+ノート × 3
+ペン × 2
+合計: 1,250円
 \`\`\``,
-    initial: `type Todo = { id: number; userId: number; title: string; completed: boolean };
+    initial: {
+      'main.ts': `// ここに import を書こう
 
-async function main(): Promise<void> {
+const items: CartItem[] = [
+  { name: "ノート", price: 250, quantity: 3 },
+  { name: "ペン", price: 250, quantity: 2 },
+];
+
+for (const item of items) {
+  console.log(\`\${item.name} × \${item.quantity}\`);
+}
+console.log(\`合計: \${yen(total(items))}\`);
+`,
+      'cart.ts': `type CartItem = { name: string; price: number; quantity: number };
+
+function total(items: CartItem[]): number {
   // ここに処理を書こう
+  return 0;
 }
-
-main();
 `,
-    solution: `type Todo = { id: number; userId: number; title: string; completed: boolean };
-
-async function main(): Promise<void> {
-  const res = await fetch("https://api.example.com/todos?userId=1");
-  const todos: Todo[] = await res.json();
-  for (const todo of todos) {
-    console.log(\`\${todo.completed ? "[x]" : "[ ]"} \${todo.title}\`);
-  }
+      'format.ts': `export function yen(amount: number): string {
+  return \`\${amount.toLocaleString("ja-JP")}円\`;
 }
-
-main();
 `,
-    expectedOutput: '[x] レポートを書く\n[ ] 教材の第22章を読む',
+    },
+    solution: {
+      'main.ts': `import { total, type CartItem } from "./cart";
+import { yen } from "./format";
+
+const items: CartItem[] = [
+  { name: "ノート", price: 250, quantity: 3 },
+  { name: "ペン", price: 250, quantity: 2 },
+];
+
+for (const item of items) {
+  console.log(\`\${item.name} × \${item.quantity}\`);
+}
+console.log(\`合計: \${yen(total(items))}\`);
+`,
+      'cart.ts': `export type CartItem = { name: string; price: number; quantity: number };
+
+export function total(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+`,
+      'format.ts': `export function yen(amount: number): string {
+  return \`\${amount.toLocaleString("ja-JP")}円\`;
+}
+`,
+    },
+    expectedOutput: 'ノート × 3\nペン × 2\n合計: 1,250円',
     hints: [
-      '`const res = await fetch(URL);` のあと、`const todos: Todo[] = await res.json();` で型を付けます。',
-      'for...of で1件ずつ表示します。`todo.completed ? "[x]" : "[ ]"` で印を選べます。',
-    ],
-  },
-  {
-    id: 'ch22-4',
-    title: '見つからない場合に備える',
-    kind: 'function',
-    advanced: true,
-    prompt: `ユーザーの ID を受け取り、そのユーザーの名前を返す \`async\` 関数 \`fetchUserName\` を書きましょう。
-
-- URL は \`https://api.example.com/users/ID\`
-- ユーザーが見つからない（\`res.ok\` が \`false\`）ときは \`"見つかりません"\` を返す
-
-戻り値の型は \`Promise<string>\` です。`,
-    initial: `type User = { id: number; name: string; email: string; age: number };
-
-async function fetchUserName(id: number): Promise<string> {
-  // ここに処理を書こう
-  return "";
-}
-
-async function main(): Promise<void> {
-  console.log(await fetchUserName(2));
-  console.log(await fetchUserName(99));
-}
-
-main();
-`,
-    solution: `type User = { id: number; name: string; email: string; age: number };
-
-async function fetchUserName(id: number): Promise<string> {
-  const res = await fetch(\`https://api.example.com/users/\${id}\`);
-  if (!res.ok) {
-    return "見つかりません";
-  }
-  const user: User = await res.json();
-  return user.name;
-}
-
-async function main(): Promise<void> {
-  console.log(await fetchUserName(2));
-  console.log(await fetchUserName(99));
-}
-
-main();
-`,
-    tests: [
-      { expr: 'fetchUserName(1)', expected: '"佐藤 花子"' },
-      { expr: 'fetchUserName(2)', expected: '"鈴木 太郎"' },
-      { expr: 'fetchUserName(99)', expected: '"見つかりません"' },
-    ],
-    hints: [
-      'URL はテンプレートリテラルで `` `https://api.example.com/users/${id}` `` と作れます。',
-      '`if (!res.ok) { return "見つかりません"; }` を、`res.json()` より前に書きます。',
+      '`cart.ts` の `type` と `function` の前に `export` を付けます。',
+      '`main.ts` では `import { total } from "./cart";`、`import type { CartItem } from "./cart";`、`import { yen } from "./format";` を書きます（1行目と2行目は `import { total, type CartItem } from "./cart";` とまとめても書けます）。',
+      '`total` の中身は、第13章の `reduce` で書けます。',
     ],
   },
 ];

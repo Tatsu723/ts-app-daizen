@@ -3,238 +3,150 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch16-1',
-    title: 'interface を定義する',
-    kind: 'type',
-    prompt: `商品を表す interface \`Product\` を定義しましょう。\`Product\` は次のものを持ちます。
+    title: '図形の種類ごとに面積を求める',
+    kind: 'function',
+    prompt: `図形 \`Shape\` を受け取り、面積を返す関数 \`area\` を完成させましょう。
 
-- \`name\`：商品名（文字列）
-- \`price\`：価格（数値）
-- \`label()\`：表示用の文字列を返すメソッド（引数なし、戻り値は文字列）
+- 円（\`circle\`）：\`Math.PI * 半径 * 半径\`
+- 長方形（\`rect\`）：\`幅 * 高さ\`
+- 三角形（\`triangle\`）：\`底辺 * 高さ / 2\``,
+    initial: `type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
 
-正しく定義できると、次のように出力されます。
-
-\`\`\`
-ノート（150円）
-\`\`\``,
-    initial: `interface Product {
-  // ここに書こう
+function area(shape: Shape): number {
+  // switch 文で書こう
+  return 0;
 }
 
-const notebook: Product = {
-  name: "ノート",
-  price: 150,
-  label() {
-    return \`\${this.name}（\${this.price}円）\`;
-  },
-};
-
-console.log(notebook.label());
+console.log(area({ kind: "rect", width: 3, height: 4 }));
 `,
-    solution: `interface Product {
-  name: string;
-  price: number;
-  label(): string;
+    solution: `type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius * shape.radius;
+    case "rect":
+      return shape.width * shape.height;
+    case "triangle":
+      return (shape.base * shape.height) / 2;
+  }
 }
 
-const notebook: Product = {
-  name: "ノート",
-  price: 150,
-  label() {
-    return \`\${this.name}（\${this.price}円）\`;
-  },
-};
-
-console.log(notebook.label());
+console.log(area({ kind: "rect", width: 3, height: 4 }));
 `,
-    typeTests: `__expectType<__Equal<Product["name"], string>>();
-__expectType<__Equal<Product["price"], number>>();
-__expectType<__Equal<ReturnType<Product["label"]>, string>>();
-__expectType<__Equal<Parameters<Product["label"]>, []>>();`,
-    expectedOutput: 'ノート（150円）',
-    hints: ['`name: string;` のようにプロパティを書きます。', 'メソッドは `label(): string;` と書きます。'],
+    tests: [
+      { expr: 'area({ kind: "rect", width: 3, height: 4 })', expected: '12' },
+      { expr: 'area({ kind: "circle", radius: 1 })', expected: 'Math.PI' },
+      { expr: 'area({ kind: "circle", radius: 2 })', expected: 'Math.PI * 4' },
+      { expr: 'area({ kind: "triangle", base: 6, height: 5 })', expected: '15' },
+    ],
+    hints: ['`switch (shape.kind) { case "circle": ... }` の形で書きます。', '各 case の中では、`shape` がその種類の型に絞り込まれます。'],
   },
   {
     id: 'ch16-2',
-    title: 'カウンターのクラス',
-    kind: 'function',
-    prompt: `次の機能を持つクラス \`Counter\` を完成させましょう。
+    title: '網羅性チェックのエラーを直す',
+    kind: 'fix',
+    prompt: `\`Shape\` に正方形（\`square\`）が追加されましたが、\`area\` 関数の処理が追いついていないため、\`never\` のところで型エラーになっています。
+正方形の case を追加して直し、次のように出力されるようにしましょう。正方形の面積は \`一辺 * 一辺\` です。
 
-- \`count\`：現在の値（最初は \`0\`）
-- \`increment()\`：\`count\` を1増やす
-- \`decrement()\`：\`count\` を1減らす。ただし \`0\` より小さくはしない
-- \`reset()\`：\`count\` を \`0\` に戻す`,
-    initial: `class Counter {
-  count: number = 0;
+\`\`\`
+12
+9
+\`\`\``,
+    initial: `type Shape =
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "square"; size: number };
 
-  increment(): void {
-    // ここを書こう
-  }
-
-  decrement(): void {
-    // ここを書こう
-  }
-
-  reset(): void {
-    // ここを書こう
-  }
-}
-
-const c = new Counter();
-c.increment();
-c.increment();
-console.log(c.count);
-`,
-    solution: `class Counter {
-  count: number = 0;
-
-  increment(): void {
-    this.count++;
-  }
-
-  decrement(): void {
-    if (this.count > 0) {
-      this.count--;
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "rect":
+      return shape.width * shape.height;
+    default: {
+      const unreachable: never = shape;
+      throw new Error(\`未対応の図形: \${unreachable}\`);
     }
   }
+}
 
-  reset(): void {
-    this.count = 0;
+console.log(area({ kind: "rect", width: 3, height: 4 }));
+console.log(area({ kind: "square", size: 3 }));
+`,
+    solution: `type Shape =
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "square"; size: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "rect":
+      return shape.width * shape.height;
+    case "square":
+      return shape.size * shape.size;
+    default: {
+      const unreachable: never = shape;
+      throw new Error(\`未対応の図形: \${unreachable}\`);
+    }
   }
 }
 
-const c = new Counter();
-c.increment();
-c.increment();
-console.log(c.count);
+console.log(area({ kind: "rect", width: 3, height: 4 }));
+console.log(area({ kind: "square", size: 3 }));
 `,
-    tests: [
-      { expr: '(() => { const c = new Counter(); c.increment(); c.increment(); return c.count; })()', expected: '2' },
-      { expr: '(() => { const c = new Counter(); c.increment(); c.decrement(); c.decrement(); return c.count; })()', expected: '0' },
-      { expr: '(() => { const c = new Counter(); c.increment(); c.increment(); c.reset(); return c.count; })()', expected: '0' },
-      { expr: '(() => { const c = new Counter(); for (let i = 0; i < 5; i++) c.increment(); c.decrement(); return c.count; })()', expected: '4' },
+    expectedOutput: '12\n9',
+    hints: [
+      'エラーメッセージを読むと、`{ kind: "square"; size: number; }` が `never` に入れられない、と言っています。',
+      '`case "square":` を追加して、`shape.size * shape.size` を返しましょう。`default` の部分は消さずに残します。',
     ],
-    hints: ['メソッドの中では `this.count` でプロパティを読み書きします。', '`decrement` では、`this.count > 0` のときだけ1減らします。'],
   },
   {
     id: 'ch16-3',
-    title: 'interface を満たすクラスを書く',
+    title: '読み込み状態を表示する',
     kind: 'function',
-    prompt: `interface \`Shape\` を満たすクラス \`Rectangle\` を完成させましょう。
+    prompt: `読み込みの状態 \`RequestState\` を受け取り、表示用の文字列を返す関数 \`describeState\` を書きましょう。
 
-- \`new Rectangle(幅, 高さ)\` でインスタンスを作れる
-- \`name\` は \`"長方形"\`
-- \`area()\` は面積（\`幅 * 高さ\`）を返す
-- \`perimeter()\` は周りの長さ（\`(幅 + 高さ) * 2\`）を返す`,
-    initial: `interface Shape {
-  name: string;
-  area(): number;
-  perimeter(): number;
+- \`loading\` のとき：\`"読み込み中…"\`
+- \`success\` のとき：\`"成功: "\` のあとに \`data\` を続けた文字列（例：\`"成功: こんにちは"\`）
+- \`error\` のとき：\`"エラー（コード）: メッセージ"\`（例：\`"エラー（404）: 見つかりません"\`）`,
+    initial: `type RequestState =
+  | { status: "loading" }
+  | { status: "success"; data: string }
+  | { status: "error"; code: number; message: string };
+
+function describeState(state: RequestState): string {
+  // ここに処理を書こう
 }
 
-class Rectangle implements Shape {
-  // ここに書こう
-}
-
-const r = new Rectangle(3, 4);
-console.log(r.name, r.area(), r.perimeter());
+console.log(describeState({ status: "loading" }));
 `,
-    solution: `interface Shape {
-  name: string;
-  area(): number;
-  perimeter(): number;
-}
+    solution: `type RequestState =
+  | { status: "loading" }
+  | { status: "success"; data: string }
+  | { status: "error"; code: number; message: string };
 
-class Rectangle implements Shape {
-  name: string = "長方形";
-
-  constructor(private width: number, private height: number) {}
-
-  area(): number {
-    return this.width * this.height;
-  }
-
-  perimeter(): number {
-    return (this.width + this.height) * 2;
+function describeState(state: RequestState): string {
+  switch (state.status) {
+    case "loading":
+      return "読み込み中…";
+    case "success":
+      return \`成功: \${state.data}\`;
+    case "error":
+      return \`エラー（\${state.code}）: \${state.message}\`;
   }
 }
 
-const r = new Rectangle(3, 4);
-console.log(r.name, r.area(), r.perimeter());
+console.log(describeState({ status: "loading" }));
 `,
     tests: [
-      { expr: 'new Rectangle(3, 4).name', expected: '"長方形"' },
-      { expr: 'new Rectangle(3, 4).area()', expected: '12' },
-      { expr: 'new Rectangle(3, 4).perimeter()', expected: '14' },
-      { expr: 'new Rectangle(10, 1).area()', expected: '10' },
+      { expr: 'describeState({ status: "loading" })', expected: '"読み込み中…"' },
+      { expr: 'describeState({ status: "success", data: "こんにちは" })', expected: '"成功: こんにちは"' },
+      { expr: 'describeState({ status: "error", code: 404, message: "見つかりません" })', expected: '"エラー（404）: 見つかりません"' },
     ],
-    hints: [
-      'コンストラクタで幅と高さを受け取ります。`constructor(private width: number, private height: number) {}` と書くと短く書けます。',
-      '`area()` と `perimeter()` の中では `this.width` と `this.height` を使います。',
-    ],
-  },
-  {
-    id: 'ch16-4',
-    title: '残高を守る銀行口座',
-    kind: 'function',
-    advanced: true,
-    prompt: `銀行口座のクラス \`BankAccount\` を書きましょう。
-
-- \`new BankAccount(初期残高)\` でインスタンスを作れる
-- 残高は \`private\` にして、外から直接書き換えられないようにする
-- \`deposit(金額)\`：残高を増やす
-- \`withdraw(金額)\`：残高が足りれば減らして \`true\` を返す。足りなければ何もせず \`false\` を返す
-- \`getBalance()\`：残高を返す`,
-    initial: `class BankAccount {
-  // ここに書こう
-}
-
-const account = new BankAccount(1000);
-account.deposit(500);
-console.log(account.withdraw(2000));
-console.log(account.getBalance());
-`,
-    solution: `class BankAccount {
-  private balance: number;
-
-  constructor(initial: number) {
-    this.balance = initial;
-  }
-
-  deposit(amount: number): void {
-    this.balance += amount;
-  }
-
-  withdraw(amount: number): boolean {
-    if (amount > this.balance) {
-      return false;
-    }
-    this.balance -= amount;
-    return true;
-  }
-
-  getBalance(): number {
-    return this.balance;
-  }
-}
-
-const account = new BankAccount(1000);
-account.deposit(500);
-console.log(account.withdraw(2000));
-console.log(account.getBalance());
-`,
-    tests: [
-      { expr: 'new BankAccount(1000).getBalance()', expected: '1000' },
-      { expr: '(() => { const a = new BankAccount(1000); a.deposit(500); return a.getBalance(); })()', expected: '1500' },
-      { expr: '(() => { const a = new BankAccount(1000); return [a.withdraw(300), a.getBalance()]; })()', expected: '[true, 700]' },
-      { expr: '(() => { const a = new BankAccount(100); return [a.withdraw(300), a.getBalance()]; })()', expected: '[false, 100]' },
-    ],
-    typeTests: `type __Keys = keyof BankAccount;
-__expectType<__Equal<__Keys, "deposit" | "withdraw" | "getBalance">>();`,
-    hints: [
-      '`private balance: number;` を宣言し、コンストラクタで初期残高を入れます。',
-      '`withdraw` では、`amount > this.balance` のときに `false` を返します。',
-      '`private` なプロパティは `keyof BankAccount`（外から見えるプロパティ名）に含まれません。外から見えるのは3つのメソッドだけにしましょう。',
-    ],
+    hints: ['`switch (state.status)` で場合分けします。', '`case "error":` の中では `state.code` と `state.message` が使えます。'],
   },
 ];
 

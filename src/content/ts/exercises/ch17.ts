@@ -3,238 +3,166 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch17-1',
-    title: 'interface を定義する',
+    title: 'any を使わずに型を付け直す',
     kind: 'type',
-    prompt: `商品を表す interface \`Product\` を定義しましょう。\`Product\` は次のものを持ちます。
+    prompt: `\`any\` が使われているコードに、正しい型を付け直しましょう。
 
-- \`name\`：商品名（文字列）
-- \`price\`：価格（数値）
-- \`label()\`：表示用の文字列を返すメソッド（引数なし、戻り値は文字列）
+- \`User\` 型は \`name\`（文字列）と \`age\`（数値）を持つ
+- 関数 \`greet\` は \`User\` を受け取り、文字列を返す
 
-正しく定義できると、次のように出力されます。
+\`any\` を消すと、隠れていたバグ（プロパティ名のつづり間違い）が見つかるはずです。それも直しましょう。
 
 \`\`\`
-ノート（150円）
+こんにちは、佐藤さん（20歳）
 \`\`\``,
-    initial: `interface Product {
-  // ここに書こう
+    initial: `type User = any;
+
+function greet(user: any): any {
+  return \`こんにちは、\${user.name}さん（\${user.aeg}歳）\`;
 }
 
-const notebook: Product = {
-  name: "ノート",
-  price: 150,
-  label() {
-    return \`\${this.name}（\${this.price}円）\`;
-  },
-};
-
-console.log(notebook.label());
+const user: User = { name: "佐藤", age: 20 };
+console.log(greet(user));
 `,
-    solution: `interface Product {
-  name: string;
-  price: number;
-  label(): string;
+    solution: `type User = { name: string; age: number };
+
+function greet(user: User): string {
+  return \`こんにちは、\${user.name}さん（\${user.age}歳）\`;
 }
 
-const notebook: Product = {
-  name: "ノート",
-  price: 150,
-  label() {
-    return \`\${this.name}（\${this.price}円）\`;
-  },
-};
-
-console.log(notebook.label());
+const user: User = { name: "佐藤", age: 20 };
+console.log(greet(user));
 `,
-    typeTests: `__expectType<__Equal<Product["name"], string>>();
-__expectType<__Equal<Product["price"], number>>();
-__expectType<__Equal<ReturnType<Product["label"]>, string>>();
-__expectType<__Equal<Parameters<Product["label"]>, []>>();`,
-    expectedOutput: 'ノート（150円）',
-    hints: ['`name: string;` のようにプロパティを書きます。', 'メソッドは `label(): string;` と書きます。'],
+    typeTests: `__expectType<__Equal<User, { name: string; age: number }>>();
+__expectType<__Equal<Parameters<typeof greet>[0], User>>();
+__expectType<__Equal<ReturnType<typeof greet>, string>>();`,
+    expectedOutput: 'こんにちは、佐藤さん（20歳）',
+    forbid: { any: true },
+    hints: ['`type User = { name: string; age: number };` と書きます。', '`greet` の引数を `User`、戻り値を `string` にすると、`user.aeg` が型エラーになります。'],
   },
   {
     id: 'ch17-2',
-    title: 'カウンターのクラス',
+    title: 'unknown を絞り込んで使う',
     kind: 'function',
-    prompt: `次の機能を持つクラス \`Counter\` を完成させましょう。
+    prompt: `何が入っているかわからない値を受け取り、表示用の文字列を返す関数 \`toText\` を書きましょう。
 
-- \`count\`：現在の値（最初は \`0\`）
-- \`increment()\`：\`count\` を1増やす
-- \`decrement()\`：\`count\` を1減らす。ただし \`0\` より小さくはしない
-- \`reset()\`：\`count\` を \`0\` に戻す`,
-    initial: `class Counter {
-  count: number = 0;
-
-  increment(): void {
-    // ここを書こう
-  }
-
-  decrement(): void {
-    // ここを書こう
-  }
-
-  reset(): void {
-    // ここを書こう
-  }
+- 文字列のとき：そのまま返す
+- 数値のとき：小数点以下1桁にした文字列を返す（\`数値.toFixed(1)\` を使う）
+- 真偽値のとき：\`"はい"\` か \`"いいえ"\`
+- それ以外：\`"不明"\``,
+    initial: `function toText(value: unknown): string {
+  return value as string;
 }
 
-const c = new Counter();
-c.increment();
-c.increment();
-console.log(c.count);
+console.log(toText("abc"));
+console.log(toText(3.14159));
 `,
-    solution: `class Counter {
-  count: number = 0;
-
-  increment(): void {
-    this.count++;
+    solution: `function toText(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
   }
-
-  decrement(): void {
-    if (this.count > 0) {
-      this.count--;
-    }
+  if (typeof value === "number") {
+    return value.toFixed(1);
   }
-
-  reset(): void {
-    this.count = 0;
+  if (typeof value === "boolean") {
+    return value ? "はい" : "いいえ";
   }
+  return "不明";
 }
 
-const c = new Counter();
-c.increment();
-c.increment();
-console.log(c.count);
+console.log(toText("abc"));
+console.log(toText(3.14159));
 `,
     tests: [
-      { expr: '(() => { const c = new Counter(); c.increment(); c.increment(); return c.count; })()', expected: '2' },
-      { expr: '(() => { const c = new Counter(); c.increment(); c.decrement(); c.decrement(); return c.count; })()', expected: '0' },
-      { expr: '(() => { const c = new Counter(); c.increment(); c.increment(); c.reset(); return c.count; })()', expected: '0' },
-      { expr: '(() => { const c = new Counter(); for (let i = 0; i < 5; i++) c.increment(); c.decrement(); return c.count; })()', expected: '4' },
+      { expr: 'toText("abc")', expected: '"abc"' },
+      { expr: 'toText(3.14159)', expected: '"3.1"' },
+      { expr: 'toText(2)', expected: '"2.0"' },
+      { expr: 'toText(true)', expected: '"はい"' },
+      { expr: 'toText(false)', expected: '"いいえ"' },
+      { expr: 'toText(null)', expected: '"不明"' },
+      { expr: 'toText({ a: 1 })', expected: '"不明"' },
     ],
-    hints: ['メソッドの中では `this.count` でプロパティを読み書きします。', '`decrement` では、`this.count > 0` のときだけ1減らします。'],
+    forbid: { any: true, assertion: true },
+    hints: ['`typeof value === "string"` などで1つずつ絞り込みます。', '`as` を使うと禁止事項にひっかかります。絞り込みだけで書きましょう。'],
   },
   {
     id: 'ch17-3',
-    title: 'interface を満たすクラスを書く',
-    kind: 'function',
-    prompt: `interface \`Shape\` を満たすクラス \`Rectangle\` を完成させましょう。
+    title: 'Utility Types で型を作る',
+    kind: 'type',
+    prompt: `\`Todo\` 型をもとに、Utility Types を使って次の2つの型を定義しましょう。
 
-- \`new Rectangle(幅, 高さ)\` でインスタンスを作れる
-- \`name\` は \`"長方形"\`
-- \`area()\` は面積（\`幅 * 高さ\`）を返す
-- \`perimeter()\` は周りの長さ（\`(幅 + 高さ) * 2\`）を返す`,
-    initial: `interface Shape {
-  name: string;
-  area(): number;
-  perimeter(): number;
-}
+- \`TodoPreview\`：\`Todo\` から \`id\` と \`title\` だけを取り出した型
+- \`TodoUpdate\`：\`Todo\` から \`id\` を取り除き、残りのプロパティを**すべてオプショナル**にした型
 
-class Rectangle implements Shape {
-  // ここに書こう
-}
+正しく定義できると型エラーがなくなり、次のように出力されます。
 
-const r = new Rectangle(3, 4);
-console.log(r.name, r.area(), r.perimeter());
+\`\`\`
+1: 買い物
+{ done: true }
+\`\`\``,
+    initial: `type Todo = { id: number; title: string; done: boolean };
+
+type TodoPreview = Todo; // ここを書き換えよう
+type TodoUpdate = Todo; // ここを書き換えよう
+
+const preview: TodoPreview = { id: 1, title: "買い物" };
+const update: TodoUpdate = { done: true };
+
+console.log(\`\${preview.id}: \${preview.title}\`);
+console.log(update);
 `,
-    solution: `interface Shape {
-  name: string;
-  area(): number;
-  perimeter(): number;
-}
+    solution: `type Todo = { id: number; title: string; done: boolean };
 
-class Rectangle implements Shape {
-  name: string = "長方形";
+type TodoPreview = Pick<Todo, "id" | "title">;
+type TodoUpdate = Partial<Omit<Todo, "id">>;
 
-  constructor(private width: number, private height: number) {}
+const preview: TodoPreview = { id: 1, title: "買い物" };
+const update: TodoUpdate = { done: true };
 
-  area(): number {
-    return this.width * this.height;
-  }
-
-  perimeter(): number {
-    return (this.width + this.height) * 2;
-  }
-}
-
-const r = new Rectangle(3, 4);
-console.log(r.name, r.area(), r.perimeter());
+console.log(\`\${preview.id}: \${preview.title}\`);
+console.log(update);
 `,
-    tests: [
-      { expr: 'new Rectangle(3, 4).name', expected: '"長方形"' },
-      { expr: 'new Rectangle(3, 4).area()', expected: '12' },
-      { expr: 'new Rectangle(3, 4).perimeter()', expected: '14' },
-      { expr: 'new Rectangle(10, 1).area()', expected: '10' },
-    ],
-    hints: [
-      'コンストラクタで幅と高さを受け取ります。`constructor(private width: number, private height: number) {}` と書くと短く書けます。',
-      '`area()` と `perimeter()` の中では `this.width` と `this.height` を使います。',
-    ],
+    typeTests: `__expectType<__Equal<TodoPreview, { id: number; title: string }>>();
+__expectType<__Equal<TodoUpdate, { title?: string; done?: boolean }>>();`,
+    expectedOutput: '1: 買い物\n{ done: true }',
+    forbid: { any: true },
+    hints: ['取り出すのは `Pick<Todo, "id" | "title">` です。', '`Omit<Todo, "id">` で id を取り除き、それを `Partial< >` で囲みます。'],
   },
   {
     id: 'ch17-4',
-    title: '残高を守る銀行口座',
+    title: '一部だけを更新する関数',
     kind: 'function',
     advanced: true,
-    prompt: `銀行口座のクラス \`BankAccount\` を書きましょう。
+    prompt: `\`Todo\` と「更新したいプロパティだけを持つオブジェクト」を受け取り、更新した**新しい** \`Todo\` を返す関数 \`updateTodo\` を書きましょう。
+\`id\` は更新できないように、第2引数の型を工夫します。元の \`Todo\` は変えてはいけません。`,
+    initial: `type Todo = { id: number; title: string; done: boolean };
 
-- \`new BankAccount(初期残高)\` でインスタンスを作れる
-- 残高は \`private\` にして、外から直接書き換えられないようにする
-- \`deposit(金額)\`：残高を増やす
-- \`withdraw(金額)\`：残高が足りれば減らして \`true\` を返す。足りなければ何もせず \`false\` を返す
-- \`getBalance()\`：残高を返す`,
-    initial: `class BankAccount {
-  // ここに書こう
+function updateTodo(todo: Todo, patch: any): Todo {
+  // ここに処理を書こう
+  return todo;
 }
 
-const account = new BankAccount(1000);
-account.deposit(500);
-console.log(account.withdraw(2000));
-console.log(account.getBalance());
+const todo: Todo = { id: 1, title: "買い物", done: false };
+console.log(updateTodo(todo, { done: true }));
 `,
-    solution: `class BankAccount {
-  private balance: number;
+    solution: `type Todo = { id: number; title: string; done: boolean };
 
-  constructor(initial: number) {
-    this.balance = initial;
-  }
-
-  deposit(amount: number): void {
-    this.balance += amount;
-  }
-
-  withdraw(amount: number): boolean {
-    if (amount > this.balance) {
-      return false;
-    }
-    this.balance -= amount;
-    return true;
-  }
-
-  getBalance(): number {
-    return this.balance;
-  }
+function updateTodo(todo: Todo, patch: Partial<Omit<Todo, "id">>): Todo {
+  return { ...todo, ...patch };
 }
 
-const account = new BankAccount(1000);
-account.deposit(500);
-console.log(account.withdraw(2000));
-console.log(account.getBalance());
+const todo: Todo = { id: 1, title: "買い物", done: false };
+console.log(updateTodo(todo, { done: true }));
 `,
     tests: [
-      { expr: 'new BankAccount(1000).getBalance()', expected: '1000' },
-      { expr: '(() => { const a = new BankAccount(1000); a.deposit(500); return a.getBalance(); })()', expected: '1500' },
-      { expr: '(() => { const a = new BankAccount(1000); return [a.withdraw(300), a.getBalance()]; })()', expected: '[true, 700]' },
-      { expr: '(() => { const a = new BankAccount(100); return [a.withdraw(300), a.getBalance()]; })()', expected: '[false, 100]' },
+      { expr: 'updateTodo(todo, { done: true })', expected: '({ id: 1, title: "買い物", done: true })' },
+      { expr: 'updateTodo(todo, { title: "掃除" })', expected: '({ id: 1, title: "掃除", done: false })' },
+      { expr: '(updateTodo(todo, { done: true }), todo.done)', expected: 'false' },
     ],
-    typeTests: `type __Keys = keyof BankAccount;
-__expectType<__Equal<__Keys, "deposit" | "withdraw" | "getBalance">>();`,
-    hints: [
-      '`private balance: number;` を宣言し、コンストラクタで初期残高を入れます。',
-      '`withdraw` では、`amount > this.balance` のときに `false` を返します。',
-      '`private` なプロパティは `keyof BankAccount`（外から見えるプロパティ名）に含まれません。外から見えるのは3つのメソッドだけにしましょう。',
-    ],
+    typeTests: `type __Patch = Parameters<typeof updateTodo>[1];
+__expectType<__Equal<__Patch, Partial<Omit<Todo, "id">>>>();`,
+    forbid: { any: true },
+    hints: ['第2引数の型は、前の問題の `TodoUpdate` と同じ形にします。', 'スプレッド構文で `{ ...todo, ...patch }` と書くと、あとに書いた `patch` の値で上書きされます。'],
   },
 ];
 

@@ -1,164 +1,200 @@
-## `Array<T>` という書き方
+import figCh14CopyVsReference from '../figures/ch14-copy-vs-reference.png';
 
-これまで配列の型は `number[]` や `string[]` と書いてきました。実は、同じ型を次のようにも書けます。
+## コピーと共有
+
+数値や文字列を別の変数に代入すると、**値がコピー**されます。コピーしたあとで片方を変えても、もう片方は変わりません。
 
 ```ts
-const a: number[] = [1, 2, 3];
-const b: Array<number> = [1, 2, 3]; // a と同じ型
-
+let a: number = 10;
+let b: number = a; // 値がコピーされる
+b = 20;
 console.log(a, b);
 ```
 
-`Array<number>` は「`number` が入った `Array`（配列）」という意味です。
-`Array` という型は、`< >` の中に**別の型を受け取って**、「〇〇の配列」という型になります。
-このように、型を受け取って使える仕組みを**ジェネリクス**（総称型）といいます。
-
-`< >` に入れる型を**型引数**と呼びます。関数の引数が値を受け取るように、型引数は型を受け取ります。
-
-<Note title="どちらで書く？">
-`number[]` と `Array<number>` はまったく同じ意味です。この教材では短い `number[]` を主に使いますが、
-エディタやエラーメッセージには `Array<T>` の形で表示されることがあるので、読めるようにしておきましょう。
-</Note>
-
-## 配列メソッドの型を読む
-
-第13章で使った配列メソッドの型を、エディタで見てみましょう。下のコードの `map` や `find` にマウスを乗せてみてください。
+ところが、オブジェクトや配列では様子が違います。
 
 ```ts
-const prices: number[] = [100, 250, 380];
+type User = { name: string; age: number };
 
-const labels = prices.map((p) => `${p}円`);
-const found = prices.find((p) => p > 200);
+const original: User = { name: "佐藤", age: 20 };
+const copy: User = original;
+copy.age = 99;
 
-console.log(labels, found);
+console.log(original);
+console.log(copy);
 ```
 
-`map` にマウスを乗せると、次のような型が表示されます（少し簡単にしています）。
+`copy` を変えたのに、`original` まで変わってしまいました。
+オブジェクトや配列を代入したときは、中身がコピーされるのではなく、**同じオブジェクトを指す「参照」が共有**されるからです。
 
-```text
-map<U>(callbackfn: (value: number) => U): U[]
-```
+<Figure src={figCh14CopyVsReference} alt="数値は別々の箱にコピーされるが、オブジェクトは original と copy が同じオブジェクトを参照する図" width={1150} height={480} />
 
-- `<U>` … この関数は `U` という**型の変数**を使う、という宣言
-- `(value: number) => U` … コールバックは `number` を受け取って `U` を返す
-- `: U[]` … 戻り値は `U` の配列
+数値・文字列・真偽値・`null`・`undefined` のような値を**プリミティブ**、オブジェクトや配列を**参照型**と呼ぶこともあります。
 
-コールバックが `string` を返したので、`U` が `string` に決まり、`map` の結果は `string[]` になります。
-同じように `find` は `find(predicate: (value: number) => boolean): number | undefined` です。
+### === で比べると
 
-`T` や `U` は、「あとで具体的な型が入る場所」を表す名前です。慣習として1文字の大文字がよく使われます。
-
-## ジェネリック関数を書く
-
-型引数を使った関数を、自分でも書けます。**どんな型の配列でも**最初の要素を返す関数を考えてみましょう。
-
-まず、ジェネリクスを使わずに書くと、型ごとに別々の関数が必要になってしまいます。
+`===` でオブジェクトを比べると、「中身が同じか」ではなく「**同じオブジェクトか**」が調べられます。
 
 ```ts
-function firstNumber(items: number[]): number | undefined {
-  return items[0];
-}
-function firstString(items: string[]): string | undefined {
-  return items[0];
-}
+const a = { x: 1 };
+const b = { x: 1 };
+const c = a;
+
+console.log(a === b); // 中身は同じだが、別のオブジェクト
+console.log(a === c); // 同じオブジェクト
 ```
 
-ジェネリクスを使うと、1つの関数で済みます。
+### 関数に渡したときも共有される
+
+関数にオブジェクトを渡すと、関数の中でも同じオブジェクトが共有されます。関数の中で書き換えると、呼び出し元のオブジェクトも変わります。
 
 ```ts
-function first<T>(items: T[]): T | undefined {
-  return items[0];
+type Cart = { items: string[] };
+
+function addApple(cart: Cart): void {
+  cart.items.push("りんご"); // 引数のオブジェクトを書き換えている
 }
 
-const n = first([10, 20, 30]);
-const s = first(["a", "b"]);
-
-console.log(n, s);
+const myCart: Cart = { items: ["パン"] };
+addApple(myCart);
+console.log(myCart); // 呼び出し元も変わっている
 ```
 
-- 関数名のあとの `<T>` で「この関数は型 `T` を使う」と宣言します。
-- `items: T[]` … 「`T` の配列」を受け取る
-- `: T | undefined` … 「`T`」か `undefined` を返す
+意図せず元のデータを変えてしまうと、見つけにくいバグになります。
 
-`first([10, 20, 30])` と呼び出すと、引数から `T` が `number` だと**推論**されます。
-`n` と `s` にマウスを乗せて、それぞれ `number | undefined`、`string | undefined` になっていることを確かめましょう。
+## スプレッド構文でコピーする
 
-型引数は、呼び出すときに明示することもできます。
+`...`（**スプレッド構文**）を使うと、配列やオブジェクトの中身を展開して、新しい配列・オブジェクトを作れます。
 
 ```ts
-function first<T>(items: T[]): T | undefined {
-  return items[0];
-}
+const nums: number[] = [1, 2, 3];
+const copied: number[] = [...nums];      // 配列のコピー
+const added: number[] = [...nums, 4, 5]; // 要素を追加したコピー
 
-const x = first<string>(["a", "b"]);
-const y = first<string>([1, 2]); // エラー：number[] は string[] ではない
+copied.push(100);
+console.log(nums, copied, added);
 ```
 
-### 型引数を複数使う
-
-型引数はいくつでも使えます。
+オブジェクトも同じようにコピーできます。あとに書いたプロパティで上書きできるのがポイントです。
 
 ```ts
-function makePair<A, B>(a: A, b: B): { first: A; second: B } {
-  return { first: a, second: b };
-}
+type User = { name: string; age: number };
+const original: User = { name: "佐藤", age: 20 };
 
-const pair = makePair("りんご", 3);
-console.log(pair);
+const older: User = { ...original, age: 21 }; // age だけ変えたコピー
+
+console.log(original);
+console.log(older);
 ```
 
-`pair` の型は `{ first: string; second: number }` になります。
+<Warning title="コピーは1段階だけ">
+スプレッド構文のコピーは**浅いコピー**です。オブジェクトの中にさらにオブジェクトや配列があると、その中身は共有されたままになります。
+
+```ts
+const a = { name: "佐藤", tags: ["学生"] };
+const b = { ...a };
+b.tags.push("社会人");
+console.log(a.tags); // a の tags も変わってしまう
+```
+
+入れ子になったデータを変えるときは、変えたい部分も `{ ...a, tags: [...a.tags, "社会人"] }` のように新しく作りましょう。
+</Warning>
+
+## 分割代入
+
+**分割代入**を使うと、配列やオブジェクトから値を取り出して、まとめて変数に入れられます。
+
+```ts
+type User = { name: string; age: number; faculty: string };
+const user: User = { name: "佐藤", age: 20, faculty: "工学部" };
+
+const { name, age } = user; // user.name と user.age を取り出す
+console.log(name, age);
+
+const scores: number[] = [90, 80, 70];
+const [first, second] = scores; // 先頭から順に取り出す
+console.log(first, second);
+```
+
+関数の引数でも使えます。
+
+```ts
+type User = { name: string; age: number };
+
+function introduce({ name, age }: User): string {
+  return `${name}（${age}歳）`;
+}
+
+console.log(introduce({ name: "鈴木", age: 22 }));
+```
+
+## イミュータブルな更新
+
+元のデータを書き換えずに、**変更を加えた新しいデータを作る**ことを、イミュータブル（不変）な更新といいます。
+
+```ts
+type Todo = { id: number; title: string; done: boolean };
+
+const todos: Todo[] = [
+  { id: 1, title: "買い物", done: false },
+  { id: 2, title: "掃除", done: false },
+];
+
+// 追加：新しい配列を作る
+const added: Todo[] = [...todos, { id: 3, title: "勉強", done: false }];
+
+// 更新：map で新しい配列を作り、変えたい要素だけ新しいオブジェクトにする
+const updated: Todo[] = todos.map((t) => (t.id === 1 ? { ...t, done: true } : t));
+
+// 削除：filter で新しい配列を作る
+const removed: Todo[] = todos.filter((t) => t.id !== 2);
+
+console.log(todos); // 元の配列は変わっていない
+console.log(added);
+console.log(updated);
+console.log(removed);
+```
+
+`条件 ? A : B` は**条件演算子**（三項演算子）といい、条件が `true` なら `A`、`false` なら `B` になる式です。
+
+<Hint title="なぜイミュータブルに書くのか">
+元のデータが変わらないので、「いつ・どこで書き換わったのか」を追いかける必要がなくなります。
+周辺知識編で学ぶ React では、画面の状態をこの方法で更新するのが基本です。
+</Hint>
 
 <Quiz
-  q="function wrap<T>(value: T): T[] { return [value]; } のとき、wrap(true) の戻り値の型は？"
-  choices={["boolean[]", "true", "T[]"]}
+  q="const a = [1, 2]; const b = [...a, 3]; b.push(4); のあと、a の中身は？"
+  choices={["[ 1, 2 ]", "[ 1, 2, 3 ]", "[ 1, 2, 3, 4 ]"]}
   answer={0}
-  explain="引数 true から T は boolean と推論され、戻り値は T[]、つまり boolean[] になります。"
+  explain="b はスプレッド構文で作った新しい配列なので、b を変えても a は変わりません。"
 />
-
-## ジェネリックな型
-
-`type` にも型引数を付けられます。
-
-```ts
-type Box<T> = { value: T; label: string };
-
-const numberBox: Box<number> = { value: 42, label: "答え" };
-const stringBox: Box<string> = { value: "こんにちは", label: "あいさつ" };
-
-console.log(numberBox.value + 1);
-console.log(stringBox.value.length);
-```
-
-`Box<number>` の `value` は `number`、`Box<string>` の `value` は `string` として扱われます。
-「形は同じで、中身の型だけが違う」データを表すのに便利です。
 
 ## TypeScriptならではのポイント
 
-ジェネリクスを知らないと、「どんな型でも受け取れる関数」を作るために `any`（何でもありの型。第18章で学びます）を使いたくなります。
-しかし `any` を使うと、戻り値の型の情報が失われてしまいます。
+JavaScriptでは、「この関数は配列を書き換えない」という約束を守らせる方法がありません。
 
-```ts
-function firstAny(items: any[]): any {
-  return items[0];
+```js
+function total(prices) {
+  prices.push(0); // うっかり書き換えても気づけない
+  return prices.reduce((a, b) => a + b, 0);
 }
-
-const value = firstAny([10, 20, 30]);
-console.log(value.toUpperCase()); // 型エラーにならない！ 実行すると落ちる
 ```
 
-ジェネリクスを使えば、「受け取った型をそのまま返す」という関係を保てます。
+TypeScriptでは、`readonly` を付けた配列の型 `readonly number[]` を使うと、書き換える操作がエラーになります。
 
 ```ts
-function first<T>(items: T[]): T | undefined {
-  return items[0];
+function total(prices: readonly number[]): number {
+  prices.push(0);
+  return prices.reduce((a, b) => a + b, 0);
 }
+```
 
-const value = first([10, 20, 30]);
-console.log(value?.toUpperCase()); // 型エラー：number に toUpperCase はない
+```error
+Property 'push' does not exist on type 'readonly number[]'.
 ```
 
 <TsPoint>
-ジェネリクスは「どんな型でも受け取れる」と「型の情報を失わない」を両立させる仕組みです。
-`map` や `find` が、どんな配列に使っても正しい型を返してくれるのは、ジェネリクスで作られているからです。
+`readonly` は「このデータは書き換えません」という約束を型で表します。
+`map` や `filter`、スプレッド構文のように新しい配列を作る操作は、`readonly` の配列でも使えます。
+イミュータブルな更新と `readonly` を組み合わせると、意図しない書き換えを型で防げます。
 </TsPoint>

@@ -1,197 +1,203 @@
-import figCh18UnknownAny from '../figures/ch18-unknown-any.png';
+この章では、これまでに学んだことを組み合わせて、**コンソールで動く ToDo 管理アプリ**を作ります。
+画面はまだ作らず、`console.log` で表示しますが、ここで作る「状態」と「状態を更新する関数」は、
+周辺知識編で React の画面を作るときにもそのまま使える形になっています。
 
-## any：型チェックをやめる型
+## 作るものを決める
 
-**`any`** は「どんな値でもよい」という型です。`any` 型の値には、TypeScriptは一切チェックをしません。
+まずは、アプリでできることを書き出します。
 
-```ts
-let value: any = 42;
-value = "こんにちは";
-value = { x: 1 };
+- ToDo を**追加**できる（タイトルが空なら追加しない）
+- ToDo を**完了**にできる（完了した日付を記録する）
+- ToDo を**削除**できる
+- ToDo の**一覧を表示**できる
 
-console.log(value.foo.bar); // 型エラーにならない。実行すると落ちる
-```
+そして、作り方のルールを決めておきます。
 
-`value.foo.bar` は実行時エラーになりますが、`any` なので書いた時点では何も言われません。
-`any` は、TypeScriptの型チェックに**穴をあける**型なのです。
+- ToDo の状態（未完了／完了）は、**判別可能なユニオン**（第15章）で表す
+- 状態の更新は、元のデータを書き換えずに**イミュータブル**（第14章）に書く
 
-### any は広がる
+## 型を設計する
 
-`any` のこわいところは、`any` の値から作った値もまた `any` になり、型チェックのない範囲がどんどん広がっていくことです。
-
-```ts
-function parse(text: string): any {
-  return JSON.parse(text);
-}
-
-const data = parse('{"name":"佐藤"}');
-const userName = data.nmae; // つづりを間違えても気づけない
-const upper = userName.toUpperCase(); // userName も any になっている
-console.log(upper);
-```
-
-<Warning title="any は最後の手段">
-`any` を使うと、TypeScriptを使っている意味がなくなってしまいます。
-この教材の練習問題でも、`any` は使えないようにしている問題があります。
-</Warning>
-
-## unknown：安全な「何でも」
-
-「何が入っているかわからない値」には、`any` の代わりに **`unknown`** を使いましょう。
-`unknown` も何でも入れられる型ですが、**絞り込みをするまで使えない**のが `any` との違いです。
-
-<Figure src={figCh18UnknownAny} alt="unknown は number・string・boolean・object すべてを含むが、typeof で絞り込むまで使えない。any は型チェックをやめる型" width={1150} height={470} />
+いきなりコードを書く前に、**データの形を型で決める**のがTypeScriptでの開発の進め方です。
 
 ```ts
-const value: unknown = JSON.parse('"こんにちは"');
+type Todo =
+  | { id: number; title: string; status: "active" }
+  | { id: number; title: string; status: "done"; completedAt: string };
 
-console.log(value.toUpperCase()); // エラー：unknown のままでは使えない
-
-if (typeof value === "string") {
-  console.log(value.toUpperCase()); // OK：string に絞り込まれた
-}
-```
-
-```error
-'value' is of type 'unknown'.
-```
-
-`unknown` は「わからないから、確かめてから使ってね」という型です。外から来たデータ（ユーザーの入力や通信の結果）を受け取るときに向いています。
-
-オブジェクトかどうかは、次のように確かめられます。
-
-```ts
-function getName(value: unknown): string {
-  if (typeof value === "object" && value !== null && "name" in value && typeof value.name === "string") {
-    return value.name;
-  }
-  return "不明";
-}
-
-console.log(getName({ name: "佐藤" }));
-console.log(getName(42));
-```
-
-- `typeof value === "object"` だけだと `null` も含まれるので、`value !== null` も確かめます。
-- `"name" in value` は「`value` に `name` というプロパティがあるか」を調べる式です。
-
-<Hint>
-このような確認を毎回書くのは大変なので、実務では Zod のようなライブラリを使います（周辺知識編で扱います）。
-</Hint>
-
-## as：型アサーションの危険性
-
-`値 as 型` と書くと、TypeScriptに「この値はこの型だと**思って**」と伝えられます。これを**型アサーション**といいます。
-
-```ts
-type User = { name: string; age: number };
-
-const data: unknown = JSON.parse('{"name":"佐藤"}');
-const user = data as User; // 「User だと思って」
-
-console.log(user.age.toFixed(1)); // 型エラーにならないが、age がないので実行時エラー
-```
-
-`as` は型を**変換するのではなく、TypeScriptをだます**だけです。中身が本当にその型かどうかは確かめられません。
-間違っていれば、`any` と同じように実行時エラーになります。
-
-<Warning title="as を書きたくなったら">
-`as` を書きたくなったら、まず「絞り込みで確かめられないか」を考えましょう。
-`as const`（値をリテラル型として扱う書き方）のような安全な使い方もありますが、それ以外の `as` はなるべく避けます。
-</Warning>
-
-### 非 null アサーション !
-
-値のあとに `!` を付けると、「`null` や `undefined` ではないと思って」という意味になります。これも `as` の仲間で、間違っていれば実行時エラーです。
-
-```ts
-const names: string[] = [];
-const first = names.find((n) => n.startsWith("佐"))!; // 「必ず見つかる」とだましている
-console.log(first.length); // 実行時エラー
-```
-
-<Quiz
-  q="外から受け取った、何が入っているかわからない値に付ける型として最もふさわしいのは？"
-  choices={["unknown", "any", "never"]}
-  answer={0}
-  explain="unknown なら、絞り込みで確かめるまで使えないので安全です。any はチェックがなくなり、never は値が入らない型です。"
-/>
-
-## Utility Types
-
-TypeScriptには、すでにある型から新しい型を作る便利な型が用意されています。これを **Utility Types** といいます。
-どれもジェネリクス（第14章）で作られています。
-
-```ts
-type Todo = {
-  id: number;
-  title: string;
-  done: boolean;
+type State = {
+  readonly todos: readonly Todo[];
+  readonly nextId: number;
 };
 
-// Partial<T>：すべてのプロパティをオプショナルにする
-type TodoPatch = Partial<Todo>;
-const patch: TodoPatch = { done: true };
-
-// Pick<T, K>：指定したプロパティだけを取り出す
-type TodoPreview = Pick<Todo, "id" | "title">;
-const preview: TodoPreview = { id: 1, title: "買い物" };
-
-// Omit<T, K>：指定したプロパティを取り除く
-type NewTodo = Omit<Todo, "id">;
-const draft: NewTodo = { title: "掃除", done: false };
-
-// Readonly<T>：すべてのプロパティを readonly にする
-type FrozenTodo = Readonly<Todo>;
-
-// Record<K, V>：キーと値の型を指定したオブジェクト
-const counts: Record<string, number> = { apple: 3, orange: 5 };
-
-console.log(patch, preview, draft, counts);
+const initialState: State = { todos: [], nextId: 1 };
+console.log(initialState);
 ```
 
-それぞれの型にマウスを乗せて、どんな型になっているか確かめてみましょう。
+- `Todo` は `status` で見分けるユニオン型です。**完了しているときだけ `completedAt`（完了日）がある**ことを型で表しています。
+- `State` はアプリ全体の状態です。`nextId` は、次に追加する ToDo に付ける ID です。
+- `readonly` を付けて、状態をうっかり書き換えられないようにしています。
 
-よく使う場面は次のとおりです。
+<Hint title="なぜ done: boolean にしないのか">
+`{ done: boolean; completedAt?: string }` と書くこともできますが、それだと
+「未完了なのに完了日がある」「完了なのに完了日がない」というありえないデータが作れてしまいます。
+判別可能なユニオンなら、ありえないデータはそもそも作れません。
+</Hint>
 
-- `Partial` … 「一部だけを更新する」ときの引数（例：設定の一部だけ変える）
-- `Pick` / `Omit` … 一覧表示用に一部だけ使う、新規作成時に ID を除く
-- `Record` … 「名前 → 数」のような対応表
+## 状態を更新する関数
+
+状態の更新は、すべて「**今の状態を受け取って、新しい状態を返す関数**」として書きます。
 
 ```ts
-type Todo = { id: number; title: string; done: boolean };
+type Todo =
+  | { id: number; title: string; status: "active" }
+  | { id: number; title: string; status: "done"; completedAt: string };
+type State = { readonly todos: readonly Todo[]; readonly nextId: number };
 
-function updateTodo(todo: Todo, patch: Partial<Omit<Todo, "id">>): Todo {
-  return { ...todo, ...patch };
+function addTodo(state: State, title: string): State {
+  if (title.trim() === "") {
+    return state; // 空のタイトルは追加しない
+  }
+  const todo: Todo = { id: state.nextId, title, status: "active" };
+  return { todos: [...state.todos, todo], nextId: state.nextId + 1 };
 }
 
-const todo: Todo = { id: 1, title: "買い物", done: false };
-console.log(updateTodo(todo, { done: true }));
-console.log(updateTodo(todo, { title: "夕飯の買い物" }));
+const s0: State = { todos: [], nextId: 1 };
+const s1 = addTodo(s0, "牛乳を買う");
+const s2 = addTodo(s1, "レポートを書く");
+
+console.log(s0); // 元の状態は変わらない
+console.log(s2);
 ```
 
-`Partial<Omit<Todo, "id">>` は「`id` 以外のプロパティを、好きなものだけ指定できる」型です。`id` を変えようとするとエラーになります。
+- `文字列.trim()` は、前後の空白を取り除いた文字列を返します。空白だけのタイトルも追加しないようにしています。
+- `{ id: state.nextId, title, status: "active" }` の `title` は、`title: title` の省略形です。
+- 新しい配列は `[...state.todos, todo]` で作り、元の配列は変えません。
+
+この形にしておくと、「どの操作で、状態がどう変わったか」を1つずつ確かめられます。演習問題で、完了と削除の関数も作ります。
+
+## 一覧を表示する
+
+表示も、状態から文字列を作る関数として書きます。状態の種類ごとに表示を変えるので、switch 文で絞り込みます。
+
+```ts
+type Todo =
+  | { id: number; title: string; status: "active" }
+  | { id: number; title: string; status: "done"; completedAt: string };
+
+function formatTodo(todo: Todo): string {
+  switch (todo.status) {
+    case "active":
+      return `[ ] ${todo.id}. ${todo.title}`;
+    case "done":
+      return `[x] ${todo.id}. ${todo.title}（${todo.completedAt} 完了）`;
+  }
+}
+
+console.log(formatTodo({ id: 1, title: "牛乳を買う", status: "active" }));
+console.log(formatTodo({ id: 2, title: "レポートを書く", status: "done", completedAt: "2026-11-27" }));
+```
+
+`case "done":` の中でだけ `todo.completedAt` が使えることに注目しましょう。`case "active":` の中で使おうとすると型エラーになります。
+
+## コマンドで操作をまとめる
+
+最後に、「追加」「完了」「削除」という**操作そのもの**も型で表します。これも判別可能なユニオンです。
+
+```ts
+type Command =
+  | { type: "add"; title: string }
+  | { type: "complete"; id: number; at: string }
+  | { type: "remove"; id: number };
+```
+
+すると、「コマンドの配列」を順番に適用するだけで、アプリの動きを再現できます。
+配列を1つの値にまとめるのは、第12章の `reduce` の得意分野です。
+
+```text
+const finalState = commands.reduce(apply, initialState);
+```
+
+`apply` は「状態とコマンドを受け取って、新しい状態を返す関数」です。演習問題の最後で作ります。
+
+<Note title="React につながる考え方">
+「状態 + 操作 → 新しい状態」という関数は、React の `useReducer` と同じ考え方です。
+周辺知識編で画面を作るときは、ここで作った関数を、ほぼそのまま再利用できます。
+</Note>
+
+## 全体を動かしてみる
+
+ここまでの部品をすべて組み合わせたプログラムです。実行して、コマンドの適用ごとに状態が変わっていく様子を確かめましょう。
+
+```ts
+type Todo =
+  | { id: number; title: string; status: "active" }
+  | { id: number; title: string; status: "done"; completedAt: string };
+type State = { readonly todos: readonly Todo[]; readonly nextId: number };
+type Command =
+  | { type: "add"; title: string }
+  | { type: "complete"; id: number; at: string }
+  | { type: "remove"; id: number };
+
+function apply(state: State, command: Command): State {
+  switch (command.type) {
+    case "add": {
+      if (command.title.trim() === "") return state;
+      const todo: Todo = { id: state.nextId, title: command.title, status: "active" };
+      return { todos: [...state.todos, todo], nextId: state.nextId + 1 };
+    }
+    case "complete":
+      return {
+        ...state,
+        todos: state.todos.map((t): Todo =>
+          t.id === command.id && t.status === "active"
+            ? { id: t.id, title: t.title, status: "done", completedAt: command.at }
+            : t,
+        ),
+      };
+    case "remove":
+      return { ...state, todos: state.todos.filter((t) => t.id !== command.id) };
+  }
+}
+
+function formatTodo(todo: Todo): string {
+  switch (todo.status) {
+    case "active":
+      return `[ ] ${todo.id}. ${todo.title}`;
+    case "done":
+      return `[x] ${todo.id}. ${todo.title}（${todo.completedAt} 完了）`;
+  }
+}
+
+const commands: Command[] = [
+  { type: "add", title: "牛乳を買う" },
+  { type: "add", title: "レポートを書く" },
+  { type: "add", title: "部屋の掃除" },
+  { type: "complete", id: 2, at: "2026-11-27" },
+  { type: "remove", id: 1 },
+];
+
+let state: State = { todos: [], nextId: 1 };
+for (const command of commands) {
+  state = apply(state, command);
+  console.log(`--- ${command.type} ---`);
+  state.todos.forEach((t) => console.log(formatTodo(t)));
+}
+```
+
+`commands` を書き換えて、いろいろな操作を試してみましょう。たとえば `{ type: "add", title: "   " }` を足しても、ToDo が増えないことを確かめられます。
 
 ## TypeScriptならではのポイント
 
-`any` や `as` は、TypeScriptの型チェックを**自分の手で無効にする**書き方です。
-型エラーが消えても、バグが消えたわけではありません。
+このアプリに「期限切れ」のような新しい状態を追加したくなったとします。`Todo` 型に1行足すだけで、
 
-```ts
-// as で型エラーを「黙らせた」例
-const input: unknown = "abc";
-const doubled = (input as number) * 2;
-console.log(doubled); // NaN：型エラーは消えたが、バグは残ったまま
+- 表示する関数 `formatTodo` の switch 文
+- 状態を更新する関数
 
-// 絞り込みで正しく扱う例
-if (typeof input === "number") {
-  console.log(input * 2);
-} else {
-  console.log("数値ではありません");
-}
-```
+のうち、**新しい状態への対応が必要な場所**を、型エラーがすべて教えてくれます（戻り値の型を書いた関数は、case が足りないとエラーになります）。
 
 <TsPoint>
-型エラーは「ここが危ないよ」というサインです。`any` や `as` で消すのではなく、`unknown` と絞り込み、Utility Types を使って
-**本当に正しい型**を付けましょう。それが、TypeScriptの力を最大限に引き出すコツです。
+先に型を設計してから実装すると、型が「仕様書」の役割を果たします。
+機能を追加・変更するときも、型を直せば、直すべき場所をTypeScriptが見つけてくれます。
+アプリが大きくなるほど、この安心感が効いてきます。
 </TsPoint>

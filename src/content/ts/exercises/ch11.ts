@@ -3,121 +3,146 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch11-1',
-    title: '数値でも文字列でも受け取れる関数',
+    title: '名前がないときの表示',
     kind: 'function',
-    prompt: `ID を受け取って表示用の文字列を返す関数 \`formatId\` を完成させましょう。
-
-- 数値のときは、先頭に \`#\` を付ける（\`formatId(42)\` → \`"#42"\`）
-- 文字列のときは、大文字にする（\`formatId("ab-1")\` → \`"AB-1"\`）
-
-文字列を大文字にするには \`文字列.toUpperCase()\` を使います。`,
-    initial: `function formatId(id: string | number): string {
-  return id.toUpperCase();
+    prompt: `名前（\`string\` または \`null\`）を受け取り、表示用の名前を返す関数 \`displayName\` を完成させましょう。
+\`null\` のときは \`"名無し"\` を返します。`,
+    initial: `function displayName(name: string | null): string {
+  return name;
 }
 
-console.log(formatId(42));
-console.log(formatId("ab-1"));
+console.log(displayName("花子"));
+console.log(displayName(null));
 `,
-    solution: `function formatId(id: string | number): string {
-  if (typeof id === "number") {
-    return \`#\${id}\`;
-  }
-  return id.toUpperCase();
+    solution: `function displayName(name: string | null): string {
+  return name ?? "名無し";
 }
 
-console.log(formatId(42));
-console.log(formatId("ab-1"));
+console.log(displayName("花子"));
+console.log(displayName(null));
 `,
     tests: [
-      { expr: 'formatId(42)', expected: '"#42"' },
-      { expr: 'formatId("ab-1")', expected: '"AB-1"' },
-      { expr: 'formatId(0)', expected: '"#0"' },
-      { expr: 'formatId("XYZ")', expected: '"XYZ"' },
+      { expr: 'displayName("花子")', expected: '"花子"' },
+      { expr: 'displayName(null)', expected: '"名無し"' },
+      { expr: 'displayName("")', expected: '""' },
     ],
-    hints: ['`typeof id === "number"` で、数値の場合を先に処理しましょう。', '数値の場合に `return` したあとは、`id` は `string` に絞り込まれます。'],
+    hints: ['`name` が `null` かもしれないので、そのまま `string` として返すとエラーになります。', '`??` を使うと1行で書けます。空文字列 `""` はそのまま返すことに注意しましょう。'],
   },
   {
     id: 'ch11-2',
-    title: '方向をリテラル型で表す',
-    kind: 'type',
-    prompt: `型 \`Direction\` が \`string\` になっているため、\`"forward"\` のような間違った値も受け付けてしまいます。
-\`Direction\` を \`"up"\`・\`"down"\`・\`"left"\`・\`"right"\` の4つだけを表す型に直しましょう。
-
-直したあと、間違っている呼び出しを1行消すと、次のように出力されます。
+    title: '住所が未登録のユーザー',
+    kind: 'fix',
+    prompt: `ユーザーの住所（都道府県）を表示するプログラムですが、住所が未登録のユーザーがいるため型エラーになっています。
+\`?.\` と \`??\` を使って直し、次のように出力されるようにしましょう。
 
 \`\`\`
-up に動きます
-left に動きます
+佐藤: 東京都
+鈴木: 未登録
 \`\`\``,
-    initial: `type Direction = string;
+    initial: `type Address = { prefecture: string; city: string };
+type User = { name: string; address?: Address };
 
-function move(dir: Direction): void {
-  console.log(\`\${dir} に動きます\`);
+const users: User[] = [
+  { name: "佐藤", address: { prefecture: "東京都", city: "文京区" } },
+  { name: "鈴木" },
+];
+
+for (const user of users) {
+  console.log(\`\${user.name}: \${user.address.prefecture}\`);
 }
-
-move("up");
-move("left");
-move("forward");
 `,
-    solution: `type Direction = "up" | "down" | "left" | "right";
+    solution: `type Address = { prefecture: string; city: string };
+type User = { name: string; address?: Address };
 
-function move(dir: Direction): void {
-  console.log(\`\${dir} に動きます\`);
+const users: User[] = [
+  { name: "佐藤", address: { prefecture: "東京都", city: "文京区" } },
+  { name: "鈴木" },
+];
+
+for (const user of users) {
+  console.log(\`\${user.name}: \${user.address?.prefecture ?? "未登録"}\`);
 }
-
-move("up");
-move("left");
 `,
-    typeTests: `__expectType<__Equal<Direction, "up" | "down" | "left" | "right">>();`,
-    expectedOutput: 'up に動きます\nleft に動きます',
-    hints: ['リテラル型を `|` でつなぎます。', '`type Direction = "up" | "down" | "left" | "right";` に直すと、`move("forward")` が型エラーになります。その行を消しましょう。'],
+    expectedOutput: '佐藤: 東京都\n鈴木: 未登録',
+    hints: ['`user.address` は `undefined` かもしれません。`user.address?.prefecture` と書きます。', '`?.` の結果が `undefined` のときの既定値を `?? "未登録"` で決めます。'],
   },
   {
     id: 'ch11-3',
-    title: '値の種類を説明する',
+    title: '見つからないかもしれない結果',
     kind: 'function',
-    prompt: `文字列・数値・真偽値のどれかを受け取り、その説明を返す関数 \`describe\` を書きましょう。
-
-- 文字列のとき：\`"文字列（N文字）"\`（N は文字数。\`文字列.length\` で求められます）
-- 数値のとき：\`"数値（2倍すると M）"\`（M は2倍した値）
-- 真偽値のとき：\`"真偽値（はい）"\` または \`"真偽値（いいえ）"\`（\`true\` なら「はい」）`,
-    initial: `function describe(value: string | number | boolean): string {
+    prompt: `単語の配列を受け取り、**5文字以上**の最初の単語を返す関数 \`firstLong\` を書きましょう。
+見つからないときは \`undefined\` を返します。戻り値の型は \`string | undefined\` です。`,
+    initial: `function firstLong(words: string[]): string | undefined {
   // ここに処理を書こう
-  return "";
 }
 
-console.log(describe("hello"));
-console.log(describe(21));
-console.log(describe(true));
+console.log(firstLong(["cat", "elephant", "tiger"]));
+console.log(firstLong(["a", "bb"]));
 `,
-    solution: `function describe(value: string | number | boolean): string {
-  if (typeof value === "string") {
-    return \`文字列（\${value.length}文字）\`;
+    solution: `function firstLong(words: string[]): string | undefined {
+  for (const word of words) {
+    if (word.length >= 5) {
+      return word;
+    }
   }
-  if (typeof value === "number") {
-    return \`数値（2倍すると \${value * 2}）\`;
-  }
-  if (value) {
-    return "真偽値（はい）";
-  }
-  return "真偽値（いいえ）";
+  return undefined;
 }
 
-console.log(describe("hello"));
-console.log(describe(21));
-console.log(describe(true));
+console.log(firstLong(["cat", "elephant", "tiger"]));
+console.log(firstLong(["a", "bb"]));
 `,
     tests: [
-      { expr: 'describe("hello")', expected: '"文字列（5文字）"' },
-      { expr: 'describe("")', expected: '"文字列（0文字）"' },
-      { expr: 'describe(21)', expected: '"数値（2倍すると 42）"' },
-      { expr: 'describe(true)', expected: '"真偽値（はい）"' },
-      { expr: 'describe(false)', expected: '"真偽値（いいえ）"' },
+      { expr: 'firstLong(["cat", "elephant", "tiger"])', expected: '"elephant"' },
+      { expr: 'firstLong(["a", "bb"])', expected: 'undefined' },
+      { expr: 'firstLong([])', expected: 'undefined' },
+      { expr: 'firstLong(["apple"])', expected: '"apple"' },
     ],
-    hints: [
-      '`typeof value === "string"`、`typeof value === "number"` の順に調べます。',
-      '両方に当てはまらなければ、残りは `boolean` です。if 文で `true` か `false` かを調べましょう。',
+    hints: ['見つかった時点で `return word;` すると、そこで関数が終わります。', 'for 文を最後まで回っても見つからなければ、`return undefined;` します。'],
+  },
+  {
+    id: 'ch11-4',
+    title: '未設定の項目に既定値を入れる',
+    kind: 'function',
+    advanced: true,
+    prompt: `サーバーの設定 \`Config\` を受け取り、未設定の項目に既定値を入れた設定を返す関数 \`resolveConfig\` を書きましょう。
+
+- \`port\` の既定値は \`3000\`
+- \`host\` の既定値は \`"localhost"\`
+
+ただし \`port: 0\` のように**値が設定されているとき**は、その値をそのまま使います。`,
+    initial: `type Config = { port?: number; host?: string };
+type ResolvedConfig = { port: number; host: string };
+
+function resolveConfig(config: Config): ResolvedConfig {
+  return {
+    port: config.port || 3000,
+    host: config.host,
+  };
+}
+
+console.log(resolveConfig({}));
+console.log(resolveConfig({ port: 8080 }));
+`,
+    solution: `type Config = { port?: number; host?: string };
+type ResolvedConfig = { port: number; host: string };
+
+function resolveConfig(config: Config): ResolvedConfig {
+  return {
+    port: config.port ?? 3000,
+    host: config.host ?? "localhost",
+  };
+}
+
+console.log(resolveConfig({}));
+console.log(resolveConfig({ port: 8080 }));
+`,
+    tests: [
+      { expr: 'resolveConfig({})', expected: '({ port: 3000, host: "localhost" })' },
+      { expr: 'resolveConfig({ port: 8080 })', expected: '({ port: 8080, host: "localhost" })' },
+      { expr: 'resolveConfig({ host: "example.com" })', expected: '({ port: 3000, host: "example.com" })' },
+      { expr: 'resolveConfig({ port: 0 })', expected: '({ port: 0, host: "localhost" })' },
     ],
+    hints: ['`host` は `string | undefined` なので、そのままでは `string` のプロパティに入れられません。', '`||` だと `0` のときも既定値になってしまいます。`??` を使いましょう。'],
   },
 ];
 

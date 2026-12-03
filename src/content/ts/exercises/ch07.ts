@@ -94,6 +94,37 @@ console.log(isAdult(15));
     ],
   },
   {
+    id: 'ch07-5',
+    title: 'あいさつ文を作る（デフォルト引数）',
+    kind: 'function',
+    prompt: `名前とあいさつの言葉を受け取り、\`"あいさつ、名前さん"\` という文字列を返す関数 \`greet\` を書きましょう。
+あいさつの言葉が省略されたときは \`"こんにちは"\` を使います。
+
+例：
+- \`greet("佐藤")\` は \`"こんにちは、佐藤さん"\` を返す
+- \`greet("佐藤", "おはよう")\` は \`"おはよう、佐藤さん"\` を返す`,
+    initial: `function greet(name: string, greeting: string): string {
+  return \`\${greeting}、\${name}さん\`;
+}
+
+console.log(greet("佐藤"));
+console.log(greet("佐藤", "おはよう"));
+`,
+    solution: `function greet(name: string, greeting: string = "こんにちは"): string {
+  return \`\${greeting}、\${name}さん\`;
+}
+
+console.log(greet("佐藤"));
+console.log(greet("佐藤", "おはよう"));
+`,
+    tests: [
+      { expr: 'greet("佐藤")', expected: '"こんにちは、佐藤さん"' },
+      { expr: 'greet("佐藤", "おはよう")', expected: '"おはよう、佐藤さん"' },
+      { expr: 'greet("鈴木", "こんばんは")', expected: '"こんばんは、鈴木さん"' },
+    ],
+    hints: ['引数に `= 値` を付けると、デフォルト引数になります。', '`greeting: string = "こんにちは"`'],
+  },
+  {
     id: 'ch07-4',
     title: '基準点以上の人数を数える',
     kind: 'function',

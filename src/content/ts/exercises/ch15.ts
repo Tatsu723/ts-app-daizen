@@ -3,120 +3,150 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch15-1',
-    title: '元のオブジェクトを変えずに更新する',
+    title: '図形の種類ごとに面積を求める',
     kind: 'function',
-    prompt: `人のデータと新しい年齢を受け取り、**年齢だけを変えた新しいオブジェクト**を返す関数 \`withAge\` を書きましょう。
-元のオブジェクトは変えてはいけません。`,
-    initial: `type Person = { name: string; age: number };
+    prompt: `図形 \`Shape\` を受け取り、面積を返す関数 \`area\` を完成させましょう。
 
-function withAge(person: Person, age: number): Person {
-  person.age = age;
-  return person;
+- 円（\`circle\`）：\`Math.PI * 半径 * 半径\`
+- 長方形（\`rect\`）：\`幅 * 高さ\`
+- 三角形（\`triangle\`）：\`底辺 * 高さ / 2\``,
+    initial: `type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function area(shape: Shape): number {
+  // switch 文で書こう
+  return 0;
 }
 
-const p: Person = { name: "佐藤", age: 20 };
-const q: Person = withAge(p, 21);
-console.log(p, q);
+console.log(area({ kind: "rect", width: 3, height: 4 }));
 `,
-    solution: `type Person = { name: string; age: number };
+    solution: `type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
 
-function withAge(person: Person, age: number): Person {
-  return { ...person, age };
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius * shape.radius;
+    case "rect":
+      return shape.width * shape.height;
+    case "triangle":
+      return (shape.base * shape.height) / 2;
+  }
 }
 
-const p: Person = { name: "佐藤", age: 20 };
-const q: Person = withAge(p, 21);
-console.log(p, q);
+console.log(area({ kind: "rect", width: 3, height: 4 }));
 `,
     tests: [
-      { expr: 'withAge({ name: "A", age: 1 }, 2)', expected: '({ name: "A", age: 2 })' },
-      {
-        expr: '(() => { const p = { name: "A", age: 1 }; const q = withAge(p, 2); return [p.age, q.age, p === q]; })()',
-        expected: '[1, 2, false]',
-      },
+      { expr: 'area({ kind: "rect", width: 3, height: 4 })', expected: '12' },
+      { expr: 'area({ kind: "circle", radius: 1 })', expected: 'Math.PI' },
+      { expr: 'area({ kind: "circle", radius: 2 })', expected: 'Math.PI * 4' },
+      { expr: 'area({ kind: "triangle", base: 6, height: 5 })', expected: '15' },
     ],
-    hints: ['スプレッド構文で `{ ...person, age: age }` と書くと、age だけを変えたコピーになります。', '`{ age: age }` は `{ age }` と省略して書けます。'],
+    hints: ['`switch (shape.kind) { case "circle": ... }` の形で書きます。', '各 case の中では、`shape` がその種類の型に絞り込まれます。'],
   },
   {
     id: 'ch15-2',
-    title: '配列に追加した新しい配列を返す',
-    kind: 'function',
-    prompt: `文字列の配列と追加する要素を受け取り、**末尾に要素を追加した新しい配列**を返す関数 \`addItem\` を完成させましょう。
-引数の型が \`readonly string[]\` になっているため、\`push\` は使えません。`,
-    initial: `function addItem(list: readonly string[], item: string): string[] {
-  list.push(item);
-  return list;
+    title: '網羅性チェックのエラーを直す',
+    kind: 'fix',
+    prompt: `\`Shape\` に正方形（\`square\`）が追加されましたが、\`area\` 関数の処理が追いついていないため、\`never\` のところで型エラーになっています。
+正方形の case を追加して直し、次のように出力されるようにしましょう。正方形の面積は \`一辺 * 一辺\` です。
+
+\`\`\`
+12
+9
+\`\`\``,
+    initial: `type Shape =
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "square"; size: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "rect":
+      return shape.width * shape.height;
+    default: {
+      const unreachable: never = shape;
+      throw new Error(\`未対応の図形: \${unreachable}\`);
+    }
+  }
 }
 
-const fruits: readonly string[] = ["りんご", "みかん"];
-console.log(addItem(fruits, "ぶどう"));
-console.log(fruits);
+console.log(area({ kind: "rect", width: 3, height: 4 }));
+console.log(area({ kind: "square", size: 3 }));
 `,
-    solution: `function addItem(list: readonly string[], item: string): string[] {
-  return [...list, item];
+    solution: `type Shape =
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "square"; size: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "rect":
+      return shape.width * shape.height;
+    case "square":
+      return shape.size * shape.size;
+    default: {
+      const unreachable: never = shape;
+      throw new Error(\`未対応の図形: \${unreachable}\`);
+    }
+  }
 }
 
-const fruits: readonly string[] = ["りんご", "みかん"];
-console.log(addItem(fruits, "ぶどう"));
-console.log(fruits);
+console.log(area({ kind: "rect", width: 3, height: 4 }));
+console.log(area({ kind: "square", size: 3 }));
 `,
-    tests: [
-      { expr: 'addItem(["a"], "b")', expected: '["a", "b"]' },
-      { expr: 'addItem([], "x")', expected: '["x"]' },
-      { expr: '(() => { const a = ["a"]; addItem(a, "b"); return a; })()', expected: '["a"]' },
+    expectedOutput: '12\n9',
+    hints: [
+      'エラーメッセージを読むと、`{ kind: "square"; size: number; }` が `never` に入れられない、と言っています。',
+      '`case "square":` を追加して、`shape.size * shape.size` を返しましょう。`default` の部分は消さずに残します。',
     ],
-    hints: ['スプレッド構文で新しい配列を作ります。', '`return [...list, item];`'],
   },
   {
     id: 'ch15-3',
-    title: 'ToDo の完了状態を切り替える',
+    title: '読み込み状態を表示する',
     kind: 'function',
-    advanced: true,
-    prompt: `ToDo の配列と ID を受け取り、その ID の ToDo の \`done\` を反転させた（\`true\` なら \`false\`、\`false\` なら \`true\`）**新しい配列**を返す関数 \`toggleDone\` を書きましょう。
-元の配列も、元の ToDo オブジェクトも変えてはいけません。`,
-    initial: `type Todo = { id: number; title: string; done: boolean };
+    prompt: `読み込みの状態 \`RequestState\` を受け取り、表示用の文字列を返す関数 \`describeState\` を書きましょう。
 
-const todos: Todo[] = [
-  { id: 1, title: "買い物", done: false },
-  { id: 2, title: "掃除", done: true },
-];
+- \`loading\` のとき：\`"読み込み中…"\`
+- \`success\` のとき：\`"成功: "\` のあとに \`data\` を続けた文字列（例：\`"成功: こんにちは"\`）
+- \`error\` のとき：\`"エラー（コード）: メッセージ"\`（例：\`"エラー（404）: 見つかりません"\`）`,
+    initial: `type RequestState =
+  | { status: "loading" }
+  | { status: "success"; data: string }
+  | { status: "error"; code: number; message: string };
 
-function toggleDone(list: readonly Todo[], id: number): Todo[] {
+function describeState(state: RequestState): string {
   // ここに処理を書こう
-  return [];
 }
 
-console.log(toggleDone(todos, 1));
+console.log(describeState({ status: "loading" }));
 `,
-    solution: `type Todo = { id: number; title: string; done: boolean };
+    solution: `type RequestState =
+  | { status: "loading" }
+  | { status: "success"; data: string }
+  | { status: "error"; code: number; message: string };
 
-const todos: Todo[] = [
-  { id: 1, title: "買い物", done: false },
-  { id: 2, title: "掃除", done: true },
-];
-
-function toggleDone(list: readonly Todo[], id: number): Todo[] {
-  return list.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+function describeState(state: RequestState): string {
+  switch (state.status) {
+    case "loading":
+      return "読み込み中…";
+    case "success":
+      return \`成功: \${state.data}\`;
+    case "error":
+      return \`エラー（\${state.code}）: \${state.message}\`;
+  }
 }
 
-console.log(toggleDone(todos, 1));
+console.log(describeState({ status: "loading" }));
 `,
     tests: [
-      {
-        expr: 'toggleDone(todos, 1)',
-        expected: '[{ id: 1, title: "買い物", done: true }, { id: 2, title: "掃除", done: true }]',
-      },
-      {
-        expr: 'toggleDone(todos, 2)',
-        expected: '[{ id: 1, title: "買い物", done: false }, { id: 2, title: "掃除", done: false }]',
-      },
-      { expr: '(toggleDone(todos, 1), todos[0].done)', expected: 'false' },
-      { expr: 'toggleDone(todos, 2)[0] === todos[0]', expected: 'true' },
+      { expr: 'describeState({ status: "loading" })', expected: '"読み込み中…"' },
+      { expr: 'describeState({ status: "success", data: "こんにちは" })', expected: '"成功: こんにちは"' },
+      { expr: 'describeState({ status: "error", code: 404, message: "見つかりません" })', expected: '"エラー（404）: 見つかりません"' },
     ],
-    hints: [
-      '`map` で新しい配列を作り、ID が一致する要素だけ新しいオブジェクトにします。',
-      '`t.id === id ? { ...t, done: !t.done } : t` のように条件演算子を使えます。変えない要素はそのまま返してかまいません。',
-    ],
+    hints: ['`switch (state.status)` で場合分けします。', '`case "error":` の中では `state.code` と `state.message` が使えます。'],
   },
 ];
 

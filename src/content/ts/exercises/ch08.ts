@@ -3,132 +3,115 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch08-1',
-    title: 'アロー関数で書く',
-    kind: 'function',
-    prompt: `数値を受け取り、その2乗を返す関数 \`square\` を、**アロー関数**で書きましょう。
+    title: 'プロパティを取り出して表示する',
+    kind: 'output',
+    prompt: `本を表すオブジェクト \`book\` のプロパティを使って、次のように出力しましょう。
 
-例：\`square(3)\` は \`9\` を返す`,
-    initial: `// アロー関数で書こう
-const square =
+\`\`\`
+『こころ』夏目漱石（600円）
+\`\`\`
 
-console.log(square(3));
+文字を直接書くのではなく、\`book.title\` のようにプロパティから値を取り出して使うこと。`,
+    initial: `const book = {
+  title: "こころ",
+  author: "夏目漱石",
+  price: 600,
+};
+
+// ここに console.log を書こう
 `,
-    solution: `const square = (n: number): number => n * n;
+    solution: `const book = {
+  title: "こころ",
+  author: "夏目漱石",
+  price: 600,
+};
 
-console.log(square(3));
+console.log(\`『\${book.title}』\${book.author}（\${book.price}円）\`);
 `,
-    tests: [
-      { expr: 'square(3)', expected: '9' },
-      { expr: 'square(0)', expected: '0' },
-      { expr: 'square(-4)', expected: '16' },
-    ],
-    hints: ['`const 名前 = (引数: 型): 戻り値の型 => 式;` の形で書きます。', '`const square = (n: number): number => n * n;`'],
+    expectedOutput: '『こころ』夏目漱石（600円）',
+    hints: ['`book.title` で「book の title」を取り出せます。', 'テンプレートリテラル `` `『${book.title}』...` `` を使うと、1行で書けます。'],
   },
   {
     id: 'ch08-2',
-    title: '関数を2回適用する',
+    title: '合計金額を返すメソッド',
     kind: 'function',
-    prompt: `「数値を受け取って数値を返す関数」\`f\` と数値 \`x\` を受け取り、\`x\` に \`f\` を**2回**適用した結果を返す関数 \`applyTwice\` を完成させましょう。
+    prompt: `買い物かごの1行を表すオブジェクト \`item\` に、合計金額（\`price × count\`）を返すメソッド \`total\` を完成させましょう。
 
-例：\`applyTwice((n) => n + 3, 10)\` は \`(10 + 3) + 3\` で \`16\` を返す`,
-    initial: `function applyTwice(f, x: number): number {
-  return 0; // ここを書き換えよう
-}
+\`this\` を使って、同じオブジェクトの \`price\` と \`count\` を使うこと。正しく書けると、次のように出力されます。
 
-console.log(applyTwice((n) => n + 3, 10));
+\`\`\`
+ノート：450円
+\`\`\``,
+    initial: `const item = {
+  name: "ノート",
+  price: 150,
+  count: 3,
+  total(): number {
+    // ここに処理を書こう
+    return 0;
+  },
+};
+
+console.log(\`\${item.name}：\${item.total()}円\`);
 `,
-    solution: `function applyTwice(f: (n: number) => number, x: number): number {
-  return f(f(x));
-}
+    solution: `const item = {
+  name: "ノート",
+  price: 150,
+  count: 3,
+  total(): number {
+    return this.price * this.count;
+  },
+};
 
-console.log(applyTwice((n) => n + 3, 10));
+console.log(\`\${item.name}：\${item.total()}円\`);
 `,
     tests: [
-      { expr: 'applyTwice((n) => n + 3, 10)', expected: '16' },
-      { expr: 'applyTwice((n) => n * 2, 5)', expected: '20' },
-      { expr: 'applyTwice((n) => n - 1, 0)', expected: '-2' },
+      { expr: 'item.total()', expected: '450' },
+      { expr: '({ name: "ペン", price: 120, count: 2, total: item.total }).total()', expected: '240' },
+      { expr: '({ name: "消しゴム", price: 80, count: 0, total: item.total }).total()', expected: '0' },
     ],
     hints: [
-      '引数 `f` に型注釈がないため、型エラー（暗黙の any）になっています。関数の型は `(n: number) => number` と書きます。',
-      '1回適用した結果 `f(x)` に、もう一度 `f` を適用します。',
-      '`return f(f(x));`',
+      'メソッドの中では、`this.price` で「このオブジェクトの price」を取り出せます。',
+      '`return this.price * this.count;` と書きます。',
     ],
   },
   {
     id: 'ch08-3',
-    title: 'あいさつ文を作る（デフォルト引数）',
-    kind: 'function',
-    prompt: `名前とあいさつの言葉を受け取り、\`"あいさつ、名前さん"\` という文字列を返す関数 \`greet\` を書きましょう。
-あいさつの言葉が省略されたときは \`"こんにちは"\` を使います。
+    title: 'プロパティを書き換えるメソッド',
+    kind: 'output',
+    prompt: `カウンターを表すオブジェクト \`counter\` に、\`count\` を1増やすメソッド \`increment\` を完成させましょう。
 
-例：
-- \`greet("佐藤")\` は \`"こんにちは、佐藤さん"\` を返す
-- \`greet("佐藤", "おはよう")\` は \`"おはよう、佐藤さん"\` を返す`,
-    initial: `function greet(name: string, greeting: string): string {
-  return \`\${greeting}、\${name}さん\`;
-}
+\`increment\` を3回呼び出したあとに \`count\` を出力すると、次のようになります。
 
-console.log(greet("佐藤"));
-console.log(greet("佐藤", "おはよう"));
-`,
-    solution: `function greet(name: string, greeting: string = "こんにちは"): string {
-  return \`\${greeting}、\${name}さん\`;
-}
-
-console.log(greet("佐藤"));
-console.log(greet("佐藤", "おはよう"));
-`,
-    tests: [
-      { expr: 'greet("佐藤")', expected: '"こんにちは、佐藤さん"' },
-      { expr: 'greet("佐藤", "おはよう")', expected: '"おはよう、佐藤さん"' },
-      { expr: 'greet("鈴木", "こんばんは")', expected: '"こんばんは、鈴木さん"' },
-    ],
-    hints: ['引数に `= 値` を付けると、デフォルト引数になります。', '`greeting: string = "こんにちは"`'],
-  },
-  {
-    id: 'ch08-4',
-    title: 'カウンターを作る関数',
-    kind: 'function',
-    advanced: true,
-    prompt: `呼び出すたびに 1, 2, 3, ... と1ずつ大きい数を返す関数を作って返す関数 \`makeCounter\` を書きましょう。
-\`makeCounter\` を呼ぶたびに、新しいカウンターが作られます（それぞれ 1 から数え始めます）。
-
-\`\`\`ts
-const counter = makeCounter();
-counter(); // 1
-counter(); // 2
-counter(); // 3
+\`\`\`
+3
 \`\`\``,
-    initial: `function makeCounter(): () => number {
-  // ここに処理を書こう
-}
+    initial: `const counter = {
+  count: 0,
+  increment(): void {
+    // ここに処理を書こう
+  },
+};
 
-const counter = makeCounter();
-console.log(counter());
-console.log(counter());
+counter.increment();
+counter.increment();
+counter.increment();
+console.log(counter.count);
 `,
-    solution: `function makeCounter(): () => number {
-  let count: number = 0;
-  return () => {
-    count++;
-    return count;
-  };
-}
+    solution: `const counter = {
+  count: 0,
+  increment(): void {
+    this.count = this.count + 1;
+  },
+};
 
-const counter = makeCounter();
-console.log(counter());
-console.log(counter());
+counter.increment();
+counter.increment();
+counter.increment();
+console.log(counter.count);
 `,
-    tests: [
-      { expr: '(() => { const c = makeCounter(); return c(); })()', expected: '1' },
-      { expr: '(() => { const c = makeCounter(); c(); c(); return c(); })()', expected: '3' },
-      { expr: '(() => { const a = makeCounter(); const b = makeCounter(); a(); a(); return b(); })()', expected: '1' },
-    ],
-    hints: [
-      '戻り値の型 `() => number` は「引数なしで数値を返す関数」です。',
-      '`makeCounter` の中で `let count = 0;` を用意し、`count` を1増やして返すアロー関数を `return` します。',
-      '内側の関数は、外側の変数 `count` を覚え続けます（スコープの性質です）。',
-    ],
+    expectedOutput: '3',
+    hints: ['メソッドの中では `this.count` で「このオブジェクトの count」を使えます。', '`this.count = this.count + 1;` と書きます。'],
   },
 ];
 

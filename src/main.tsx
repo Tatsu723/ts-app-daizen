@@ -10,7 +10,7 @@ const ChapterPage = lazy(() => import('./app/ChapterPage'));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         {/* ホームはサイドバーなし（中央のハブから各編へ移動する） */}
         <Route element={<Layout sidebar={false} />}>

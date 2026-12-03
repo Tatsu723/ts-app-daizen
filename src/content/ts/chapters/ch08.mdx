@@ -1,3 +1,5 @@
+import figCh08Scope from '../figures/ch08-scope.png';
+
 ## アロー関数
 
 関数は、`=>`（アロー）を使った短い書き方でも作れます。これを**アロー関数**といいます。
@@ -65,6 +67,8 @@ console.log(withTax(1000));
 ```
 
 if 文や for 文の `{ }` も同じです。`for (let i = 0; ...)` の `i` は、for 文の外では使えません。
+
+<Figure src={figCh08Scope} alt="関数の中から外側の taxRate は使えるが、関数の外から内側の secret は使えないことを示す図" width={1000} height={450} />
 
 <Note title="スコープがあるとうれしい理由">
 スコープのおかげで、関数の中では他の場所を気にせずに変数名を付けられます。

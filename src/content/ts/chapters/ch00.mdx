@@ -1,3 +1,5 @@
+import figCh00TsToJs from '../figures/ch00-ts-to-js.png';
+
 ## プログラムとは何か
 
 **プログラム**とは、コンピュータにしてほしいことを、決まった書き方で順番に並べた「指示書」です。
@@ -43,11 +45,7 @@ TypeScript = JavaScript + 型
 TypeScriptのコードは、そのままでは動きません。いったん **JavaScriptに変換**してから実行します。
 変換するときに「このコードはおかしくないか」をチェックしてくれるのが、TypeScriptの一番の特徴です。
 
-```text
-あなたが書く         変換（型チェック）         実際に動く
-TypeScript  ───────────────────────────▶  JavaScript
-                ↑ ここで間違いを見つけてくれる
-```
+<Figure src={figCh00TsToJs} alt="TypeScriptで書いたコードは、変換（型チェック）を経てJavaScriptになり実行される。変換のときに間違いを見つけてくれる" width={1000} height={380} />
 
 この教材のエディタは、この「変換」と「実行」をボタン1つでやってくれます。
 

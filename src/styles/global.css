@@ -892,6 +892,25 @@ pre {
 .quiz-result.ng {
   color: var(--c-ng);
 }
+/* 図は白背景で描いているので、ダークテーマでも白い台紙に載せて表示する */
+.figure {
+  margin: 24px 0;
+}
+.figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+.figure figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--c-muted);
+}
 .eval-steps {
   margin: 20px 0;
   border: 1px solid var(--c-border);

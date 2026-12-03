@@ -1,3 +1,6 @@
+import figCh04VariableBox from '../figures/ch04-variable-box.png';
+import figCh04EvalReassign from '../figures/ch04-eval-reassign.png';
+
 ## 変数とは
 
 **変数**は、値に名前を付けて覚えておく仕組みです。一度名前を付ければ、何度でもその名前で値を使えます。
@@ -10,6 +13,8 @@ console.log(price * 3);
 
 `const price = 1200;` は「`price` という名前で `1200` を覚えておいて」という意味です。
 `=` は算数の「等しい」ではなく、**右の値を左の名前に入れる**（代入する）という意味になります。
+
+<Figure src={figCh04VariableBox} alt="const price = 1200; で、price という名前の箱に 1200 が入る様子" width={1000} height={330} />
 
 ## const と let
 
@@ -28,6 +33,8 @@ console.log(count);
 ```
 
 `count = count + 1` は「今の `count` に1を足した値を、新しい `count` にする」という意味です。
+
+<Figure src={figCh04EvalReassign} alt="count = count + 1 で、右側の count が 0 に評価され、0 + 1 が 1 になってから count に代入される様子" width={820} height={490} />
 
 `const` で宣言した変数に再代入しようとすると、エラーになります。
 

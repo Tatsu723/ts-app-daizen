@@ -1,3 +1,5 @@
+import figCh15DiscriminatedUnion from '../figures/ch15-discriminated-union.png';
+
 ## 形の違うデータを1つの型で表す
 
 円と長方形の面積を求めるプログラムを考えます。円には「半径」、長方形には「幅と高さ」が必要で、データの形が違います。
@@ -35,6 +37,8 @@ console.log(a, b);
 
 `kind` はリテラル型（`"circle"` や `"rect"`）なので、`kind: "circle"` なら `radius` が必要、と型で決まります。
 このように、タグで種類を見分けられるユニオン型を**判別可能なユニオン**（タグ付きユニオン）といいます。
+
+<Figure src={figCh15DiscriminatedUnion} alt="Shape = Circle | Rect の2つの型がタグ kind を持ち、switch (shape.kind) で型が絞り込まれる図" width={1080} height={440} />
 
 ## タグで絞り込む
 

@@ -1,3 +1,5 @@
+import figCh03EvalPrecedence from '../figures/ch03-eval-precedence.png';
+
 ## 3つの基本の型
 
 プログラムで扱う値には種類＝**型**があります。まずは次の3つを覚えましょう。
@@ -33,6 +35,8 @@ console.log(7 ** 2); // べき乗（7の2乗）
 ### 計算の順番
 
 算数と同じく、`*` と `/` は `+` と `-` より先に計算されます。かっこ `( )` で囲むと、そこが先に計算されます。
+
+<Figure src={figCh03EvalPrecedence} alt="1 + 2 * (3 + 1) が、かっこ・かけ算・足し算の順に評価されて 9 になる様子" width={820} height={480} />
 
 <EvalSteps
   title="1 + 2 * (3 + 1) の評価の順番"

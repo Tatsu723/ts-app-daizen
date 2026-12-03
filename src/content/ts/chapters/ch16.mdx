@@ -1,3 +1,5 @@
+import figCh16ClassInstance from '../figures/ch16-class-instance.png';
+
 ## interface
 
 オブジェクトの形に名前を付ける方法として、`type` のほかに **`interface`** があります。
@@ -93,6 +95,8 @@ console.log(c.count);
 - `class クラス名 { ... }` でクラスを宣言します。
 - `new クラス名()` で、クラスからオブジェクトを作ります。作られたオブジェクトを**インスタンス**といいます。
 - メソッドの中では、`this` でインスタンス自身のプロパティにアクセスします。
+
+<Figure src={figCh16ClassInstance} alt="クラス Counter を設計図として、new でインスタンス { count: 0 } が作られる図" width={1100} height={440} />
 
 ### コンストラクタ
 

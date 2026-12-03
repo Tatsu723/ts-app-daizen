@@ -3,238 +3,84 @@ import type { Exercise } from '../../types';
 const exercises: Exercise[] = [
   {
     id: 'ch10-1',
-    title: '学生データの型を定義する',
-    kind: 'type',
-    prompt: `学生を表す型 \`Student\` を定義しましょう。\`Student\` は次のプロパティを持ちます。
+    title: '数値でも文字列でも受け取れる関数',
+    kind: 'function',
+    prompt: `ID を受け取って表示用の文字列を返す関数 \`formatId\` を完成させましょう。
 
-- \`name\`：名前（文字列）
-- \`age\`：年齢（数値）
-- \`faculty\`：学部（文字列）
+- 数値のときは、先頭に \`#\` を付ける（\`formatId(42)\` → \`"#42"\`）
+- 文字列のときは、大文字にする（\`formatId("ab-1")\` → \`"AB-1"\`）
 
-正しく定義できると型エラーがなくなり、次のように出力されます。
+文字列を大文字にするには \`文字列.toUpperCase()\` を使います。`,
+    initial: `function formatId(id: string | number): string {
+  return id.toUpperCase();
+}
 
-\`\`\`
-佐藤花子（19歳・工学部）
-\`\`\``,
-    initial: `type Student = {
-  // ここにプロパティの型を書こう
-};
-
-const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
-console.log(\`\${hanako.name}（\${hanako.age}歳・\${hanako.faculty}）\`);
+console.log(formatId(42));
+console.log(formatId("ab-1"));
 `,
-    solution: `type Student = {
-  name: string;
-  age: number;
-  faculty: string;
-};
+    solution: `function formatId(id: string | number): string {
+  if (typeof id === "number") {
+    return \`#\${id}\`;
+  }
+  return id.toUpperCase();
+}
 
-const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
-console.log(\`\${hanako.name}（\${hanako.age}歳・\${hanako.faculty}）\`);
+console.log(formatId(42));
+console.log(formatId("ab-1"));
 `,
-    typeTests: `__expectType<__Equal<Student, { name: string; age: number; faculty: string }>>();`,
-    expectedOutput: '佐藤花子（19歳・工学部）',
-    hints: ['`プロパティ名: 型;` を1行ずつ書きます。', '`name: string;` `age: number;` `faculty: string;` の3行です。'],
+    tests: [
+      { expr: 'formatId(42)', expected: '"#42"' },
+      { expr: 'formatId("ab-1")', expected: '"AB-1"' },
+      { expr: 'formatId(0)', expected: '"#0"' },
+      { expr: 'formatId("XYZ")', expected: '"XYZ"' },
+    ],
+    hints: ['`typeof id === "number"` で、数値の場合を先に処理しましょう。', '数値の場合に `return` したあとは、`id` は `string` に絞り込まれます。'],
   },
   {
     id: 'ch10-2',
-    title: '平均年齢を求める',
+    title: '値の種類を説明する',
     kind: 'function',
-    prompt: `\`Student\` の配列を受け取り、平均年齢を返す関数 \`averageAge\` を完成させましょう。
-配列には少なくとも1人が入っているものとします。`,
-    initial: `type Student = { name: string; age: number };
+    prompt: `文字列・数値・真偽値のどれかを受け取り、その説明を返す関数 \`describe\` を書きましょう。
 
-const students: Student[] = [
-  { name: "佐藤", age: 19 },
-  { name: "鈴木", age: 22 },
-  { name: "高橋", age: 19 },
-];
-
-function averageAge(list: Student[]): number {
+- 文字列のとき：\`"文字列（N文字）"\`（N は文字数。\`文字列.length\` で求められます）
+- 数値のとき：\`"数値（2倍すると M）"\`（M は2倍した値）
+- 真偽値のとき：\`"真偽値（はい）"\` または \`"真偽値（いいえ）"\`（\`true\` なら「はい」）`,
+    initial: `function describe(value: string | number | boolean): string {
   // ここに処理を書こう
-  return 0;
+  return "";
 }
 
-console.log(averageAge(students));
+console.log(describe("hello"));
+console.log(describe(21));
+console.log(describe(true));
 `,
-    solution: `type Student = { name: string; age: number };
-
-const students: Student[] = [
-  { name: "佐藤", age: 19 },
-  { name: "鈴木", age: 22 },
-  { name: "高橋", age: 19 },
-];
-
-function averageAge(list: Student[]): number {
-  let total: number = 0;
-  for (const s of list) {
-    total += s.age;
+    solution: `function describe(value: string | number | boolean): string {
+  if (typeof value === "string") {
+    return \`文字列（\${value.length}文字）\`;
   }
-  return total / list.length;
+  if (typeof value === "number") {
+    return \`数値（2倍すると \${value * 2}）\`;
+  }
+  if (value) {
+    return "真偽値（はい）";
+  }
+  return "真偽値（いいえ）";
 }
 
-console.log(averageAge(students));
+console.log(describe("hello"));
+console.log(describe(21));
+console.log(describe(true));
 `,
     tests: [
-      { expr: 'averageAge(students)', expected: '20' },
-      { expr: 'averageAge([{ name: "A", age: 18 }])', expected: '18' },
-      { expr: 'averageAge([{ name: "A", age: 18 }, { name: "B", age: 21 }])', expected: '19.5' },
-    ],
-    hints: ['for...of で1人ずつ取り出し、`s.age` を足していきます。', '最後に `list.length` で割ります。'],
-  },
-  {
-    id: 'ch10-3',
-    title: 'オプショナルと readonly',
-    kind: 'type',
-    prompt: `本を表す型 \`Book\` を直しましょう。
-
-- \`id\` は**あとから書き換えられない**ようにする
-- \`subtitle\`（副題）は**なくてもよい**ようにする
-
-正しく直すと、次のように出力されます。
-
-\`\`\`
-TypeScript入門 ― はじめての型
-JavaScript基礎
-\`\`\``,
-    initial: `type Book = {
-  id: number;
-  title: string;
-  subtitle: string;
-};
-
-const books: Book[] = [
-  { id: 1, title: "TypeScript入門", subtitle: "はじめての型" },
-  { id: 2, title: "JavaScript基礎" },
-];
-
-for (const book of books) {
-  if (book.subtitle !== undefined) {
-    console.log(\`\${book.title} ― \${book.subtitle}\`);
-  } else {
-    console.log(book.title);
-  }
-}
-`,
-    solution: `type Book = {
-  readonly id: number;
-  title: string;
-  subtitle?: string;
-};
-
-const books: Book[] = [
-  { id: 1, title: "TypeScript入門", subtitle: "はじめての型" },
-  { id: 2, title: "JavaScript基礎" },
-];
-
-for (const book of books) {
-  if (book.subtitle !== undefined) {
-    console.log(\`\${book.title} ― \${book.subtitle}\`);
-  } else {
-    console.log(book.title);
-  }
-}
-`,
-    typeTests: `__expectType<__Equal<Book, { readonly id: number; title: string; subtitle?: string }>>();`,
-    expectedOutput: 'TypeScript入門 ― はじめての型\nJavaScript基礎',
-    hints: ['書き換えられないプロパティは、名前の前に `readonly` を付けます。', 'なくてもよいプロパティは、名前のあとに `?` を付けます（`subtitle?: string;`）。'],
-  },
-  {
-    id: 'ch10-4',
-    title: 'メソッドの型を書く',
-    kind: 'type',
-    prompt: `商品を表す型 \`Item\` に、メソッド \`total\` の型を書き足しましょう。\`total\` は引数なしで、合計金額（数値）を返すメソッドです。
-
-正しく書けると型エラーがなくなり、次のように出力されます。
-
-\`\`\`
-ノート：450円
-\`\`\``,
-    initial: `type Item = {
-  name: string;
-  price: number;
-  count: number;
-  // ここに total の型を書こう
-};
-
-const item: Item = {
-  name: "ノート",
-  price: 150,
-  count: 3,
-  total() {
-    return this.price * this.count;
-  },
-};
-
-console.log(\`\${item.name}：\${item.total()}円\`);
-`,
-    solution: `type Item = {
-  name: string;
-  price: number;
-  count: number;
-  total(): number;
-};
-
-const item: Item = {
-  name: "ノート",
-  price: 150,
-  count: 3,
-  total() {
-    return this.price * this.count;
-  },
-};
-
-console.log(\`\${item.name}：\${item.total()}円\`);
-`,
-    typeTests: `__expectType<__Equal<ReturnType<Item["total"]>, number>>();
-__expectType<__Equal<Parameters<Item["total"]>, []>>();`,
-    expectedOutput: 'ノート：450円',
-    hints: ['メソッドの型は `メソッド名(引数: 型): 戻り値の型;` と書きます。', '引数はないので `total(): number;` です。'],
-  },
-  {
-    id: 'ch10-5',
-    title: '最年長の学生を探す',
-    kind: 'function',
-    advanced: true,
-    prompt: `\`Student\` の配列を受け取り、一番年齢が高い学生（オブジェクト）を返す関数 \`oldest\` を書きましょう。
-同じ年齢の学生がいるときは、先に出てきた学生を返します。配列には少なくとも1人が入っているものとします。`,
-    initial: `type Student = { name: string; age: number };
-
-const students: Student[] = [
-  { name: "佐藤", age: 19 },
-  { name: "鈴木", age: 22 },
-  { name: "高橋", age: 22 },
-];
-
-// ここに関数 oldest を書こう
-
-`,
-    solution: `type Student = { name: string; age: number };
-
-const students: Student[] = [
-  { name: "佐藤", age: 19 },
-  { name: "鈴木", age: 22 },
-  { name: "高橋", age: 22 },
-];
-
-function oldest(list: Student[]): Student {
-  let result: Student = list[0];
-  for (const s of list) {
-    if (s.age > result.age) {
-      result = s;
-    }
-  }
-  return result;
-}
-`,
-    tests: [
-      { expr: 'oldest(students).name', expected: '"鈴木"' },
-      { expr: 'oldest([{ name: "A", age: 30 }, { name: "B", age: 20 }])', expected: '({ name: "A", age: 30 })' },
-      { expr: 'oldest([{ name: "A", age: 18 }])', expected: '({ name: "A", age: 18 })' },
+      { expr: 'describe("hello")', expected: '"文字列（5文字）"' },
+      { expr: 'describe("")', expected: '"文字列（0文字）"' },
+      { expr: 'describe(21)', expected: '"数値（2倍すると 42）"' },
+      { expr: 'describe(true)', expected: '"真偽値（はい）"' },
+      { expr: 'describe(false)', expected: '"真偽値（いいえ）"' },
     ],
     hints: [
-      '第6章の「最高点を求める」と同じ考え方です。点数の代わりに、学生のオブジェクトを覚えておきます。',
-      '`>=` ではなく `>` で比べると、同じ年齢のときに先の学生が残ります。',
+      '`typeof value === "string"`、`typeof value === "number"` の順に調べます。',
+      '両方に当てはまらなければ、残りは `boolean` です。if 文で `true` か `false` かを調べましょう。',
     ],
   },
 ];

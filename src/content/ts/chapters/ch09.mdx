@@ -1,69 +1,29 @@
-import figCh09WhatIsObject from '../figures/ch09-what-is-object.png';
-import figCh09WhyObject from '../figures/ch09-why-object.png';
-import figCh09ObjectAnatomy from '../figures/ch09-object-anatomy.png';
-import figCh09PropertyMethod from '../figures/ch09-property-method.png';
-import figCh09DotAccess from '../figures/ch09-dot-access.png';
-import figCh09MethodCall from '../figures/ch09-method-call.png';
-import figCh09ArrayOfObjects from '../figures/ch09-array-of-objects.png';
+import figCh09TypeShape from '../figures/ch09-type-shape.png';
 
-## オブジェクトとは何か
+## 型に名前を付ける
 
-**オブジェクト**（object）は、英語で「**もの**」という意味です。
-
-身の回りの「もの」を思い浮かべてみましょう。たとえばスマートフォンには、
-
-- 機種名・電池残量・色のような、**持っている情報**があり、
-- 電話をかける・写真を撮るのような、**できること**があります。
-
-本、学生、自動車…… どんな「もの」も、たいてい「情報」と「できること」の2つで説明できます。
-
-プログラムでも、こうした「もの」を扱いたい場面がたくさんあります。通販アプリなら「商品」や「注文」、ToDoアプリなら「タスク」、ゲームなら「キャラクター」です。
-そこで、**1つの「もの」について、持っている情報とできることをひとまとめにした値**を作れるようになっています。これがプログラムの世界のオブジェクトです。
-
-<Figure src={figCh09WhatIsObject} alt="スマートフォンという「もの」は、機種名・電池残量・色という持っている情報と、電話をかける・写真を撮るというできることを持つ。これをプログラムで表すと、情報はプロパティ、できることはメソッドとして1つのオブジェクトにまとまる" width={1150} height={480} />
-
-プログラムでは、持っている情報を**プロパティ**、できることを**メソッド**と呼びます。
-
-これまでに学んだ値と比べると、オブジェクトの役割がはっきりします。
-
-- **数値・文字列・真偽値**：`19` や `"佐藤花子"` のように、**1つの値**を表す
-- **配列**：`[72, 95, 88]` のように、**同じ種類の値の並び**を表す
-- **オブジェクト**：名前・年齢・自己紹介する…… のように、いろいろな値を組み合わせて**1つの「もの」**を表す
-
-この章では、まず「情報（プロパティ）」をまとめるところから始めて、後半で「できること（メソッド）」を加えていきます。
-
-<Quiz
-  q="次のうち、オブジェクトで表すのに一番向いているものはどれでしょう？"
-  choices={["1冊の本（タイトル・著者・価格）", "今日の気温（23）", "テストの点数の一覧（72, 95, 88）"]}
-  answer={0}
-  explain="本は、タイトル・著者・価格という種類の違う情報で「1つのもの」を表すので、オブジェクトが向いています。気温は数値1つ、点数の一覧は同じ種類の値の並びなので配列が向いています。"
-/>
-
-## なぜオブジェクトが必要なのか
-
-オブジェクトを使わずに、学生1人分の情報（名前・年齢・学部）を、これまでに習った変数で表してみましょう。
+ここまでに、`number`・`string`・`boolean`・`number[]` などの型を使ってきました。
+`type` を使うと、型に**自分で名前（別名）を付ける**ことができます。これを**型エイリアス**といいます（エイリアスは「別名」という意味です）。
 
 ```ts
-const studentName: string = "佐藤花子";
-const studentAge: number = 19;
-const studentFaculty: string = "工学部";
+type Age = number;
 
-console.log(`${studentFaculty}の${studentName}さん（${studentAge}歳）`);
+const age: Age = 19;
+console.log(age);
 ```
 
-これでも動きますが、困ったことがあります。
+- `type 型の名前 = 型;` と書きます。`const` が**値**に名前を付けるのに対して、`type` は**型**に名前を付けます。
+- `Age` は `number` の別名なので、`Age` 型の変数には数値を入れられます。
+- 型の名前は `Age` や `Student` のように、**大文字で始める**のが一般的です。
 
-- 3つの変数が「同じ学生の情報」だということは、変数名から想像するしかありません。
-- 学生が2人、3人と増えると、`student2Name`、`student2Age`… と変数がどんどん増えていきます。
-- 関数に「学生1人分の情報」を渡したいとき、3つの値をバラバラに渡すことになります。
+`number` を `Age` と呼び直すだけではあまりうれしくありませんが、型エイリアスの本領は、このあと学ぶ**長くて複雑な型**に名前を付けられることです。
+この章では、オブジェクト・配列・関数の型の書き方と、型どうしを組み合わせる方法を順に学びます。
 
-そこで、**関係のある値をひとまとめにして、1つの値として扱える**しくみがあると便利です。それが**オブジェクト**です。
+## オブジェクト型
 
-<Figure src={figCh09WhyObject} alt="左はバラバラの3つの変数 studentName・studentAge・studentFaculty。右は student という1つのオブジェクトにまとめ、name・age・faculty という名前の欄に値が入っている表" width={1150} height={470} />
+### オブジェクトにも型がある
 
-## オブジェクトの書き方
-
-オブジェクトは `{ }`（波かっこ）の中に、`名前: 値` の組をカンマで区切って並べて書きます。
+第8章のオブジェクトにも型があります。次のコードの `student` にマウスを乗せてみましょう。
 
 ```ts
 const student = {
@@ -71,166 +31,338 @@ const student = {
   age: 19,
   faculty: "工学部",
 };
-
 console.log(student);
 ```
 
-<Figure src={figCh09ObjectAnatomy} alt="const student = { name: 「佐藤花子」, age: 19, faculty: 「工学部」 }; のうち、波かっこで囲んだ全体がオブジェクト、name: 「佐藤花子」 の1組がプロパティ。右に、名前の欄と値の欄が並んだ表としてのイメージ" width={1150} height={470} />
+次のような型が推論されているのがわかります。
 
-- `name: "佐藤花子"` のような「名前と値」の1組を**プロパティ**といいます。
-- `name` の部分を**プロパティ名**、`"佐藤花子"` の部分を**プロパティの値**といいます。
-- オブジェクトは、**名前の付いた欄が並んだ表**のようなものだとイメージするとわかりやすくなります。
+```text
+{ name: string; age: number; faculty: string; }
+```
 
-<Hint title="書き方のルール">
-- 名前と値の間は `:`（コロン）、プロパティどうしの間は `,`（カンマ）で区切ります。
-- 最後のプロパティの後ろのカンマはあってもなくてもかまいません。あとからプロパティを追加しやすいように、付けておくことが多いです。
-- 改行は見やすさのためなので、`{ name: "佐藤花子", age: 19 }` のように1行で書いてもかまいません。
+これが**オブジェクト型**です。オブジェクト型は、**「どんな名前の欄があって、そこにどんな種類の値が入るか」という形**を表します。
+具体的な値（`"佐藤花子"` や `19`）ではなく、値の種類（`string` や `number`）を並べているのがポイントです。
+
+<Hint title="値と型の書き方の違い">
+オブジェクトの**値**は `{ name: "佐藤花子", age: 19 }` のように `,` で区切り、オブジェクトの**型**は `{ name: string; age: number }` のように `;` で区切ります。
+値には具体的な値を、型には値の種類を書きます。
 </Hint>
 
-## プロパティとメソッド
+### オブジェクト型に名前を付ける
 
-章のはじめに、オブジェクトは「持っている情報」と「できること」をまとめたものだと説明しました。ここまでは情報だけを入れてきましたが、「自己紹介する」「年齢を1つ増やす」のような**できること**（処理）も入れられます。
-
-- **プロパティ**：オブジェクトが**持っている情報**。名前、年齢、価格など。「〜は何？」に答えるもの。
-- **メソッド**：オブジェクトが**できること**。自己紹介する、計算する、追加するなど。「〜する」で表せるもの。
+オブジェクト型は長くなりがちなので、型エイリアスで名前を付けて使うのが一般的です。
 
 ```ts
-const student = {
-  // プロパティ（持っている情報）
-  name: "佐藤花子",
-  age: 19,
-
-  // メソッド（できること）
-  introduce(): string {
-    return `${this.name}です。${this.age}歳です。`;
-  },
+type Student = {
+  name: string;
+  age: number;
+  faculty: string;
 };
 
-console.log(student.name);        // プロパティの値を取り出す
-console.log(student.introduce()); // メソッドを呼び出す
+const hanako: Student = { name: "佐藤花子", age: 19, faculty: "工学部" };
+const taro: Student = { name: "鈴木太郎", age: 22, faculty: "文学部" };
+
+function introduce(s: Student): string {
+  return `${s.faculty}の${s.name}です（${s.age}歳）`;
+}
+
+console.log(introduce(hanako));
+console.log(introduce(taro));
 ```
 
-<Figure src={figCh09PropertyMethod} alt="student オブジェクトは、持っている情報であるプロパティ（name、age）と、できることであるメソッド（introduce、haveBirthday）を持つ。プロパティは student.name のように取り出し、メソッドは student.introduce() のように ( ) を付けて呼び出す" width={1150} height={560} />
+`const hanako: Student` は「`hanako` には `Student` の形をしたオブジェクトが入る」という意味です。
+関数の引数にも使えるので、`introduce` が「学生を受け取る関数」だとひと目でわかります。
 
-使い方の一番の違いは、**`( )` を付けるかどうか**です。
+### 型は「形の約束」
 
-- プロパティは `student.name` のように、値をそのまま取り出します。
-- メソッドは `student.introduce()` のように、`( )` を付けて**呼び出し**ます。中の処理が実行され、結果（戻り値）が返ってきます。第7章の関数の呼び出しと同じです。
+型は、オブジェクトの**形の約束**です。`Student` 型の変数には、約束どおりの形をしたオブジェクトしか入れられません。
 
-<Note title="メソッドもプロパティの一種">
-正確には、メソッドは「**値が関数になっているプロパティ**」です。第8章で学んだように、関数も数値や文字列と同じ値なので、プロパティの値として入れられるのです。
-ただ、データのプロパティとは使い方が違うので、この教材では「プロパティ」と「メソッド」を分けて呼びます。
+<Figure src={figCh09TypeShape} alt="Student 型は name が string、age が number、faculty が string という形の約束。hanako はすべてそろっているので OK、taro は age がないのでエラー" width={1150} height={560} />
+
+プロパティが足りなかったり、約束にないプロパティがあったりするとエラーになります。
+
+```ts
+type Student = { name: string; age: number };
+
+const a: Student = { name: "佐藤" };
+const b: Student = { name: "鈴木", age: 20, club: "テニス" };
+```
+
+```error
+Property 'age' is missing in type '{ name: string; }' but required in type 'Student'.
+（型 '...' にはプロパティ 'age' がありませんが、型 'Student' では必須です）
+
+Object literal may only specify known properties, and 'club' does not exist in type 'Student'.
+（オブジェクトリテラルには既知のプロパティしか書けません。'club' は型 'Student' にありません）
+```
+
+型は、プログラムを実行する前にTypeScriptが確かめるための約束です。実行されるときには消えてしまうので、`console.log(Student)` のように値として使うことはできません。
+
+<Quiz
+  q="type Book = { title: string; price: number }; のとき、型エラーにならないのはどれ？"
+  choices={["{ title: 'こころ', price: 600 }", "{ title: 'こころ' }", "{ title: 'こころ', price: '600円' }"]}
+  answer={0}
+  explain="2つ目は price が足りず、3つ目は price が number ではなく string なのでエラーになります。"
+/>
+
+### プロパティの型に別の型を使う
+
+プロパティの型には、別の型エイリアスも使えます。小さな型を組み合わせて大きな型を作れます。
+
+```ts
+type Address = {
+  prefecture: string;
+  city: string;
+};
+
+type Member = {
+  name: string;
+  address: Address; // 別の型エイリアス
+};
+
+const member: Member = {
+  name: "佐藤花子",
+  address: { prefecture: "東京都", city: "文京区" },
+};
+
+console.log(member.address.city);
+```
+
+### オプショナルプロパティと readonly
+
+「あってもなくてもよい」プロパティは、名前のあとに `?` を付けます。これを**オプショナルプロパティ**といいます。
+プロパティ名の前に `readonly` を付けると、あとから書き換えられなくなります。ID のように変わってはいけない値に使います。
+
+```ts
+type User = {
+  readonly id: number;
+  name: string;
+  nickname?: string; // なくてもよい
+};
+
+const a: User = { id: 1, name: "佐藤花子", nickname: "はなちゃん" };
+const b: User = { id: 2, name: "鈴木太郎" };
+
+console.log(a.nickname);
+console.log(b.nickname);
+b.name = "鈴木次郎"; // OK
+b.id = 3; // エラー
+```
+
+```error
+Cannot assign to 'id' because it is a read-only property.
+（'id' は読み取り専用プロパティなので代入できません）
+```
+
+`nickname` がないとき、`b.nickname` は `undefined` になります。そのため `nickname` の型は `string | undefined` になります（`|` はこの章の「型演算」で、`undefined` は第11章で学びます）。
+
+## 配列型
+
+配列の型は、**`要素の型[]`** と書きます。第6章で使った `number[]` や `string[]` がこれです。
+
+```ts
+const scores: number[] = [72, 95, 88];
+const names: string[] = ["佐藤", "鈴木"];
+const flags: boolean[] = [true, false, true];
+
+console.log(scores, names, flags);
+```
+
+要素の型には、型エイリアスで作った型も使えます。`Student[]` は「`Student` 型のオブジェクトが並んだ配列」です。
+
+```ts
+type Student = { name: string; score: number };
+
+const students: Student[] = [
+  { name: "佐藤", score: 82 },
+  { name: "鈴木", score: 67 },
+  { name: "高橋", score: 91 },
+];
+
+function average(list: Student[]): number {
+  let total: number = 0;
+  for (const s of list) {
+    total += s.score;
+  }
+  return total / list.length;
+}
+
+console.log(average(students));
+```
+
+配列型そのものに名前を付けることもできます。
+
+```ts
+type Student = { name: string; score: number };
+type ClassRoom = Student[];
+
+const classA: ClassRoom = [{ name: "佐藤", score: 82 }];
+console.log(classA.length);
+```
+
+逆に、オブジェクトのプロパティの型に配列型を使うこともできます。
+
+```ts
+type Member = {
+  name: string;
+  hobbies: string[]; // 文字列の配列
+};
+
+const member: Member = { name: "佐藤花子", hobbies: ["読書", "テニス"] };
+console.log(member.hobbies[0]);
+```
+
+型が違う要素を入れようとすると、エラーになります。
+
+```ts
+const scores: number[] = [72, 95, "88"];
+```
+
+```error
+Type 'string' is not assignable to type 'number'.
+（型 'string' を型 'number' に割り当てることはできません）
+```
+
+<Note title="Array<number> という書き方">
+`number[]` は `Array<number>` と書くこともできます。意味はまったく同じです。この `< >` の書き方は、第13章のジェネリクスでくわしく学びます。
 </Note>
 
-ここからは、プロパティとメソッドの使い方をそれぞれくわしく見ていきます。
+## 関数型
 
-## プロパティを使う
+### 関数も値
 
-### 値を取り出す
-
-プロパティの値は、`オブジェクト.プロパティ名` と書いて取り出します。
-この `.`（ドット）は、**「〜の」**と読むとわかりやすくなります。`student.name` は「student の name」です。
+第7章では、`function` で関数を作りました。実は関数も、数値や文字列と同じ**値**です。そのため、変数に入れることができます。
 
 ```ts
-const student = {
-  name: "佐藤花子",
-  age: 19,
-  faculty: "工学部",
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+const plus = add; // 関数そのものを変数に入れる（( ) を付けない）
+console.log(plus(1, 2));
+```
+
+`add()` のように `( )` を付けると関数が**呼び出され**、戻り値になります。`add` だけを書くと、**関数そのもの**を表します（第8章の「メソッドの `( )` を付け忘れると呼び出されない」と同じです）。
+
+### アロー関数
+
+関数という値は、`=>`（アロー）を使った短い書き方でも作れます。これを**アロー関数**といいます。
+
+```ts
+// function を使った書き方
+function add1(a: number, b: number): number {
+  return a + b;
+}
+
+// アロー関数を使った書き方
+const add2 = (a: number, b: number): number => {
+  return a + b;
 };
 
-console.log(student.name);
-console.log(student.age);
-console.log(`${student.faculty}の${student.name}さん`);
+console.log(add1(1, 2));
+console.log(add2(1, 2));
 ```
 
-<Figure src={figCh09DotAccess} alt="student.name が評価されて「佐藤花子」になる。student の表から name の欄を探して、その値を取り出す" width={1100} height={420} />
+アロー関数は「関数という値を作って、変数に入れている」と考えるとわかりやすくなります。
 
-`student.name` も式の一種です。評価されると、**name の欄に入っている値に置きかわります**。
-そのため、`student.age + 1` のように、取り出した値をそのまま計算に使えます。
-
-### 値を書き換える
-
-`オブジェクト.プロパティ名 = 新しい値` で、プロパティの値を書き換えられます。
+中身が `return` 1行だけのときは、`{ }` と `return` を省略できます。
 
 ```ts
-const student = { name: "佐藤花子", age: 19 };
-student.age = 20;
-console.log(student);
+const double = (n: number): number => n * 2;
+const isEven = (n: number): boolean => n % 2 === 0;
+
+console.log(double(5));
+console.log(isEven(5));
 ```
 
-`const` で宣言しているのに書き換えられるのは、配列のときと同じ理由です。`const` が禁止するのは「変数 `student` に別のオブジェクトを入れ直すこと」で、オブジェクトの中身の変更は禁止しません（くわしくは第15章）。
+<Hint title="どちらを使う？">
+どちらで書いても基本的には同じように使えます。この教材では、名前の付いた大きめの関数は `function`、
+このあと学ぶ「関数に渡す関数」のような短い関数はアロー関数で書くことが多くなります。
+</Hint>
+
+### 関数の型を書く
+
+関数が値なら、関数にも型があります。関数の型は **`(引数: 型) => 戻り値の型`** と書きます。
+
+```ts
+type BinaryNumberOperator = (a: number, b: number) => number;
+
+const add: BinaryNumberOperator = (a, b) => a + b;
+const multiply: BinaryNumberOperator = (a, b) => a * b;
+
+console.log(add(3, 4));
+console.log(multiply(3, 4));
+```
+
+- `BinaryNumberOperator` は「数値を2つ受け取って、数値を返す関数」の型です。
+- 変数の型が決まっているので、右側の `(a, b)` には型を書かなくても `number` だと推論されます。
+- 型に書いた引数の名前（`a`、`b`）は説明のためのもので、実際の関数の引数名が違っていてもかまいません。大事なのは**引数の型と順番、戻り値の型**です。
+
+型と合わない関数を入れようとすると、エラーになります。
+
+```ts
+type BinaryNumberOperator = (a: number, b: number) => number;
+
+const join: BinaryNumberOperator = (a: string, b: string) => a + b;
+```
 
 <Quiz
-  q="const book = { title: 'こころ', price: 600 }; のとき、book.price * 2 の値は？"
-  choices={["1200", "600", "エラーになる"]}
+  q="const f: (s: string) => number = (s) => s.length; のとき、f の型の意味として正しいのは？"
+  choices={["文字列を受け取って数値を返す関数", "数値を受け取って文字列を返す関数", "文字列と数値を受け取る関数"]}
   answer={0}
-  explain="book.price は 600 に置きかわるので、600 * 2 = 1200 になります。"
+  explain="(引数: 型) => 戻り値の型 の形なので、string を受け取って number を返す関数です。"
 />
 
-## メソッドを使う
+### 関数を引数に取る関数
 
-### メソッドの書き方と呼び出し方
-
-メソッドは、オブジェクトの中に `名前(引数): 戻り値の型 { 処理 }` の形で書きます。第7章の関数の宣言から、`function` を取った形です。
+関数の型を使うと、**関数を引数として受け取る関数**も作れます。
 
 ```ts
-const calculator = {
-  name: "かんたん電卓",
-  add(a: number, b: number): number {
-    return a + b;
-  },
-};
+function repeat(times: number, action: (i: number) => void): void {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
 
-console.log(calculator.add(3, 4));
-console.log(calculator.add(10, 20) * 2);
+repeat(3, (i) => {
+  console.log(`${i}回目のこんにちは`);
+});
 ```
 
-呼び出すときは `オブジェクト.メソッド名(引数)` と書きます。`calculator.add(3, 4)` は「calculator **の** add を、3 と 4 を渡して呼び出す」です。
-引数・戻り値・`return` のしくみは、第7章の関数とまったく同じです。
+`repeat` は「何をするか」を引数 `action` として受け取り、それを `times` 回呼び出します。
+「繰り返す」という仕組みと、「何をするか」という中身を分けられるのがポイントです。
+このように引数として渡す関数を**コールバック関数**といい、第12章の配列メソッドで大活躍します。
 
-### this：自分自身のプロパティを使う
+### メソッドの型
 
-メソッドの中で、同じオブジェクトのプロパティを使いたいことがよくあります。そのときは **`this`** を使います。
+第8章で学んだメソッドは「値が関数になっているプロパティ」でした。そのため、オブジェクト型の中には関数の型を使ってメソッドを書けます。
+メソッド専用の、`メソッド名(引数: 型): 戻り値の型;` という書き方もあります。どちらもほとんど同じ意味です。
 
 ```ts
-const student = {
+type Student = {
+  name: string;
+  introduce(): string;         // メソッドの書き方
+  greet: (to: string) => string; // 関数型のプロパティとしての書き方
+};
+
+const hanako: Student = {
   name: "佐藤花子",
-  age: 19,
-  introduce(): string {
-    return `${this.name}です。${this.age}歳です。`;
+  introduce() {
+    return `${this.name}です。`;
   },
-  haveBirthday(): void {
-    this.age = this.age + 1;
+  greet(to) {
+    return `${to}さん、こんにちは。${this.name}です。`;
   },
 };
 
-console.log(student.introduce());
-student.haveBirthday();
-console.log(student.introduce());
+console.log(hanako.introduce());
+console.log(hanako.greet("鈴木"));
 ```
 
-<Figure src={figCh09MethodCall} alt="student.introduce() を呼び出すと、introduce の中の this は「.」の左側の student を指す。this.name は student の name の欄の「佐藤花子」になり、戻り値は「佐藤花子です。19歳です。」になる" width={1150} height={560} />
+この教材では、メソッドには `introduce(): string;` の書き方を使います。
 
-- メソッドの中の `this` は、**そのメソッドを呼び出したときの「`.`」の左側のオブジェクト**を指します。`student.introduce()` なら `this` は `student` です。
-- `this.name` は「このオブジェクト**の** name」なので、`student.name` と同じ値になります。
-- `haveBirthday` のように、メソッドから自分のプロパティを書き換えることもできます。2回目の `introduce()` では20歳になっています。
-
-データ（プロパティ）と、そのデータを使う処理（メソッド）を1つのオブジェクトにまとめておくと、「学生に自己紹介させる」「学生の年齢を1つ増やす」のように、**オブジェクトに仕事を頼む**形でプログラムを書けるようになります。
-
-<Quiz
-  q="const dog = { name: 'ポチ', bark(): string { return `${this.name}：ワン`; } }; のとき、dog.bark() の値は？"
-  choices={["ポチ：ワン", "this.name：ワン", "undefined：ワン"]}
-  answer={0}
-  explain="dog.bark() と呼び出したので、bark の中の this は dog です。this.name は 'ポチ' になります。"
-/>
-
-<Warning title="( ) を付け忘れると呼び出されない">
-`student.introduce` のように `( )` を付け忘れると、メソッドは呼び出されません。「関数そのもの」を取り出しただけになり、自己紹介の文は返ってきません。
-メソッドを使うときは、引数がなくても `student.introduce()` のように `( )` を付けましょう。
-</Warning>
-
-<Warning title="アロー関数で書くと this が使えない">
-メソッドを第8章のアロー関数で書くと、`this` がオブジェクトを指さなくなります。
+<Warning title="アロー関数でメソッドを書くと this が使えない">
+メソッドをアロー関数で書くと、`this` がオブジェクトを指さなくなります。
 
 ```ts
 const student = {
@@ -248,101 +380,124 @@ Object is possibly 'undefined'.
 アロー関数の中の `this` は、オブジェクトではなく「外側の `this`」になるためです。`this` を使うメソッドは `名前() { ... }` の形で書きましょう。
 </Warning>
 
-### これまでに使ってきたメソッド
+## 型演算
 
-実は、メソッドはこれまでにも何度も使っています。
+型どうしを組み合わせて、新しい型を作ることもできます。これを**型演算**といいます。ここでは2つの記号を学びます。
 
-- `console.log("こんにちは")` … `console` というオブジェクトの `log` メソッド
-- `Math.floor(3.7)` … `Math` というオブジェクトの `floor` メソッド
-- `todos.push("掃除")` … 配列 `todos` の `push` メソッド
+- `A | B`：**A または B**（ユニオン型）
+- `A & B`：**A かつ B**（交差型）
 
-どれも「`.`（〜の）」でオブジェクトからメソッドを取り出し、`( )` で呼び出しています。
-一方、配列の `todos.length` には `( )` が付きません。`length` は要素の数という**情報**なので、メソッドではなくプロパティです。
+### ユニオン型 `|`：どれか1つ
 
-配列や文字列には便利なメソッドがたくさん用意されていて、第13章や第21章でくわしく学びます。
-
-## 配列とオブジェクトの違い
-
-配列もオブジェクトも「複数の値をまとめるもの」ですが、**中の値をどうやって指定するか**が違います。
-
-- **配列** `[72, 95, 88]`
-  - 値を**番号**（添字）で指定する：`scores[0]`
-  - 同じ種類の値が**順番に並んだ**ものに向いている（点数の一覧、ToDoのリストなど）
-- **オブジェクト** `{ name: "佐藤", age: 19 }`
-  - 値を**名前**（プロパティ名）で指定する：`student.name`
-  - 種類の違う値を組み合わせて**1つのものを表す**のに向いている（1人の学生、1冊の本など）
-
-「`scores[0]` が国語、`scores[1]` が数学…」のように、番号に意味を持たせたくなったら、オブジェクトを使う合図です。
-`{ japanese: 72, math: 95 }` と書けば、`scores.math` のように名前で取り出せて、間違えにくくなります。
-
-## プロパティにはどんな値でも入る
-
-プロパティの値には、数値や文字列だけでなく、**配列や別のオブジェクト**も入れられます。
+「数値**または**文字列」のように、いくつかの型のどれかになる値があります。型を `|` でつなぐと表せます。これを**ユニオン型**といいます。
 
 ```ts
-const member = {
-  name: "佐藤花子",
-  hobbies: ["読書", "テニス"],                       // 配列
-  address: { prefecture: "東京都", city: "文京区" }, // オブジェクト
-};
+type Id = string | number;
 
-console.log(member.hobbies[0]);
-console.log(member.address.city);
+let id: Id = 101;
+console.log(id);
+id = "A-101";
+console.log(id);
 ```
 
-`member.address.city` は、左から順に「member **の** address **の** city」と読みます。
-まず `member.address` が `{ prefecture: "東京都", city: "文京区" }` に置きかわり、そのオブジェクトの `city` が取り出されます。
-
-## オブジェクトの配列
-
-逆に、オブジェクトを配列にまとめることもできます。
+`string | number` 型の変数には、文字列と数値のどちらも入れられます。それ以外の型はエラーになります。
 
 ```ts
-const students = [
-  { name: "佐藤", score: 82 },
-  { name: "鈴木", score: 67 },
-  { name: "高橋", score: 91 },
-];
-
-for (const s of students) {
-  console.log(`${s.name}: ${s.score}点`);
-}
-```
-
-<Figure src={figCh09ArrayOfObjects} alt="students 配列の添字 0, 1, 2 にそれぞれオブジェクトが入っている。students[1].name は、まず students[1] が { name: 「鈴木」, score: 67 } に置きかわり、次に .name で「鈴木」になる" width={1150} height={560} />
-
-`for...of` の `s` には、配列の要素（オブジェクト）が1つずつ入ります。そのため、ループの中では `s.name` のように書けます。
-アプリで扱うデータの多くは、このような「オブジェクトの配列」の形をしています。
-
-<Quiz
-  q="students[1].name の値はどれでしょう？（上のコードの students を使います）"
-  choices={["鈴木", "佐藤", "undefined"]}
-  answer={0}
-  explain="添字は 0 から始まるので、students[1] は2番目の { name: '鈴木', score: 67 } です。その name なので '鈴木' です。"
-/>
-
-## TypeScriptならではのポイント
-
-JavaScriptでは、プロパティ名を打ち間違えても `undefined` になるだけで、エラーになりません。
-
-```js
-const student = { name: "佐藤花子", age: 19 };
-console.log(`${student.nmae}さん`); // "undefinedさん"
-```
-
-TypeScriptは、オブジェクトを作ったときに「どんなプロパティがあるか」を覚えているので、プロパティ名の間違いを見つけてくれます。
-
-```ts
-const student = { name: "佐藤花子", age: 19 };
-console.log(`${student.nmae}さん`);
+let id: string | number = 101;
+id = true;
 ```
 
 ```error
-Property 'nmae' does not exist on type '{ name: string; age: number; }'.
-（型 '{ name: string; age: number; }' にプロパティ 'nmae' は存在しません）
+Type 'boolean' is not assignable to type 'string | number'.
+（型 'boolean' を型 'string | number' に割り当てることはできません）
+```
+
+### リテラル型：決まった値のどれか
+
+`"up"` や `1` のような**具体的な値そのもの**も型として使えます。これを**リテラル型**といいます。
+ユニオン型と組み合わせると、「決まった値のどれか」を表せます。
+
+```ts
+type Direction = "up" | "down" | "left" | "right";
+
+function move(dir: Direction): void {
+  console.log(`${dir} に動きます`);
+}
+
+move("up");
+move("left");
+move("forward");
+```
+
+`Direction` 型には4つの文字列しか入れられないので、`"forward"` はエラーになります。
+`move("` まで打つと、エディタが4つの候補を出してくれることも確かめてみましょう。
+
+<Hint title="string よりリテラル型">
+「入る値が決まっている」なら、`string` ではなくリテラル型のユニオンで書きましょう。
+`"up"` を `"Up"` や `"UP"` と書いてしまうような、つづりの間違いを防げます。
+</Hint>
+
+### 交差型 `&`：全部あわせる
+
+`&` でつなぐと、**両方の型の条件をすべて満たす**型になります。これを**交差型**といいます。
+オブジェクト型どうしをつなぐと、両方のプロパティをすべて持つ型になります。
+
+```ts
+type Student = { name: string; studentId: number };
+type Programmer = { name: string; language: string };
+
+type StudentProgrammer = Student & Programmer;
+
+const hanako: StudentProgrammer = {
+  name: "佐藤花子",
+  studentId: 1234,
+  language: "TypeScript",
+};
+
+console.log(`${hanako.name}は${hanako.language}を書く学生です`);
+```
+
+`StudentProgrammer` 型の値は、`name`・`studentId`・`language` のすべてを持っていなければなりません。
+
+<Quiz
+  q="type A = { x: number }; type B = { y: number }; のとき、A & B 型の値として正しいのは？"
+  choices={["{ x: 1, y: 2 }", "{ x: 1 }", "{ y: 2 }"]}
+  answer={0}
+  explain="& は「両方の条件をすべて満たす」型なので、x と y の両方が必要です。{ x: 1 } や { y: 2 } は A | B 型なら OK です。"
+/>
+
+<Note title="ユニオン型の値の使い方">
+ユニオン型の値は、そのままでは「すべての型に共通する操作」しかできません。
+`string | number` 型の値を文字列として扱いたいときは、「今は文字列かどうか」を確かめる必要があります。この方法（絞り込み）を、次の第10章で学びます。
+</Note>
+
+## TypeScriptならではのポイント
+
+JavaScriptには型がないので、オブジェクトを作るときにプロパティ名を打ち間違えても、そのまま動いてしまいます。間違いに気づくのは、あとでそのプロパティを使おうとして `undefined` が出たときです。
+
+```js
+function createStudent(name, age) {
+  return { nmae: name, age: age }; // name を nmae と打ち間違えた
+}
+console.log(createStudent("佐藤", 19).name); // undefined
+```
+
+TypeScriptでは、戻り値の型を `Student` と決めておけば、オブジェクトを**作った時点で**間違いを見つけてくれます。
+
+```ts
+type Student = { name: string; age: number };
+
+function createStudent(name: string, age: number): Student {
+  return { nmae: name, age: age };
+}
+```
+
+```error
+Object literal may only specify known properties, and 'nmae' does not exist in type 'Student'.
+（オブジェクトリテラルには既知のプロパティしか書けません。'nmae' は型 'Student' にありません）
 ```
 
 <TsPoint>
-エラーメッセージの `{ name: string; age: number; }` は、TypeScriptが覚えている**オブジェクトの形**（型）です。
-この形を自分で書いて名前を付ける方法を、次の第10章で学びます。
+型エイリアスは、データや関数の**設計図**のようなものです。先に `type` で形を決めておくと、その形に合わないデータや関数を作ったり使ったりしたときに、すぐにエラーで教えてくれます。
+また、`hanako.` と打った時点でエディタが `name` や `introduce` を候補に出してくれるので、「どんなプロパティがあったっけ？」と元のコードを探しに行く必要もなくなります。
 </TsPoint>

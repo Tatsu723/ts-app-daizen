@@ -1,239 +1,197 @@
-import figCh17ClassInstance from '../figures/ch17-class-instance.png';
+import figCh17UnknownAny from '../figures/ch17-unknown-any.png';
 
-## interface
+## any：型チェックをやめる型
 
-オブジェクトの形に名前を付ける方法として、`type` のほかに **`interface`** があります。
+**`any`** は「どんな値でもよい」という型です。`any` 型の値には、TypeScriptは一切チェックをしません。
 
 ```ts
-interface User {
-  name: string;
-  age: number;
-}
+let value: any = 42;
+value = "こんにちは";
+value = { x: 1 };
 
-const user: User = { name: "佐藤", age: 20 };
-console.log(user);
+console.log(value.foo.bar); // 型エラーにならない。実行すると落ちる
 ```
 
-`type User = { ... }` とほぼ同じ意味です。`=` を書かないことに注意しましょう。
+`value.foo.bar` は実行時エラーになりますが、`any` なので書いた時点では何も言われません。
+`any` は、TypeScriptの型チェックに**穴をあける**型なのです。
 
-### メソッドを持つ型
+### any は広がる
 
-第9章で学んだメソッドも、interface に書けます。書き方は `type` のとき（第10章）と同じです。
+`any` のこわいところは、`any` の値から作った値もまた `any` になり、型チェックのない範囲がどんどん広がっていくことです。
 
 ```ts
-interface Greeter {
-  name: string;
-  greet(): string; // 引数なしで string を返すメソッド
+function parse(text: string): any {
+  return JSON.parse(text);
 }
 
-const greeter: Greeter = {
-  name: "佐藤",
-  greet() {
-    return `こんにちは、${this.name}です`;
-  },
-};
-
-console.log(greeter.greet());
+const data = parse('{"name":"佐藤"}');
+const userName = data.nmae; // つづりを間違えても気づけない
+const upper = userName.toUpperCase(); // userName も any になっている
+console.log(upper);
 ```
 
-メソッドの中の `this` は、呼び出したときの「`.`」の左側のオブジェクト（ここでは `greeter`）を指します（第9章）。
+<Warning title="any は最後の手段">
+`any` を使うと、TypeScriptを使っている意味がなくなってしまいます。
+この教材の練習問題でも、`any` は使えないようにしている問題があります。
+</Warning>
 
-### extends で拡張する
+## unknown：安全な「何でも」
 
-`extends` を使うと、既存の interface にプロパティを足した新しい interface を作れます。
+「何が入っているかわからない値」には、`any` の代わりに **`unknown`** を使いましょう。
+`unknown` も何でも入れられる型ですが、**絞り込みをするまで使えない**のが `any` との違いです。
 
-```ts
-interface Person {
-  name: string;
-}
-
-interface Student extends Person {
-  studentId: string;
-}
-
-const s: Student = { name: "鈴木", studentId: "S-001" };
-console.log(s);
-```
-
-## interface と type の使い分け
-
-`type` と `interface` は、オブジェクトの形を表す点ではほとんど同じです。主な違いは次のとおりです。
-
-- `type` は、ユニオン型（`"a" | "b"`）やリテラル型など、**オブジェクト以外の型**にも名前を付けられる
-- `interface` は、`extends` で拡張でき、次に学ぶ**クラスと組み合わせる**ときによく使われる
-
-<Hint title="この教材での使い分け">
-迷ったら、データの形やユニオン型には `type`、クラスが守るべき約束（「このメソッドを持つこと」）には `interface` を使いましょう。
-チームで開発するときは、どちらを使うかをそろえておくことが大切です。
-</Hint>
-
-## クラス
-
-**クラス**は、オブジェクトを作るための「設計図」です。データ（プロパティ）と、そのデータを扱う処理（メソッド）をひとまとめにできます。
+<Figure src={figCh17UnknownAny} alt="unknown は number・string・boolean・object すべてを含むが、typeof で絞り込むまで使えない。any は型チェックをやめる型" width={1150} height={470} />
 
 ```ts
-class Counter {
-  count: number = 0;
+const value: unknown = JSON.parse('"こんにちは"');
 
-  increment(): void {
-    this.count++;
-  }
+console.log(value.toUpperCase()); // エラー：unknown のままでは使えない
 
-  reset(): void {
-    this.count = 0;
-  }
+if (typeof value === "string") {
+  console.log(value.toUpperCase()); // OK：string に絞り込まれた
 }
-
-const c = new Counter(); // 設計図からオブジェクトを作る
-c.increment();
-c.increment();
-console.log(c.count);
-c.reset();
-console.log(c.count);
-```
-
-- `class クラス名 { ... }` でクラスを宣言します。
-- `new クラス名()` で、クラスからオブジェクトを作ります。作られたオブジェクトを**インスタンス**といいます。
-- メソッドの中では、`this` でインスタンス自身のプロパティにアクセスします。
-
-<Figure src={figCh17ClassInstance} alt="クラス Counter を設計図として、new でインスタンス { count: 0 } が作られる図" width={1100} height={440} />
-
-### コンストラクタ
-
-インスタンスを作るときに値を受け取りたい場合は、**コンストラクタ**（`constructor`）を書きます。
-
-```ts
-class Book {
-  title: string;
-  price: number;
-
-  constructor(title: string, price: number) {
-    this.title = title;
-    this.price = price;
-  }
-
-  withTax(): number {
-    return Math.floor(this.price * 1.1);
-  }
-}
-
-const book = new Book("TypeScript入門", 2000);
-console.log(book.title, book.withTax());
-```
-
-`new Book("TypeScript入門", 2000)` と書くと、コンストラクタが呼び出され、引数の値がプロパティに入ります。
-
-### private と readonly
-
-プロパティの前に `private` を付けると、クラスの外からは読み書きできなくなります。
-`readonly` を付けると、コンストラクタ以外では書き換えられなくなります。
-
-```ts
-class BankAccount {
-  readonly owner: string;
-  private balance: number = 0;
-
-  constructor(owner: string) {
-    this.owner = owner;
-  }
-
-  deposit(amount: number): void {
-    this.balance += amount;
-  }
-
-  getBalance(): number {
-    return this.balance;
-  }
-}
-
-const account = new BankAccount("佐藤");
-account.deposit(1000);
-console.log(account.getBalance());
-account.balance = 1000000; // エラー：クラスの外から書き換えられない
 ```
 
 ```error
-Property 'balance' is private and only accessible within class 'BankAccount'.
+'value' is of type 'unknown'.
 ```
 
-`balance` を直接書き換えられないので、「残高は `deposit` を通してしか増えない」というルールを守れます。
+`unknown` は「わからないから、確かめてから使ってね」という型です。外から来たデータ（ユーザーの入力や通信の結果）を受け取るときに向いています。
 
-<Quiz
-  q="クラスからインスタンスを作るときに使うキーワードは？"
-  choices={["new", "class", "this"]}
-  answer={0}
-  explain="new クラス名(引数) でインスタンスを作ります。"
-/>
-
-## implements
-
-`implements` を使うと、「このクラスは、この interface の約束を守る」と宣言できます。
+オブジェクトかどうかは、次のように確かめられます。
 
 ```ts
-interface Shape {
-  name: string;
-  area(): number;
-}
-
-class Rectangle implements Shape {
-  name: string = "長方形";
-  constructor(private width: number, private height: number) {}
-
-  area(): number {
-    return this.width * this.height;
+function getName(value: unknown): string {
+  if (typeof value === "object" && value !== null && "name" in value && typeof value.name === "string") {
+    return value.name;
   }
+  return "不明";
 }
 
-class Circle implements Shape {
-  name: string = "円";
-  constructor(private radius: number) {}
-
-  area(): number {
-    return Math.PI * this.radius ** 2;
-  }
-}
-
-const shapes: Shape[] = [new Rectangle(3, 4), new Circle(1)];
-for (const s of shapes) {
-  console.log(`${s.name}: ${s.area().toFixed(2)}`);
-}
+console.log(getName({ name: "佐藤" }));
+console.log(getName(42));
 ```
 
-- `constructor(private width: number)` のように、コンストラクタの引数に `private` などを付けると、同じ名前のプロパティの宣言と代入をまとめて書けます。
-- `Shape[]` の配列には、`Shape` の約束を守るものなら、どのクラスのインスタンスでも入れられます。
-- `数値.toFixed(2)` は、小数点以下2桁の文字列にする機能です。
+- `typeof value === "object"` だけだと `null` も含まれるので、`value !== null` も確かめます。
+- `"name" in value` は「`value` に `name` というプロパティがあるか」を調べる式です。
+
+<Hint>
+このような確認を毎回書くのは大変なので、実務では Zod のようなライブラリを使います（周辺知識編で扱います）。
+</Hint>
+
+## as：型アサーションの危険性
+
+`値 as 型` と書くと、TypeScriptに「この値はこの型だと**思って**」と伝えられます。これを**型アサーション**といいます。
+
+```ts
+type User = { name: string; age: number };
+
+const data: unknown = JSON.parse('{"name":"佐藤"}');
+const user = data as User; // 「User だと思って」
+
+console.log(user.age.toFixed(1)); // 型エラーにならないが、age がないので実行時エラー
+```
+
+`as` は型を**変換するのではなく、TypeScriptをだます**だけです。中身が本当にその型かどうかは確かめられません。
+間違っていれば、`any` と同じように実行時エラーになります。
+
+<Warning title="as を書きたくなったら">
+`as` を書きたくなったら、まず「絞り込みで確かめられないか」を考えましょう。
+`as const`（値をリテラル型として扱う書き方）のような安全な使い方もありますが、それ以外の `as` はなるべく避けます。
+</Warning>
+
+### 非 null アサーション !
+
+値のあとに `!` を付けると、「`null` や `undefined` ではないと思って」という意味になります。これも `as` の仲間で、間違っていれば実行時エラーです。
+
+```ts
+const names: string[] = [];
+const first = names.find((n) => n.startsWith("佐"))!; // 「必ず見つかる」とだましている
+console.log(first.length); // 実行時エラー
+```
+
+<Quiz
+  q="外から受け取った、何が入っているかわからない値に付ける型として最もふさわしいのは？"
+  choices={["unknown", "any", "never"]}
+  answer={0}
+  explain="unknown なら、絞り込みで確かめるまで使えないので安全です。any はチェックがなくなり、never は値が入らない型です。"
+/>
+
+## Utility Types
+
+TypeScriptには、すでにある型から新しい型を作る便利な型が用意されています。これを **Utility Types** といいます。
+どれもジェネリクス（第13章）で作られています。
+
+```ts
+type Todo = {
+  id: number;
+  title: string;
+  done: boolean;
+};
+
+// Partial<T>：すべてのプロパティをオプショナルにする
+type TodoPatch = Partial<Todo>;
+const patch: TodoPatch = { done: true };
+
+// Pick<T, K>：指定したプロパティだけを取り出す
+type TodoPreview = Pick<Todo, "id" | "title">;
+const preview: TodoPreview = { id: 1, title: "買い物" };
+
+// Omit<T, K>：指定したプロパティを取り除く
+type NewTodo = Omit<Todo, "id">;
+const draft: NewTodo = { title: "掃除", done: false };
+
+// Readonly<T>：すべてのプロパティを readonly にする
+type FrozenTodo = Readonly<Todo>;
+
+// Record<K, V>：キーと値の型を指定したオブジェクト
+const counts: Record<string, number> = { apple: 3, orange: 5 };
+
+console.log(patch, preview, draft, counts);
+```
+
+それぞれの型にマウスを乗せて、どんな型になっているか確かめてみましょう。
+
+よく使う場面は次のとおりです。
+
+- `Partial` … 「一部だけを更新する」ときの引数（例：設定の一部だけ変える）
+- `Pick` / `Omit` … 一覧表示用に一部だけ使う、新規作成時に ID を除く
+- `Record` … 「名前 → 数」のような対応表
+
+```ts
+type Todo = { id: number; title: string; done: boolean };
+
+function updateTodo(todo: Todo, patch: Partial<Omit<Todo, "id">>): Todo {
+  return { ...todo, ...patch };
+}
+
+const todo: Todo = { id: 1, title: "買い物", done: false };
+console.log(updateTodo(todo, { done: true }));
+console.log(updateTodo(todo, { title: "夕飯の買い物" }));
+```
+
+`Partial<Omit<Todo, "id">>` は「`id` 以外のプロパティを、好きなものだけ指定できる」型です。`id` を変えようとするとエラーになります。
 
 ## TypeScriptならではのポイント
 
-JavaScriptには interface がないので、「このクラスには `area` メソッドが必要」という約束を、コードで表せません。
-
-```js
-class Triangle {
-  // area を書き忘れた
-}
-const shapes = [new Triangle()];
-shapes[0].area(); // TypeError: shapes[0].area is not a function
-```
-
-TypeScriptでは、`implements` した interface のメソッドを書き忘れると、クラスを書いた時点でエラーになります。
+`any` や `as` は、TypeScriptの型チェックを**自分の手で無効にする**書き方です。
+型エラーが消えても、バグが消えたわけではありません。
 
 ```ts
-interface Shape {
-  name: string;
-  area(): number;
-}
+// as で型エラーを「黙らせた」例
+const input: unknown = "abc";
+const doubled = (input as number) * 2;
+console.log(doubled); // NaN：型エラーは消えたが、バグは残ったまま
 
-class Triangle implements Shape {
-  name: string = "三角形";
+// 絞り込みで正しく扱う例
+if (typeof input === "number") {
+  console.log(input * 2);
+} else {
+  console.log("数値ではありません");
 }
-```
-
-```error
-Class 'Triangle' incorrectly implements interface 'Shape'.
-  Property 'area' is missing in type 'Triangle' but required in type 'Shape'.
 ```
 
 <TsPoint>
-interface は「このメソッドを持っていること」という約束です。約束を守っているかどうかを、TypeScriptがクラスごとに確かめてくれます。
-使う側は interface だけを知っていればよく、中身がどのクラスかを気にせずに扱えます。
+型エラーは「ここが危ないよ」というサインです。`any` や `as` で消すのではなく、`unknown` と絞り込み、Utility Types を使って
+**本当に正しい型**を付けましょう。それが、TypeScriptの力を最大限に引き出すコツです。
 </TsPoint>

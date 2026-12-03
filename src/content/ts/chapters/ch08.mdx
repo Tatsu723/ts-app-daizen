@@ -1,161 +1,329 @@
-import figCh08Scope from '../figures/ch08-scope.png';
+import figCh08WhatIsObject from '../figures/ch08-what-is-object.png';
+import figCh08WhyObject from '../figures/ch08-why-object.png';
+import figCh08ObjectAnatomy from '../figures/ch08-object-anatomy.png';
+import figCh08PropertyMethod from '../figures/ch08-property-method.png';
+import figCh08DotAccess from '../figures/ch08-dot-access.png';
+import figCh08MethodCall from '../figures/ch08-method-call.png';
+import figCh08ArrayOfObjects from '../figures/ch08-array-of-objects.png';
 
-## アロー関数
+## オブジェクトとは何か
 
-関数は、`=>`（アロー）を使った短い書き方でも作れます。これを**アロー関数**といいます。
+**オブジェクト**（object）は、英語で「**もの**」という意味です。
 
-```ts
-// function を使った書き方
-function add1(a: number, b: number): number {
-  return a + b;
-}
+身の回りの「もの」を思い浮かべてみましょう。たとえばスマートフォンには、
 
-// アロー関数を使った書き方
-const add2 = (a: number, b: number): number => {
-  return a + b;
-};
+- 機種名・電池残量・色のような、**持っている情報**があり、
+- 電話をかける・写真を撮るのような、**できること**があります。
 
-console.log(add1(1, 2));
-console.log(add2(1, 2));
-```
+本、学生、自動車…… どんな「もの」も、たいてい「情報」と「できること」の2つで説明できます。
 
-アロー関数は「関数という値を作って、変数に入れている」と考えるとわかりやすくなります。
+プログラムでも、こうした「もの」を扱いたい場面がたくさんあります。通販アプリなら「商品」や「注文」、ToDoアプリなら「タスク」、ゲームなら「キャラクター」です。
+そこで、**1つの「もの」について、持っている情報とできることをひとまとめにした値**を作れるようになっています。これがプログラムの世界のオブジェクトです。
 
-中身が `return` 1行だけのときは、`{ }` と `return` を省略できます。
+<Figure src={figCh08WhatIsObject} alt="スマートフォンという「もの」は、機種名・電池残量・色という持っている情報と、電話をかける・写真を撮るというできることを持つ。これをプログラムで表すと、情報はプロパティ、できることはメソッドとして1つのオブジェクトにまとまる" width={1150} height={480} />
 
-```ts
-const double = (n: number): number => n * 2;
-const isEven = (n: number): boolean => n % 2 === 0;
+プログラムでは、持っている情報を**プロパティ**、できることを**メソッド**と呼びます。
 
-console.log(double(5));
-console.log(isEven(5));
-```
+これまでに学んだ値と比べると、オブジェクトの役割がはっきりします。
 
-<Hint title="どちらを使う？">
-どちらで書いても基本的には同じように使えます。この教材では、名前の付いた大きめの関数は `function`、
-次に学ぶ「関数に渡す関数」のような短い関数はアロー関数で書くことが多くなります。
-</Hint>
+- **数値・文字列・真偽値**：`19` や `"佐藤花子"` のように、**1つの値**を表す
+- **配列**：`[72, 95, 88]` のように、**同じ種類の値の並び**を表す
+- **オブジェクト**：名前・年齢・自己紹介する…… のように、いろいろな値を組み合わせて**1つの「もの」**を表す
 
-## スコープ
-
-変数が使える範囲を**スコープ**といいます。`{ }` の中で宣言した変数は、その `{ }` の中でしか使えません。
-
-```ts
-function calc(): void {
-  const secret: number = 42;
-  console.log(secret); // 関数の中なので使える
-}
-calc();
-console.log(secret); // 関数の外からは使えない
-```
-
-```error
-Cannot find name 'secret'.
-（'secret' という名前が見つかりません）
-```
-
-逆に、外側で宣言した変数は内側から使えます。
-
-```ts
-const taxRate: number = 0.1;
-
-function withTax(price: number): number {
-  return price + price * taxRate; // 外側の taxRate を使える
-}
-
-console.log(withTax(1000));
-```
-
-if 文や for 文の `{ }` も同じです。`for (let i = 0; ...)` の `i` は、for 文の外では使えません。
-
-<Figure src={figCh08Scope} alt="関数の中から外側の taxRate は使えるが、関数の外から内側の secret は使えないことを示す図" width={1000} height={450} />
-
-<Note title="スコープがあるとうれしい理由">
-スコープのおかげで、関数の中では他の場所を気にせずに変数名を付けられます。
-`total` という名前を別々の関数で使っても、ぶつかることはありません。
-</Note>
-
-## 値としての関数
-
-TypeScriptでは、関数も数値や文字列と同じ**値**です。変数に入れたり、別の関数に渡したりできます。
-
-関数の型は `(引数: 型) => 戻り値の型` と書きます。
-
-```ts
-const square: (n: number) => number = (n) => n * n;
-
-console.log(square(4));
-```
-
-型注釈で引数の型が決まっているので、右側の `(n)` には型を書かなくても `number` だと推論されます。
-
-### 関数を引数に取る関数
-
-関数を引数として受け取る関数も作れます。
-
-```ts
-function repeat(times: number, action: (i: number) => void): void {
-  for (let i = 1; i <= times; i++) {
-    action(i);
-  }
-}
-
-repeat(3, (i) => {
-  console.log(`${i}回目のこんにちは`);
-});
-```
-
-`repeat` は「何をするか」を引数 `action` として受け取り、それを `times` 回呼び出します。
-「繰り返す」という仕組みと、「何をするか」という中身を分けられるのがポイントです。
-この考え方は、第13章の配列メソッドで大活躍します。
+この章では、まず「情報（プロパティ）」をまとめるところから始めて、後半で「できること（メソッド）」を加えていきます。
 
 <Quiz
-  q="const f: (s: string) => number = (s) => s.length; のとき、f の型の意味として正しいのは？"
-  choices={["文字列を受け取って数値を返す関数", "数値を受け取って文字列を返す関数", "文字列と数値を受け取る関数"]}
+  q="次のうち、オブジェクトで表すのに一番向いているものはどれでしょう？"
+  choices={["1冊の本（タイトル・著者・価格）", "今日の気温（23）", "テストの点数の一覧（72, 95, 88）"]}
   answer={0}
-  explain="(引数: 型) => 戻り値の型 の形なので、string を受け取って number を返す関数です。"
+  explain="本は、タイトル・著者・価格という種類の違う情報で「1つのもの」を表すので、オブジェクトが向いています。気温は数値1つ、点数の一覧は同じ種類の値の並びなので配列が向いています。"
 />
 
-## デフォルト引数
+## なぜオブジェクトが必要なのか
 
-引数に `= 値` を書いておくと、呼び出すときにその引数を省略できます。省略したときは、その値が使われます。
+オブジェクトを使わずに、学生1人分の情報（名前・年齢・学部）を、これまでに習った変数で表してみましょう。
 
 ```ts
-function greet(name: string, greeting: string = "こんにちは"): string {
-  return `${greeting}、${name}さん`;
-}
+const studentName: string = "佐藤花子";
+const studentAge: number = 19;
+const studentFaculty: string = "工学部";
 
-console.log(greet("佐藤"));
-console.log(greet("佐藤", "おはよう"));
+console.log(`${studentFaculty}の${studentName}さん（${studentAge}歳）`);
 ```
 
-デフォルト値から型が推論されるので、`greeting = "こんにちは"` のように型注釈を省略しても `string` になります。
+これでも動きますが、困ったことがあります。
+
+- 3つの変数が「同じ学生の情報」だということは、変数名から想像するしかありません。
+- 学生が2人、3人と増えると、`student2Name`、`student2Age`… と変数がどんどん増えていきます。
+- 関数に「学生1人分の情報」を渡したいとき、3つの値をバラバラに渡すことになります。
+
+そこで、**関係のある値をひとまとめにして、1つの値として扱える**しくみがあると便利です。それが**オブジェクト**です。
+
+<Figure src={figCh08WhyObject} alt="左はバラバラの3つの変数 studentName・studentAge・studentFaculty。右は student という1つのオブジェクトにまとめ、name・age・faculty という名前の欄に値が入っている表" width={1150} height={470} />
+
+## オブジェクトの書き方
+
+オブジェクトは `{ }`（波かっこ）の中に、`名前: 値` の組をカンマで区切って並べて書きます。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  faculty: "工学部",
+};
+
+console.log(student);
+```
+
+<Figure src={figCh08ObjectAnatomy} alt="const student = { name: 「佐藤花子」, age: 19, faculty: 「工学部」 }; のうち、波かっこで囲んだ全体がオブジェクト、name: 「佐藤花子」 の1組がプロパティ。右に、名前の欄と値の欄が並んだ表としてのイメージ" width={1150} height={470} />
+
+- `name: "佐藤花子"` のような「名前と値」の1組を**プロパティ**といいます。
+- `name` の部分を**プロパティ名**、`"佐藤花子"` の部分を**プロパティの値**といいます。
+- オブジェクトは、**名前の付いた欄が並んだ表**のようなものだとイメージするとわかりやすくなります。
+
+<Hint title="書き方のルール">
+- 名前と値の間は `:`（コロン）、プロパティどうしの間は `,`（カンマ）で区切ります。
+- 最後のプロパティの後ろのカンマはあってもなくてもかまいません。あとからプロパティを追加しやすいように、付けておくことが多いです。
+- 改行は見やすさのためなので、`{ name: "佐藤花子", age: 19 }` のように1行で書いてもかまいません。
+</Hint>
+
+## プロパティとメソッド
+
+章のはじめに、オブジェクトは「持っている情報」と「できること」をまとめたものだと説明しました。ここまでは情報だけを入れてきましたが、「自己紹介する」「年齢を1つ増やす」のような**できること**（処理）も入れられます。
+
+- **プロパティ**：オブジェクトが**持っている情報**。名前、年齢、価格など。「〜は何？」に答えるもの。
+- **メソッド**：オブジェクトが**できること**。自己紹介する、計算する、追加するなど。「〜する」で表せるもの。
+
+```ts
+const student = {
+  // プロパティ（持っている情報）
+  name: "佐藤花子",
+  age: 19,
+
+  // メソッド（できること）
+  introduce(): string {
+    return `${this.name}です。${this.age}歳です。`;
+  },
+};
+
+console.log(student.name);        // プロパティの値を取り出す
+console.log(student.introduce()); // メソッドを呼び出す
+```
+
+<Figure src={figCh08PropertyMethod} alt="student オブジェクトは、持っている情報であるプロパティ（name、age）と、できることであるメソッド（introduce、haveBirthday）を持つ。プロパティは student.name のように取り出し、メソッドは student.introduce() のように ( ) を付けて呼び出す" width={1150} height={560} />
+
+使い方の一番の違いは、**`( )` を付けるかどうか**です。
+
+- プロパティは `student.name` のように、値をそのまま取り出します。
+- メソッドは `student.introduce()` のように、`( )` を付けて**呼び出し**ます。中の処理が実行され、結果（戻り値）が返ってきます。第7章の関数の呼び出しと同じです。
+
+<Note title="メソッドもプロパティの一種">
+正確には、メソッドは「**値が関数になっているプロパティ**」です。実は関数も、数値や文字列と同じ「値」なので、プロパティの値として入れられるのです（第9章でくわしく学びます）。
+ただ、データのプロパティとは使い方が違うので、この教材では「プロパティ」と「メソッド」を分けて呼びます。
+</Note>
+
+ここからは、プロパティとメソッドの使い方をそれぞれくわしく見ていきます。
+
+## プロパティを使う
+
+### 値を取り出す
+
+プロパティの値は、`オブジェクト.プロパティ名` と書いて取り出します。
+この `.`（ドット）は、**「〜の」**と読むとわかりやすくなります。`student.name` は「student の name」です。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  faculty: "工学部",
+};
+
+console.log(student.name);
+console.log(student.age);
+console.log(`${student.faculty}の${student.name}さん`);
+```
+
+<Figure src={figCh08DotAccess} alt="student.name が評価されて「佐藤花子」になる。student の表から name の欄を探して、その値を取り出す" width={1100} height={420} />
+
+`student.name` も式の一種です。評価されると、**name の欄に入っている値に置きかわります**。
+そのため、`student.age + 1` のように、取り出した値をそのまま計算に使えます。
+
+### 値を書き換える
+
+`オブジェクト.プロパティ名 = 新しい値` で、プロパティの値を書き換えられます。
+
+```ts
+const student = { name: "佐藤花子", age: 19 };
+student.age = 20;
+console.log(student);
+```
+
+`const` で宣言しているのに書き換えられるのは、配列のときと同じ理由です。`const` が禁止するのは「変数 `student` に別のオブジェクトを入れ直すこと」で、オブジェクトの中身の変更は禁止しません（くわしくは第14章）。
+
+<Quiz
+  q="const book = { title: 'こころ', price: 600 }; のとき、book.price * 2 の値は？"
+  choices={["1200", "600", "エラーになる"]}
+  answer={0}
+  explain="book.price は 600 に置きかわるので、600 * 2 = 1200 になります。"
+/>
+
+## メソッドを使う
+
+### メソッドの書き方と呼び出し方
+
+メソッドは、オブジェクトの中に `名前(引数): 戻り値の型 { 処理 }` の形で書きます。第7章の関数の宣言から、`function` を取った形です。
+
+```ts
+const calculator = {
+  name: "かんたん電卓",
+  add(a: number, b: number): number {
+    return a + b;
+  },
+};
+
+console.log(calculator.add(3, 4));
+console.log(calculator.add(10, 20) * 2);
+```
+
+呼び出すときは `オブジェクト.メソッド名(引数)` と書きます。`calculator.add(3, 4)` は「calculator **の** add を、3 と 4 を渡して呼び出す」です。
+引数・戻り値・`return` のしくみは、第7章の関数とまったく同じです。
+
+### this：自分自身のプロパティを使う
+
+メソッドの中で、同じオブジェクトのプロパティを使いたいことがよくあります。そのときは **`this`** を使います。
+
+```ts
+const student = {
+  name: "佐藤花子",
+  age: 19,
+  introduce(): string {
+    return `${this.name}です。${this.age}歳です。`;
+  },
+  haveBirthday(): void {
+    this.age = this.age + 1;
+  },
+};
+
+console.log(student.introduce());
+student.haveBirthday();
+console.log(student.introduce());
+```
+
+<Figure src={figCh08MethodCall} alt="student.introduce() を呼び出すと、introduce の中の this は「.」の左側の student を指す。this.name は student の name の欄の「佐藤花子」になり、戻り値は「佐藤花子です。19歳です。」になる" width={1150} height={560} />
+
+- メソッドの中の `this` は、**そのメソッドを呼び出したときの「`.`」の左側のオブジェクト**を指します。`student.introduce()` なら `this` は `student` です。
+- `this.name` は「このオブジェクト**の** name」なので、`student.name` と同じ値になります。
+- `haveBirthday` のように、メソッドから自分のプロパティを書き換えることもできます。2回目の `introduce()` では20歳になっています。
+
+データ（プロパティ）と、そのデータを使う処理（メソッド）を1つのオブジェクトにまとめておくと、「学生に自己紹介させる」「学生の年齢を1つ増やす」のように、**オブジェクトに仕事を頼む**形でプログラムを書けるようになります。
+
+<Quiz
+  q="const dog = { name: 'ポチ', bark(): string { return `${this.name}：ワン`; } }; のとき、dog.bark() の値は？"
+  choices={["ポチ：ワン", "this.name：ワン", "undefined：ワン"]}
+  answer={0}
+  explain="dog.bark() と呼び出したので、bark の中の this は dog です。this.name は 'ポチ' になります。"
+/>
+
+<Warning title="( ) を付け忘れると呼び出されない">
+`student.introduce` のように `( )` を付け忘れると、メソッドは呼び出されません。「関数そのもの」を取り出しただけになり、自己紹介の文は返ってきません。
+メソッドを使うときは、引数がなくても `student.introduce()` のように `( )` を付けましょう。
+</Warning>
+
+### これまでに使ってきたメソッド
+
+実は、メソッドはこれまでにも何度も使っています。
+
+- `console.log("こんにちは")` … `console` というオブジェクトの `log` メソッド
+- `Math.floor(3.7)` … `Math` というオブジェクトの `floor` メソッド
+- `todos.push("掃除")` … 配列 `todos` の `push` メソッド
+
+どれも「`.`（〜の）」でオブジェクトからメソッドを取り出し、`( )` で呼び出しています。
+一方、配列の `todos.length` には `( )` が付きません。`length` は要素の数という**情報**なので、メソッドではなくプロパティです。
+
+配列や文字列には便利なメソッドがたくさん用意されていて、第12章や第20章でくわしく学びます。
+
+## 配列とオブジェクトの違い
+
+配列もオブジェクトも「複数の値をまとめるもの」ですが、**中の値をどうやって指定するか**が違います。
+
+- **配列** `[72, 95, 88]`
+  - 値を**番号**（添字）で指定する：`scores[0]`
+  - 同じ種類の値が**順番に並んだ**ものに向いている（点数の一覧、ToDoのリストなど）
+- **オブジェクト** `{ name: "佐藤", age: 19 }`
+  - 値を**名前**（プロパティ名）で指定する：`student.name`
+  - 種類の違う値を組み合わせて**1つのものを表す**のに向いている（1人の学生、1冊の本など）
+
+「`scores[0]` が国語、`scores[1]` が数学…」のように、番号に意味を持たせたくなったら、オブジェクトを使う合図です。
+`{ japanese: 72, math: 95 }` と書けば、`scores.math` のように名前で取り出せて、間違えにくくなります。
+
+## プロパティにはどんな値でも入る
+
+プロパティの値には、数値や文字列だけでなく、**配列や別のオブジェクト**も入れられます。
+
+```ts
+const member = {
+  name: "佐藤花子",
+  hobbies: ["読書", "テニス"],                       // 配列
+  address: { prefecture: "東京都", city: "文京区" }, // オブジェクト
+};
+
+console.log(member.hobbies[0]);
+console.log(member.address.city);
+```
+
+`member.address.city` は、左から順に「member **の** address **の** city」と読みます。
+まず `member.address` が `{ prefecture: "東京都", city: "文京区" }` に置きかわり、そのオブジェクトの `city` が取り出されます。
+
+## オブジェクトの配列
+
+逆に、オブジェクトを配列にまとめることもできます。
+
+```ts
+const students = [
+  { name: "佐藤", score: 82 },
+  { name: "鈴木", score: 67 },
+  { name: "高橋", score: 91 },
+];
+
+for (const s of students) {
+  console.log(`${s.name}: ${s.score}点`);
+}
+```
+
+<Figure src={figCh08ArrayOfObjects} alt="students 配列の添字 0, 1, 2 にそれぞれオブジェクトが入っている。students[1].name は、まず students[1] が { name: 「鈴木」, score: 67 } に置きかわり、次に .name で「鈴木」になる" width={1150} height={560} />
+
+`for...of` の `s` には、配列の要素（オブジェクト）が1つずつ入ります。そのため、ループの中では `s.name` のように書けます。
+アプリで扱うデータの多くは、このような「オブジェクトの配列」の形をしています。
+
+<Quiz
+  q="students[1].name の値はどれでしょう？（上のコードの students を使います）"
+  choices={["鈴木", "佐藤", "undefined"]}
+  answer={0}
+  explain="添字は 0 から始まるので、students[1] は2番目の { name: '鈴木', score: 67 } です。その name なので '鈴木' です。"
+/>
 
 ## TypeScriptならではのポイント
 
-関数を引数に渡すとき、渡す関数の形が間違っていても、JavaScriptでは実行するまでわかりません。
+JavaScriptでは、プロパティ名を打ち間違えても `undefined` になるだけで、エラーになりません。
 
 ```js
-function repeat(times, action) {
-  for (let i = 1; i <= times; i++) action(i);
-}
-repeat(3, "こんにちは"); // TypeError: action is not a function
+const student = { name: "佐藤花子", age: 19 };
+console.log(`${student.nmae}さん`); // "undefinedさん"
 ```
 
-TypeScriptでは、引数の関数の型と合わないものを渡すとエラーになります。
+TypeScriptは、オブジェクトを作ったときに「どんなプロパティがあるか」を覚えているので、プロパティ名の間違いを見つけてくれます。
 
 ```ts
-function repeat(times: number, action: (i: number) => void): void {
-  for (let i = 1; i <= times; i++) {
-    action(i);
-  }
-}
+const student = { name: "佐藤花子", age: 19 };
+console.log(`${student.nmae}さん`);
+```
 
-repeat(3, "こんにちは");
-repeat(3, (s: string) => console.log(s));
+```error
+Property 'nmae' does not exist on type '{ name: string; age: number; }'.
+（型 '{ name: string; age: number; }' にプロパティ 'nmae' は存在しません）
 ```
 
 <TsPoint>
-「数値を受け取る関数を渡してね」という約束が型で書かれているので、文字列や、文字列を受け取る関数を渡すと止めてくれます。
-関数を渡すコードは複雑になりがちですが、型があれば安心して組み合わせられます。
+エラーメッセージの `{ name: string; age: number; }` は、TypeScriptが覚えている**オブジェクトの形**（型）です。
+この形を自分で書いて名前を付ける方法を、次の第9章で学びます。
 </TsPoint>

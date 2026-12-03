@@ -4,6 +4,7 @@ import figCh07ParamArg from '../figures/ch07-param-arg.png';
 import figCh07EvalFunctionCall from '../figures/ch07-eval-function-call.png';
 import figCh07ReturnVsLog from '../figures/ch07-return-vs-log.png';
 import figCh07FunctionAnatomy from '../figures/ch07-function-anatomy.png';
+import figCh07Scope from '../figures/ch07-scope.png';
 
 ## 関数が必要になる場面
 
@@ -38,7 +39,7 @@ console.log(`${price3}円 → 税込み${Math.floor(price3 * 1.1)}円`);
 - 機械から出てくる結果を**戻り値**（もどりち）といいます。
 - 機械の中で何をしているかを知らなくても、「何を入れると何が出てくるか」がわかれば使えます。
 
-実は、みなさんはすでに関数を使っています。`console.log("こんにちは")` の `console.log` は、「渡された値を画面に表示する」という、あらかじめ用意された関数です（正確には、第9章で学ぶ「メソッド」という種類の関数です）。
+実は、みなさんはすでに関数を使っています。`console.log("こんにちは")` の `console.log` は、「渡された値を画面に表示する」という、あらかじめ用意された関数です（正確には、第8章で学ぶ「メソッド」という種類の関数です）。
 この章では、こうした関数を**自分で作る**方法を学びます。
 
 ## 関数を作って、呼び出す
@@ -271,6 +272,60 @@ console.log(sum([10, 20, 30, 40]));
 関数名は `calculateTotal`、`isAdult` のように、**何をするか**がわかる名前にしましょう。
 `boolean` を返す関数は `is〜`、`has〜` で始めることが多いです。
 </Hint>
+
+## スコープ
+
+変数が使える範囲を**スコープ**といいます。`{ }` の中で宣言した変数は、その `{ }` の中でしか使えません。
+
+```ts
+function calc(): void {
+  const secret: number = 42;
+  console.log(secret); // 関数の中なので使える
+}
+calc();
+console.log(secret); // 関数の外からは使えない
+```
+
+```error
+Cannot find name 'secret'.
+（'secret' という名前が見つかりません）
+```
+
+逆に、外側で宣言した変数は内側から使えます。
+
+```ts
+const taxRate: number = 0.1;
+
+function withTax(price: number): number {
+  return price + price * taxRate; // 外側の taxRate を使える
+}
+
+console.log(withTax(1000));
+```
+
+if 文や for 文の `{ }` も同じです。`for (let i = 0; ...)` の `i` は、for 文の外では使えません。
+
+<Figure src={figCh07Scope} alt="関数の中から外側の taxRate は使えるが、関数の外から内側の secret は使えないことを示す図" width={1000} height={450} />
+
+<Note title="スコープがあるとうれしい理由">
+スコープのおかげで、関数の中では他の場所を気にせずに変数名を付けられます。
+`total` という名前を別々の関数で使っても、ぶつかることはありません。
+</Note>
+
+## デフォルト引数
+
+引数に `= 値` を書いておくと、呼び出すときにその引数を省略できます。省略したときは、その値が使われます。
+
+```ts
+function greet(name: string, greeting: string = "こんにちは"): string {
+  return `${greeting}、${name}さん`;
+}
+
+console.log(greet("佐藤"));
+console.log(greet("佐藤", "おはよう"));
+```
+
+デフォルト値から型が推論されるので、`greeting = "こんにちは"` のように型注釈を省略しても `string` になります。
 
 ## TypeScriptならではのポイント
 

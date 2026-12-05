@@ -1,17 +1,14 @@
-import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
-import { chapterStatus, progress, useProgress } from '../progress/store';
-import { StatusIcon, useTsProgress } from './Layout';
-import { CountUp, Marquee, Reveal, SplitText } from '../components/Motion';
-
-const STACK = ['TypeScript', 'React', 'Vite', 'Hono', 'Drizzle', 'Cloudflare', 'Tauri', 'Rust', 'Node.js', 'Git'];
+import type { Edition } from '../content/types';
+import { chapterStatus, progress, useProgress, type ProgressState } from '../progress/store';
+import { Icon, StatusIcon, useTsProgress } from './Layout';
 
 const CONCEPTS = [
   ['環境構築なしで始める', 'TypeScript編はブラウザだけで完結。Node.js やターミナルは周辺知識編で導入します。'],
   ['型は最初から書く', '変数の章から型注釈を入れます。型エラーは、間違いを教えてくれる味方です。'],
-  ['技術は1〜2個に絞る', 'TypeScript / React + Vite / Hono / Drizzle / Cloudflare / Tauri の一本道で学べます。'],
-  ['学んだことが次につながる', 'Webアプリ編で作った画面をTauriでアプリ化し、型の考え方をRustで再確認します。'],
+  ['技術は絞って一本道', 'TypeScript / React + Vite / Hono / Drizzle / Cloudflare / Tauri の順に学べます。'],
+  ['学びが次につながる', 'Webアプリ編で作った画面をTauriでアプリ化し、型の考え方をRustで確かめます。'],
 ] as const;
 
 export function HomePage() {
@@ -29,133 +26,149 @@ export function HomePage() {
   return (
     <div className="home">
       <section className="hero">
+        <p className="hero-eyebrow">ブラウザだけで、型を書きながら学ぶ</p>
         <h1>
-          <SplitText text="TypeScriptから始める" />
+          TypeScriptから始める
           <br />
-          <SplitText text="アプリ開発大全" className="accent" />
+          アプリ開発大全
         </h1>
-        <HubNav resumePath={chapterPath(resume)} percent={percent} />
-        <p className="lead">
-          TypeScriptを軸に、Webアプリ・データベース・ネイティブアプリまで作れるようになるための学習アプリです。
-          最初の環境構築は不要。ブラウザだけで、型を書きながら学べます。
-        </p>
-        <div className="hero-progress">
-          <div className="big-bar" aria-label={`TypeScript編の進捗 ${percent}%`}>
-            <div style={{ width: `${percent}%` }} />
-          </div>
-          <div className="hero-progress-text">
-            TypeScript編 <strong><CountUp value={percent} />%</strong>（{done} / {total} 章 完了）
-          </div>
+        <p className="lead">Webアプリ、データベース、ネイティブアプリまで。最初の環境構築は不要です。</p>
+        <div className="hero-actions">
+          <Link className="btn primary big" to={chapterPath(resume)}>
+            {started ? '続きから学ぶ' : '第0章から学びはじめる'}
+          </Link>
+          <a className="text-link" href="#edition-ts">
+            目次を見る <Icon name="chevron" size={14} />
+          </a>
         </div>
-        <Link className="btn primary big" to={chapterPath(resume)}>
-          {started ? `続きから学ぶ：${chapterLabel(resume)} ${resume.title}` : '第0章から学びはじめる'}
+      </section>
+
+      <section className="resume-card" aria-label="学習の進捗">
+        <Link to={chapterPath(resume)}>
+          <ProgressRing percent={percent} />
+          <div className="resume-body">
+            <span className="resume-meta">
+              {started ? '次に学ぶ章' : '最初の章'} · TypeScript編 {done} / {total} 章 完了
+            </span>
+            <span className="resume-title">
+              {chapterLabel(resume)} {resume.title}
+            </span>
+            <span className="resume-goal">{resume.goal}</span>
+          </div>
+          <Icon name="chevron" className="chevron" />
         </Link>
       </section>
 
-      <section className="stats" aria-label="この教材の規模">
-        <div>
-          <strong><CountUp value={total} /></strong>
-          <span>TypeScript編の章</span>
-        </div>
-        <div>
-          <strong><CountUp value={allChapters.length} /></strong>
-          <span>全体の章数</span>
-        </div>
-        <div>
-          <strong><CountUp value={editions.reduce((n, e) => n + e.parts.length, 0)} /></strong>
-          <span>部（分野）</span>
-        </div>
-        <div>
-          <strong><CountUp value={0} /></strong>
-          <span>必要な環境構築</span>
+      <section className="home-section" aria-labelledby="concepts-title">
+        <h2 id="concepts-title" className="section-title">
+          学び方は、シンプルに。
+        </h2>
+        <div className="concepts">
+          {CONCEPTS.map(([title, body]) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <Marquee items={STACK} label="この教材で扱う技術" />
-
-      <section className="concepts">
-        {CONCEPTS.map(([title, body], i) => (
-          <Reveal key={title} delay={i * 80}>
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </Reveal>
-        ))}
-      </section>
-
-      {editions.map((ed) => (
-        <section key={ed.id} id={`edition-${ed.id}`} className="edition-overview">
-          <Reveal>
-            <h2>{ed.title}</h2>
-            <p>{ed.description}</p>
-          </Reveal>
-          <div className="part-grid">
-            {ed.parts.map((part, i) => (
-              <div key={part.title} id={`part-${ed.id}-${i}`} className="part-card">
-                <h3>{part.title}</h3>
-                <ul>
-                  {part.chapters.map((ch) => (
-                    <li key={ch.id}>
-                      {ch.load ? (
-                        <Link to={chapterPath(ch)}>
-                          <StatusIcon status={chapterStatus(p, ch)} /> {chapterLabel(ch)} {ch.title}
-                        </Link>
-                      ) : (
-                        <span className="muted">
-                          {chapterLabel(ch)}. {ch.title}（準備中）
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+      {editions.map((ed) =>
+        ed.parts.some((part) => part.chapters.some((c) => c.load)) ? (
+          <EditionList key={ed.id} edition={ed} p={p} />
+        ) : (
+          <section key={ed.id} id={`edition-${ed.id}`} className="home-section" aria-label={ed.title}>
+            <div className="soon-card">
+              <div>
+                <h2>{ed.title}</h2>
+                <p>{ed.description}</p>
+                <p className="soon-parts">{ed.parts.map((part) => part.title).join('、')}</p>
               </div>
-            ))}
-          </div>
-        </section>
-      ))}
+              <span className="pill">準備中</span>
+            </div>
+          </section>
+        ),
+      )}
 
-      <footer className="home-footer">
-        <p>進捗はこのブラウザ（localStorage）に保存されます。</p>
-        <button
-          className="btn ghost danger"
-          onClick={() => window.confirm('進捗と保存したコードをすべて消しますか？') && progress.reset()}
-        >
-          進捗をリセット
-        </button>
-      </footer>
+      {started && (
+        <div className="home-reset">
+          <button
+            className="btn ghost danger"
+            onClick={() => window.confirm('進捗と保存したコードをすべて消しますか？') && progress.reset()}
+          >
+            進捗をリセット
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-/**
- * ホームの円形ナビ。中央が TypeScript編（続きの章へ）、周りに周辺知識編の各部を並べる。
- * 周辺知識編はまだ準備中なので、下の一覧の該当する部へスクロールする。
- */
-function HubNav({ resumePath, percent }: { resumePath: string; percent: number }) {
-  const extra = editions.find((e) => e.id === 'extra');
-  const parts = extra?.parts ?? [];
-  const n = parts.length;
-
+/** 編の目次。部ごとに角丸のリストにまとめる */
+function EditionList({ edition: ed, p }: { edition: Edition; p: ProgressState }) {
+  const count = ed.parts.reduce((n, part) => n + part.chapters.length, 0);
   return (
-    <nav className="hub" aria-label="編・分野を選ぶ">
-      <Link className="hub-center" to={resumePath}>
-        <span className="hub-center-title">TypeScript</span>
-        <span className="hub-center-sub">{percent}% 完了</span>
-      </Link>
-      {parts.map((part, i) => {
-        // 真上・真下を避けて左右対称に並べる（6個なら左上・右上・右・右下・左下・左）
-        const angle = ((-90 + 180 / n + (360 / n) * i) * Math.PI) / 180;
-        const style = {
-          '--x': `${50 + 40 * Math.cos(angle)}%`,
-          '--y': `${50 + 40 * Math.sin(angle)}%`,
-        } as CSSProperties;
-        const ready = part.chapters.some((c) => c.load);
-        return (
-          <a key={part.title} className="hub-node" href={`#part-extra-${i}`} style={style}>
-            <span className="hub-node-title">{part.title}</span>
-            <span className="hub-node-sub">{ready ? `${part.chapters.length}章` : '準備中'}</span>
-          </a>
-        );
-      })}
-    </nav>
+    <section id={`edition-${ed.id}`} className="home-section" aria-labelledby={`edition-${ed.id}-title`}>
+      <div className="section-head">
+        <h2 id={`edition-${ed.id}-title`} className="section-title">
+          {ed.title}
+        </h2>
+        <p>全{count}章 · {ed.description}</p>
+      </div>
+      <div className="part-grid">
+        {ed.parts.map((part, i) => (
+          <div key={part.title} id={`part-${ed.id}-${i}`} className="part-group">
+            <h3>{part.title}</h3>
+            <ul className="grouped-list">
+              {part.chapters.map((ch) => (
+                <li key={ch.id}>
+                  {ch.load ? (
+                    <Link className="grouped-row" to={chapterPath(ch)}>
+                      <StatusIcon status={chapterStatus(p, ch)} />
+                      <span className="num">{chapterLabel(ch)}</span>
+                      <span className="title">{ch.title}</span>
+                      <Icon name="chevron" size={14} className="chevron" />
+                    </Link>
+                  ) : (
+                    <span className="grouped-row pending">
+                      <span className="icon" style={{ width: 16 }} />
+                      <span className="num">{chapterLabel(ch)}</span>
+                      <span className="title">{ch.title}</span>
+                      <span className="pill">準備中</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProgressRing({ percent }: { percent: number }) {
+  const r = 27;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg className="progress-ring" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`TypeScript編の進捗 ${percent}%`}>
+      <circle className="track" cx="32" cy="32" r={r} fill="none" strokeWidth="6" />
+      {percent > 0 && (
+        <circle
+          className="value"
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={`${(c * percent) / 100} ${c}`}
+          transform="rotate(-90 32 32)"
+        />
+      )}
+      <text x="32" y="37" textAnchor="middle">
+        {percent}%
+      </text>
+    </svg>
   );
 }

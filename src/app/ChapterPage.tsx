@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { ChapterContext } from '../components/ChapterContext';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { mdxComponents } from '../components/mdx';
-import { chapterLabel, chapterPath, findChapter } from '../content/curriculum';
+import { chapterLabel, chapterPath, editions, findChapter } from '../content/curriculum';
 import type { ChapterMeta } from '../content/types';
 import { chapterStatus, progress, useProgress } from '../progress/store';
 import { STATUS_TEXT, StatusIcon } from './Layout';
@@ -36,6 +36,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
   const status = chapterStatus(p, chapter);
   const articleRef = useRef<HTMLElement>(null);
   const Body = useMemo(() => (chapter.load ? lazy(chapter.load as () => Promise<{ default: ComponentType }>) : null), [chapter]);
+  const partTitle = editions.find((e) => e.id === chapter.edition)?.parts.find((pt) => pt.chapters.includes(chapter))?.title;
   const solvedCount = chapter.exercises.filter((e) => p.solved[e.id]).length;
 
   return (
@@ -45,18 +46,18 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
           {/* 1. 章のタイトルと、この章でできるようになること */}
           <header className="chapter-header">
             <div className="chapter-kicker">
-              {chapterLabel(chapter)}
+              <span>
+                {chapterLabel(chapter)}
+                {partTitle && ` · ${partTitle}`}
+              </span>
               {chapter.load && (
                 <span className={`status-chip ${status}`}>
-                  <StatusIcon status={status} /> {STATUS_TEXT[status]}
+                  <StatusIcon status={status} size={14} /> {STATUS_TEXT[status]}
                 </span>
               )}
             </div>
             <h1>{chapter.title}</h1>
-            <p className="chapter-goal">
-              <strong>この章でできるようになること：</strong>
-              {chapter.goal}
-            </p>
+            <p className="chapter-goal">{chapter.goal}</p>
           </header>
 
           {Body ? (
@@ -74,7 +75,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
                   <h2>演習問題</h2>
                   <p className="exercises-progress">
                     {solvedCount} / {chapter.exercises.length} 問 正解
-                    {solvedCount === chapter.exercises.length && ' — この章は完了です 🎉'}
+                    {solvedCount === chapter.exercises.length && ' · この章は完了です'}
                   </p>
                   {chapter.exercises.map((ex, i) => (
                     <ExerciseCard key={ex.id} exercise={ex} index={i} />
@@ -86,14 +87,14 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
                     className={`btn ${p.readDone[chapter.id] ? 'ghost' : 'primary'}`}
                     onClick={() => progress.markRead(chapter.id, !p.readDone[chapter.id])}
                   >
-                    {p.readDone[chapter.id] ? '✓ 読み終えました（取り消す）' : 'この章を読み終えた'}
+                    {p.readDone[chapter.id] ? '読み終えました（取り消す）' : 'この章を読み終えた'}
                   </button>
                 </div>
               )}
             </>
           ) : (
             <div className="callout note">
-              <div className="callout-title">📝 準備中</div>
+              <div className="callout-title">準備中</div>
               <div className="callout-body">
                 <p>この章は現在執筆中です。TypeScript編を先に進めましょう。</p>
               </div>
@@ -104,7 +105,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
           <nav className="chapter-nav" aria-label="前後の章">
             {prev ? (
               <Link to={chapterPath(prev)} className="prev">
-                <span>← 前の章</span>
+                <span>前の章</span>
                 {chapterLabel(prev)} {prev.title}
               </Link>
             ) : (
@@ -112,7 +113,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
             )}
             {next ? (
               <Link to={chapterPath(next)} className="next">
-                <span>次の章 →</span>
+                <span>次の章</span>
                 {chapterLabel(next)} {next.title}
               </Link>
             ) : (

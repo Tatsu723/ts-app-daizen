@@ -86,7 +86,7 @@ export function ExerciseCard({ exercise: ex, index }: Props) {
       {ex.forbid && (
         <div className="forbid-note">
           <InlineMd
-            text={`⚠ この問題では ${[ex.forbid.any && '`any`', ex.forbid.assertion && '型アサーション `as`']
+            text={`この問題では ${[ex.forbid.any && '`any`', ex.forbid.assertion && '型アサーション `as`']
               .filter(Boolean)
               .join(' と ')} を使えません。`}
           />
@@ -104,7 +104,7 @@ export function ExerciseCard({ exercise: ex, index }: Props) {
 
       <div className="toolbar">
         <button className="btn" onClick={run} disabled={busy}>
-          ▶ 実行
+          実行
         </button>
         <button className="btn primary" onClick={submit} disabled={busy}>
           提出
@@ -160,7 +160,7 @@ export function ExerciseCard({ exercise: ex, index }: Props) {
 function VerdictView({ verdict, tests }: { verdict: Verdict; tests: TestResult[] }) {
   return (
     <div className={`verdict ${verdict.passed ? 'pass' : 'fail'}`} role="status">
-      <div className="verdict-title">{verdict.passed ? '🎉 正解です！' : 'もう少し！ 下の項目を確認しましょう'}</div>
+      <div className="verdict-title">{verdict.passed ? '正解です' : 'もう少し！ 下の項目を確認しましょう'}</div>
       <ul className="checks">
         {verdict.checks.map((c, i) => (
           <li key={i} className={c.ok ? 'ok' : 'ng'}>

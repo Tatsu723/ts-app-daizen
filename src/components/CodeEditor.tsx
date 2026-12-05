@@ -16,6 +16,20 @@ type Props = {
 
 const LINE_HEIGHT = 20;
 
+// エディタの背景をページのコード背景（--c-editor-bg）とそろえる
+monaco.editor.defineTheme('daizen-light', {
+  base: 'vs',
+  inherit: true,
+  rules: [],
+  colors: { 'editor.background': '#f5f5f7', 'editorGutter.background': '#f5f5f7', 'editorLineNumber.foreground': '#aeaeb2' },
+});
+monaco.editor.defineTheme('daizen-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [],
+  colors: { 'editor.background': '#1c1c1e', 'editorGutter.background': '#1c1c1e', 'editorLineNumber.foreground': '#636366' },
+});
+
 /**
  * Monaco Editor のラッパー。複数ファイルのときはタブで切り替える（第21章で使う）。
  * import を解決できるように、表示していないファイルのモデルも常に作っておく。
@@ -80,7 +94,7 @@ export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Pro
             height="100%"
             path={current.model.uri.toString()}
             language="typescript"
-            theme={theme === 'dark' ? 'vs-dark' : 'vs'}
+            theme={theme === 'dark' ? 'daizen-dark' : 'daizen-light'}
             keepCurrentModel
             options={{
               readOnly,

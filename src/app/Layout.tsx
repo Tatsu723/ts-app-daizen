@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
-import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
+import { allChapters, chapterPath, editions } from '../content/curriculum';
 import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
@@ -32,13 +32,22 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
     <div className="app">
       <header className="app-header">
         {sidebar && (
-          <button className="menu-button" aria-label="目次を開く" onClick={() => setOpen((v) => !v)}>
-            ☰
+          <button className="menu-button" aria-label="目次を開く" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <Icon name="menu" />
           </button>
         )}
-        <Link to="/" className="brand">
-          <span className="brand-mark">TS</span> TypeScriptから始めるアプリ開発大全
+        <Link to="/" className="brand" aria-label="TypeScriptから始めるアプリ開発大全 トップへ">
+          <span className="brand-mark">TS</span> アプリ開発大全
         </Link>
+        {!sidebar && (
+          <nav className="header-nav" aria-label="編">
+            {editions.map((ed) => (
+              <a key={ed.id} href={`#edition-${ed.id}`}>
+                {ed.title}
+              </a>
+            ))}
+          </nav>
+        )}
         <OverallProgress />
         <ThemeToggle />
       </header>
@@ -47,13 +56,13 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
           <>
             <aside className={`sidebar ${open ? 'open' : ''} ${hidden ? 'hidden' : ''}`}>
               <button className="sidebar-expand" onClick={() => setHidden(false)} aria-label="サイドバーを開く" title="サイドバーを開く">
-                »
+                <Icon name="sidebar" />
               </button>
               <div className="sidebar-scroll">
                 <Sidebar />
               </div>
               <button className="sidebar-collapse" onClick={() => setHidden(true)} aria-label="サイドバーを閉じる" title="サイドバーを閉じる">
-                «
+                <Icon name="sidebar" />
               </button>
             </aside>
             {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
@@ -94,7 +103,7 @@ function ThemeToggle() {
   const label = theme === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
   return (
     <button className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
-      {theme === 'dark' ? '☀' : '☾'}
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
     </button>
   );
 }
@@ -104,16 +113,14 @@ function Footer() {
   return (
     <footer className="app-footer">
       <div className="footer-inner">
-        <div className="footer-brand">
-          <span className="brand-mark">TS</span>
-          <span>TypeScriptから始めるアプリ開発大全</span>
+        <div className="footer-row">
+          <p>学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
+          <nav className="footer-links" aria-label="フッター">
+            <Link to="/">トップ</Link>
+            {firstTs && <Link to={chapterPath(firstTs)}>TypeScript編を始める</Link>}
+            <span>© {new Date().getFullYear()} Tatsu723</span>
+          </nav>
         </div>
-        <nav className="footer-links" aria-label="フッター">
-          <Link to="/">トップ</Link>
-          {firstTs && <Link to={chapterPath(firstTs)}>TypeScript編を始める</Link>}
-        </nav>
-        <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
-        <p className="footer-copy">© {new Date().getFullYear()} Tatsu723</p>
       </div>
     </footer>
   );
@@ -171,9 +178,7 @@ function Category({ label, open, active, onToggle }: { label: string; open: bool
   return (
     <button className={`toc-category ${active ? 'active' : ''}`} aria-expanded={open} onClick={onToggle}>
       <span className="toc-category-label">{label}</span>
-      <svg className={`toc-caret ${open ? 'open' : ''}`} width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" fill="currentColor" />
-      </svg>
+      <Icon name="chevron" className={`toc-caret ${open ? 'open' : ''}`} />
     </button>
   );
 }
@@ -182,13 +187,10 @@ function ChapterLink({ ch, status }: { ch: ChapterMeta; status: ChapterStatus })
   const ready = !!ch.load;
   return (
     <NavLink to={chapterPath(ch)} className={({ isActive }) => `toc-link ${isActive ? 'active' : ''} ${ready ? '' : 'pending'}`}>
-      <span className="toc-num">{chapterLabel(ch)}</span>
-      <span className="toc-title">{ch.title}</span>
-      {ready && status === 'done' && (
-        <span className="toc-done" title="完了" aria-label="完了">
-          ✓
-        </span>
-      )}
+      {ready && <StatusIcon status={status} size={14} />}
+      <span className="toc-title">
+        <span className="toc-num">{ch.number}.</span> {ch.title}
+      </span>
       {!ready && <span className="toc-soon">準備中</span>}
     </NavLink>
   );
@@ -196,11 +198,33 @@ function ChapterLink({ ch, status }: { ch: ChapterMeta; status: ChapterStatus })
 
 const STATUS_TEXT: Record<ChapterStatus, string> = { todo: '未着手', learning: '学習中', done: '完了' };
 
-export function StatusIcon({ status }: { status: ChapterStatus }) {
+/** 進捗の丸。色は CSS 変数（.status-icon.*）で決める */
+export function StatusIcon({ status, size = 16 }: { status: ChapterStatus; size?: number }) {
   return (
-    <span className={`status-icon ${status}`} title={STATUS_TEXT[status]} aria-label={STATUS_TEXT[status]}>
-      {status === 'done' ? '●' : status === 'learning' ? '◐' : '○'}
-    </span>
+    <svg className={`status-icon icon ${status}`} width={size} height={size} viewBox="0 0 16 16" role="img" aria-label={STATUS_TEXT[status]}>
+      <title>{STATUS_TEXT[status]}</title>
+      <circle cx="8" cy="8" r="6.5" fill="var(--status-fill)" stroke="var(--status-ring)" strokeWidth="1.6" />
+      {status === 'done' && (
+        <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="var(--status-check)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}
+
+const ICON_PATHS = {
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  moon: 'M20 13.2A8 8 0 1 1 10.8 4a6.2 6.2 0 0 0 9.2 9.2z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  sidebar: 'M4.5 5h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9.5 5v14',
+  chevron: 'M9.5 6l6 6-6 6',
+} as const;
+
+/** 線画のアイコン（SF Symbols 風）。色は文字色を引き継ぐ */
+export function Icon({ name, size = 20, className = '' }: { name: keyof typeof ICON_PATHS; size?: number; className?: string }) {
+  return (
+    <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={ICON_PATHS[name]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

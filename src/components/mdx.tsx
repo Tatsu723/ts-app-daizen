@@ -6,35 +6,33 @@ import { Playground } from './Playground';
 
 type CalloutProps = { title?: string; children: ReactNode };
 
-function Callout({ kind, icon, title, children }: CalloutProps & { kind: string; icon: string }) {
+function Callout({ kind, title, children }: CalloutProps & { kind: string }) {
   return (
     <aside className={`callout ${kind}`}>
-      <div className="callout-title">
-        {icon} {title}
-      </div>
+      <div className="callout-title">{title}</div>
       <div className="callout-body">{children}</div>
     </aside>
   );
 }
 
 export const Hint = ({ title = 'ヒント', children }: CalloutProps) => (
-  <Callout kind="hint" icon="💡" title={title}>
+  <Callout kind="hint" title={title}>
     {children}
   </Callout>
 );
 export const Note = ({ title = '補足', children }: CalloutProps) => (
-  <Callout kind="note" icon="📝" title={title}>
+  <Callout kind="note" title={title}>
     {children}
   </Callout>
 );
 export const Warning = ({ title = '注意', children }: CalloutProps) => (
-  <Callout kind="warning" icon="⚠️" title={title}>
+  <Callout kind="warning" title={title}>
     {children}
   </Callout>
 );
 /** 「JavaScriptなら実行時エラー、TypeScriptなら書いた時点で気づける」比較用 */
 export const TsPoint = ({ title = 'TypeScriptならではのポイント', children }: CalloutProps) => (
-  <Callout kind="tspoint" icon="🛡️" title={title}>
+  <Callout kind="tspoint" title={title}>
     {children}
   </Callout>
 );
@@ -58,7 +56,7 @@ export function Quiz({ q, choices, answer, explain }: QuizProps) {
   const [picked, setPicked] = useState<number | null>(null);
   return (
     <div className="quiz">
-      <div className="quiz-title">✅ 確認問題</div>
+      <div className="quiz-title">確認問題</div>
       <p className="quiz-q">{q}</p>
       <div className="quiz-choices">
         {choices.map((c, i) => (
@@ -73,7 +71,7 @@ export function Quiz({ q, choices, answer, explain }: QuizProps) {
       </div>
       {picked !== null && (
         <p className={`quiz-result ${picked === answer ? 'ok' : 'ng'}`}>
-          {picked === answer ? '正解！ ' : `不正解。正解は ${String.fromCharCode(65 + answer)} です。 `}
+          {picked === answer ? '正解です。' : `不正解。正解は ${String.fromCharCode(65 + answer)} です。 `}
           {explain}
         </p>
       )}
@@ -100,14 +98,14 @@ export function EvalSteps({ title = '評価の順番', steps }: { title?: string
       </ol>
       <div className="toolbar">
         <button className="btn ghost" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0}>
-          ◀ 戻る
+          戻る
         </button>
         <button
           className="btn"
           onClick={() => setI((v) => Math.min(steps.length - 1, v + 1))}
           disabled={i === steps.length - 1}
         >
-          次へ ▶
+          次へ
         </button>
         <span className="toolbar-note">
           {i + 1} / {steps.length}

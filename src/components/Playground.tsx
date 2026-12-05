@@ -36,7 +36,7 @@ export function Playground({ code }: { code: string }) {
       </LazyMount>
       <div className="toolbar">
         <button className="btn primary" onClick={run} disabled={output.status === 'running'}>
-          ▶ 実行
+          実行
         </button>
         {edited && (
           <button

@@ -320,7 +320,18 @@ pre {
   padding: 0;
 }
 .toc-sub {
-  margin: 2px 0 12px;
+  margin: 2px 0 6px;
+}
+/* 編 → 部 → 章 の入れ子：下の階層ほど右に下げ、左の縦線で親子関係を示す */
+.toc-parts {
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--c-separator);
+}
+.toc-chapters {
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--c-separator);
 }
 .toc-category,
 .toc-link {
@@ -337,19 +348,31 @@ pre {
   color: var(--c-text);
   text-align: left;
 }
+.toc-link {
+  font-size: 13.5px;
+  min-height: 32px;
+}
 .toc-category {
   border: none;
   background: none;
   cursor: pointer;
   justify-content: space-between;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-muted);
   min-height: 32px;
 }
-.toc-list > li > .toc-category {
-  font-size: 13px;
+/* 編：いちばん上の階層 */
+.toc-edition {
+  font-size: 14px;
+  font-weight: 700;
   color: var(--c-text);
+}
+.toc-list > li + li > .toc-edition {
+  margin-top: 4px;
+}
+/* 部：編の 1 段下 */
+.toc-part {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-muted);
 }
 .toc-category:hover,
 .toc-link:hover {
@@ -372,15 +395,6 @@ pre {
   background: var(--c-primary);
   color: var(--c-on-primary);
   font-weight: 600;
-}
-.toc-link.active .status-icon {
-  --status-ring: var(--c-on-primary);
-  --status-fill: transparent;
-}
-.toc-link.active .status-icon.done {
-  --status-ring: var(--c-on-primary);
-  --status-fill: var(--c-on-primary);
-  --status-check: var(--c-primary);
 }
 .toc-link.pending {
   color: var(--c-muted);

@@ -128,7 +128,6 @@ function Footer() {
 
 /** 編 → 部 → 章 の 3 階層の目次（仕様書 3.1）。見た目は ut.code(); Learn（Docusaurus）のサイドバーに合わせる */
 function Sidebar() {
-  const p = useProgress();
   const { edition: currentEdition, chapterId } = useParams();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const toggle = (key: string, now: boolean) => setExpanded((s) => ({ ...s, [key]: !now }));
@@ -141,9 +140,9 @@ function Sidebar() {
           const edOpen = expanded[ed.id] ?? (currentEdition ? edActive : ed.id === 'ts');
           return (
             <li key={ed.id}>
-              <Category label={ed.title} open={edOpen} active={edActive} onToggle={() => toggle(ed.id, edOpen)} />
+              <Category level="edition" label={ed.title} open={edOpen} active={edActive} onToggle={() => toggle(ed.id, edOpen)} />
               {edOpen && (
-                <ul className="toc-list toc-sub">
+                <ul className="toc-list toc-sub toc-parts">
                   {ed.parts.map((part, i) => {
                     const key = `${ed.id}/${part.title}`;
                     const partActive = edActive && part.chapters.some((c) => c.id === chapterId);
@@ -151,12 +150,12 @@ function Sidebar() {
                     const partOpen = expanded[key] ?? (partActive || (!chapterId && edOpen && i === 0));
                     return (
                       <li key={part.title}>
-                        <Category label={part.title} open={partOpen} active={partActive} onToggle={() => toggle(key, partOpen)} />
+                        <Category level="part" label={part.title} open={partOpen} active={partActive} onToggle={() => toggle(key, partOpen)} />
                         {partOpen && (
-                          <ul className="toc-list toc-sub">
+                          <ul className="toc-list toc-sub toc-chapters">
                             {part.chapters.map((ch) => (
                               <li key={ch.id}>
-                                <ChapterLink ch={ch} status={chapterStatus(p, ch)} />
+                                <ChapterLink ch={ch} />
                               </li>
                             ))}
                           </ul>
@@ -174,20 +173,31 @@ function Sidebar() {
   );
 }
 
-function Category({ label, open, active, onToggle }: { label: string; open: boolean; active: boolean; onToggle: () => void }) {
+function Category({
+  level,
+  label,
+  open,
+  active,
+  onToggle,
+}: {
+  level: 'edition' | 'part';
+  label: string;
+  open: boolean;
+  active: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <button className={`toc-category ${active ? 'active' : ''}`} aria-expanded={open} onClick={onToggle}>
+    <button className={`toc-category toc-${level} ${active ? 'active' : ''}`} aria-expanded={open} onClick={onToggle}>
       <span className="toc-category-label">{label}</span>
       <Icon name="chevron" className={`toc-caret ${open ? 'open' : ''}`} />
     </button>
   );
 }
 
-function ChapterLink({ ch, status }: { ch: ChapterMeta; status: ChapterStatus }) {
+function ChapterLink({ ch }: { ch: ChapterMeta }) {
   const ready = !!ch.load;
   return (
     <NavLink to={chapterPath(ch)} className={({ isActive }) => `toc-link ${isActive ? 'active' : ''} ${ready ? '' : 'pending'}`}>
-      {ready && <StatusIcon status={status} size={14} />}
       <span className="toc-title">
         <span className="toc-num">{ch.number}.</span> {ch.title}
       </span>

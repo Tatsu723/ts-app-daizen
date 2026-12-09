@@ -3,10 +3,61 @@ import figCh05EvalLogical from '../figures/ch05-eval-logical.png';
 import figCh05WhileFlow from '../figures/ch05-while-flow.png';
 import figCh05ForFlow from '../figures/ch05-for-flow.png';
 
-## if 文で条件分岐する
+## 比較演算子
 
-これまでのプログラムは、上から順にすべての行を実行していました。
-**if 文**を使うと、条件によって実行する処理を変えられます。
+これまでのプログラムは、上から順にすべての行を実行していました。この章では、状況に応じて動きを変える方法を学びます。
+その準備として、まず「条件」を式で書けるようになりましょう。2つの値を比べる**比較演算子**を使うと、結果は `boolean`（`true` か `false`）になります。
+
+```ts
+const a: number = 5;
+const b: number = 3;
+
+console.log(a > b);    // より大きい
+console.log(a >= 5);   // 以上
+console.log(a < b);    // より小さい
+console.log(a <= b);   // 以下
+console.log(a === 5);  // 等しい
+console.log(a !== b);  // 等しくない
+```
+
+<Warning title="= と === を間違えない">
+`=` は代入、`===` は比較です。「等しいかどうか」を調べるときは必ず `===`（イコール3つ）を使いましょう。
+`==`（イコール2つ）という書き方もありますが、型を勝手に変換してから比べるため、思わぬ結果になります。この教材では使いません。
+</Warning>
+
+## 論理演算子
+
+複数の条件を組み合わせるには、**論理演算子**を使います。
+
+- `A && B` … A **かつ** B（両方 `true` なら `true`）
+- `A || B` … A **または** B（どちらかが `true` なら `true`）
+- `!A` … A **ではない**（`true` と `false` を反転）
+
+```ts
+const age: number = 20;
+const hasTicket: boolean = true;
+
+console.log(age >= 18 && hasTicket);  // 18歳以上 かつ チケットあり
+console.log(age < 13 || age >= 65);   // 13歳未満 または 65歳以上
+console.log(!hasTicket);              // チケットがない
+```
+
+<Figure src={figCh05EvalLogical} alt="age >= 18 && hasTicket が、20 >= 18 && true、true && true と評価されて true になる様子" width={900} height={600} />
+
+<Quiz
+  q="age が 15 のとき、age >= 13 && age < 20 の結果は？"
+  choices={["true", "false"]}
+  answer={0}
+  explain="15 >= 13 も 15 < 20 も true なので、&& の結果も true です。"
+/>
+
+## 条件分岐
+
+条件によって実行する処理を変えることを**条件分岐**といいます。TypeScriptには、if 文と switch 文の2つの書き方があります。
+
+### if 文
+
+**if 文**を使うと、条件が `true` のときだけ処理を実行できます。条件には、ここまでに学んだ比較演算子や論理演算子の式を書きます。
 
 ```ts
 const temperature: number = 30;
@@ -39,34 +90,9 @@ if (score >= 80) {
 
 <Figure src={figCh05IfElseFlow} alt="if・else if・else の流れ図。score が 75 のときは score >= 80 が false、score >= 60 が true になり B が出力される" width={820} height={640} />
 
-## 比較演算子
+### 条件を組み合わせる
 
-条件には、2つの値を比べる**比較演算子**を使います。結果は `boolean`（`true` か `false`）になります。
-
-```ts
-const a: number = 5;
-const b: number = 3;
-
-console.log(a > b);    // より大きい
-console.log(a >= 5);   // 以上
-console.log(a < b);    // より小さい
-console.log(a <= b);   // 以下
-console.log(a === 5);  // 等しい
-console.log(a !== b);  // 等しくない
-```
-
-<Warning title="= と === を間違えない">
-`=` は代入、`===` は比較です。「等しいかどうか」を調べるときは必ず `===`（イコール3つ）を使いましょう。
-`==`（イコール2つ）という書き方もありますが、型を勝手に変換してから比べるため、思わぬ結果になります。この教材では使いません。
-</Warning>
-
-## 論理演算子
-
-複数の条件を組み合わせるには、**論理演算子**を使います。
-
-- `A && B` … A **かつ** B（両方 `true` なら `true`）
-- `A || B` … A **または** B（どちらかが `true` なら `true`）
-- `!A` … A **ではない**（`true` と `false` を反転）
+論理演算子を使えば、複数の条件をまとめて1つの if 文に書けます。
 
 ```ts
 const age: number = 20;
@@ -80,16 +106,9 @@ if (!hasTicket) {
 }
 ```
 
-<Figure src={figCh05EvalLogical} alt="age >= 18 && hasTicket が、20 >= 18 && true、true && true と評価されて true になる様子" width={900} height={600} />
+`hasTicket` を `false` に変えて実行してみましょう。
 
-<Quiz
-  q="age が 15 のとき、age >= 13 && age < 20 の結果は？"
-  choices={["true", "false"]}
-  answer={0}
-  explain="15 >= 13 も 15 < 20 も true なので、&& の結果も true です。"
-/>
-
-## switch 文
+### switch 文
 
 1つの値が「どれと等しいか」で分岐するときは、**switch 文**が読みやすく書けます。
 
@@ -113,7 +132,11 @@ switch (day) {
 - `break` で switch 文を抜けます。書き忘れると、次の `case` の処理まで続けて実行されてしまいます。
 - どれにも一致しないときは `default:` が実行されます。
 
-## while 文で繰り返す
+## 繰り返し
+
+同じ処理を何度も実行することを**繰り返し**（ループ）といいます。ここでは while 文と for 文、そして繰り返しの途中で流れを変える break と continue を学びます。
+
+### while 文
 
 **while 文**は、条件が `true` の間、`{ }` の中を繰り返し実行します。
 
@@ -133,7 +156,7 @@ console.log("おわり");
 この教材のエディタでは、3秒たっても終わらない場合は自動で実行を止めます。
 </Warning>
 
-## for 文で繰り返す
+### for 文
 
 「何回繰り返すか」が決まっているときは、**for 文**が便利です。
 
@@ -174,7 +197,7 @@ for (let i = 1; i <= 10; i++) {
 console.log(sum);
 ```
 
-## break と continue
+### break と continue
 
 - `break` … 繰り返しをその場で終える
 - `continue` … 今回の残りの処理を飛ばして、次の繰り返しへ進む

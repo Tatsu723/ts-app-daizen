@@ -1,0 +1,170 @@
+## データベースとは
+
+**データベース**は、たくさんのデータを整理して保存し、すばやく探し出せるようにする仕組みです。
+ファイルに JSON で保存するのと比べて、次のような利点があります。
+
+- 何百万件あっても、条件に合うデータをすぐに見つけられる
+- 複数の人が同時に書き込んでも、データが壊れない
+- 「途中で失敗したら全部なかったことにする」ような安全な更新ができる
+
+この章では、もっとも広く使われている**リレーショナルデータベース**を学びます。データを**表**（テーブル）の形で持つデータベースです。
+
+## SQLite
+
+**SQLite** は、1つのファイルだけで動く小さなリレーショナルデータベースです。スマートフォンのアプリの中など、身近なところで広く使われています。
+第13章で使う Cloudflare D1 も、中身は SQLite です。
+
+```bash
+$ sqlite3 shop.db       # shop.db というデータベースを開く（なければ作る）
+sqlite> .tables         # テーブルの一覧
+sqlite> .quit           # 終了
+```
+
+## テーブル
+
+テーブルは、**列**（カラム）と**行**（レコード）でできています。
+
+```text
+users テーブル
+┌────┬──────────┬───────────────────┐
+│ id │ name     │ email             │
+├────┼──────────┼───────────────────┤
+│  1 │ 佐藤     │ sato@example.com  │
+│  2 │ 鈴木     │ suzuki@example.com│
+└────┴──────────┴───────────────────┘
+```
+
+- 列には**型**がある（整数、文字列……）。TypeScript のオブジェクト型の「プロパティと型」に近い
+- 1行が、オブジェクト1つ分のデータ
+- 行を一意に区別する列（ここでは `id`）を**主キー**という
+
+## SQL
+
+データベースへの指示は **SQL** という言語で書きます。
+
+### テーブルを作る
+
+```sql
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE
+);
+```
+
+- `PRIMARY KEY`：主キー。`AUTOINCREMENT` で 1, 2, 3……と自動で番号が付く
+- `NOT NULL`：空（NULL）を許さない
+- `UNIQUE`：同じ値を2つ以上入れられない
+
+### 追加・取得・更新・削除
+
+データの基本操作は、頭文字をとって **CRUD**（Create・Read・Update・Delete）と呼ばれます。
+
+```sql
+-- 追加（Create）
+INSERT INTO users (name, email) VALUES ('佐藤', 'sato@example.com');
+
+-- 取得（Read）
+SELECT id, name FROM users;
+SELECT * FROM users WHERE id = 1;
+SELECT * FROM users WHERE name LIKE '佐%' ORDER BY id DESC LIMIT 10;
+
+-- 更新（Update）
+UPDATE users SET name = '佐藤 太郎' WHERE id = 1;
+
+-- 削除（Delete）
+DELETE FROM users WHERE id = 1;
+```
+
+<Warning title="WHERE を忘れない">
+`UPDATE` や `DELETE` で `WHERE` を書き忘れると、**すべての行**が更新・削除されます。
+実行する前に、同じ `WHERE` で `SELECT` して、対象の行が正しいかを確かめる習慣を付けましょう。
+</Warning>
+
+<Quiz
+  q="users テーブルから、id が 3 の行の name だけを取り出す SQL はどれでしょう？"
+  choices={["SELECT name FROM users WHERE id = 3;", "SELECT users FROM name WHERE id = 3;", "GET name FROM users id 3;"]}
+  answer={0}
+  explain="SELECT 取り出す列 FROM テーブル WHERE 条件; の順に書きます。"
+/>
+
+## テーブル設計とリレーション
+
+ブログアプリで、記事と、記事を書いた人を保存することを考えます。
+
+### 悪い設計
+
+```text
+posts テーブル
+┌────┬──────────────┬─────────────┬──────────────────┐
+│ id │ title        │ author_name │ author_email     │
+├────┼──────────────┼─────────────┼──────────────────┤
+│  1 │ はじめまして │ 佐藤        │ sato@example.com │
+│  2 │ 2日目        │ 佐藤        │ sato@example.com │
+└────┴──────────────┴─────────────┴──────────────────┘
+```
+
+佐藤さんがメールアドレスを変えたら、佐藤さんのすべての記事の行を書き換えなければなりません。1つでも書き換え忘れると、データが食い違います。
+
+### よい設計
+
+書いた人の情報は `users` テーブルに1回だけ書き、記事には**誰が書いたか（users の id）だけ**を持たせます。
+
+```sql
+CREATE TABLE posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+`user_id` のように、ほかのテーブルの主キーを指す列を**外部キー**といいます。テーブルどうしのこのつながりを**リレーション**といいます。
+
+- 1人のユーザーが、たくさんの記事を書ける（**1対多**）
+- 記事とタグのように、お互いにたくさんある関係（**多対多**）は、`post_tags (post_id, tag_id)` のような**中間テーブル**で表す
+
+### 正規化
+
+「同じ情報を2か所以上に書かない」ようにテーブルを分けていくことを**正規化**といいます。
+正規化すると、データの食い違いが起きにくくなります。
+
+## JOIN：テーブルをつなげて取り出す
+
+分けたテーブルは、**JOIN** でつなげて取り出します。
+
+```sql
+SELECT posts.title, users.name
+FROM posts
+JOIN users ON posts.user_id = users.id
+WHERE users.id = 1;
+```
+
+```text
+title          name
+はじめまして    佐藤
+2日目          佐藤
+```
+
+## 集計とインデックス
+
+```sql
+-- ユーザーごとの記事数
+SELECT user_id, COUNT(*) AS post_count
+FROM posts
+GROUP BY user_id;
+```
+
+`WHERE` でよく使う列には**インデックス**（索引）を作っておくと、検索が速くなります（第23章の計算量の話につながります）。
+
+```sql
+CREATE INDEX idx_posts_user_id ON posts(user_id);
+```
+
+<Quiz
+  q="記事ごとに書いた人の名前とメールアドレスを毎回保存する設計の問題点はどれでしょう？"
+  choices={["同じ情報が何か所にもあり、変更するときに食い違いが起きやすい", "SQL で検索できなくなる", "記事を2件以上保存できなくなる"]}
+  answer={0}
+  explain="同じ情報は1か所にまとめ、外部キーで参照するのが正規化の考え方です。"
+/>

@@ -3,6 +3,7 @@ import type { ChapterMeta, Edition, EditionId, Part } from './types';
 import { exercisesByChapter } from './ts/exercises';
 
 const mdxModules = import.meta.glob<{ default: ComponentType }>('./ts/chapters/*.mdx');
+const extraMdxModules = import.meta.glob<{ default: ComponentType }>('./extra/chapters/*.mdx');
 
 type Row = [number: number, title: string, goal: string];
 
@@ -27,14 +28,18 @@ function tsPart(title: string, rows: Row[]): Part {
 function extraPart(title: string, rows: [number, string, string][]): Part {
   return {
     title,
-    chapters: rows.map(([number, chTitle, goal]) => ({
-      id: `x${String(number).padStart(2, '0')}`,
-      edition: 'extra',
-      number,
-      title: chTitle,
-      goal,
-      exercises: [],
-    })),
+    chapters: rows.map(([number, chTitle, goal]) => {
+      const id = `x${String(number).padStart(2, '0')}`;
+      return {
+        id,
+        edition: 'extra',
+        number,
+        title: chTitle,
+        goal,
+        load: extraMdxModules[`./extra/chapters/${id}.mdx`],
+        exercises: [],
+      } satisfies ChapterMeta;
+    }),
   };
 }
 
@@ -80,7 +85,7 @@ export const editions: Edition[] = [
   {
     id: 'extra',
     title: '周辺知識編',
-    description: 'コマンド・Git・デザイン・Webアプリ・DB・ネイティブアプリまで。（準備中）',
+    description: 'コマンド・Git・デザイン・Webアプリ・DB・ネイティブアプリ・AIの活用まで。',
     parts: [
       extraPart('開発の土台', [
         [1, 'コマンドライン', 'ターミナル、Node.js と npm、tsc / tsconfig.json'],

@@ -1,0 +1,161 @@
+## AI に「道具」を渡す
+
+Antigravity CLI（第29章）は、ファイルを読み書きし、コマンドを実行できます。
+しかし、それだけでは次のようなことはできません。
+
+- Stitch で作ったデザインを、直接読み込む
+- GitHub の Issue を読んで、PR を作る
+- データベースの中身を確かめる
+- 最新のライブラリのドキュメントを調べる
+
+こうした外のサービスを AI が使えるようにするための、共通の仕組みが **MCP**（Model Context Protocol）です。
+
+## MCP の仕組み
+
+MCP は、AI のツールと外部のサービスをつなぐための**共通の決まり**です。よく「AI のための USB-C」とたとえられます。
+USB-C の形がそろっていれば、どのメーカーの機器でも同じケーブルでつなげるように、MCP に対応していれば、どの AI ツールからでも同じようにサービスを使えます。
+
+```text
+┌──────────────────┐         ┌───────────────────┐
+│ MCP クライアント   │  MCP    │ MCP サーバー        │ ──▶ Stitch
+│ （Antigravity CLI │ ◀────▶ │ （サービスごとに     │ ──▶ GitHub
+│   など AI ツール） │         │   用意される）       │ ──▶ データベース …
+└──────────────────┘         └───────────────────┘
+```
+
+- **MCP クライアント**：AI のツールの側。Antigravity CLI、Antigravity IDE、そのほか多くの AI ツールが対応している
+- **MCP サーバー**：サービスの側。「このサービスでは、こういう操作ができます」という**道具**（**ツール**）の一覧を AI に教える
+
+AI は、MCP サーバーから受け取ったツールの説明を読み、必要なときに「このツールを、この引数で呼びたい」と依頼します。
+これは、第6章の API の呼び出しを、AI が自分の判断で行うようなものです。
+
+### 2種類のつなぎ方
+
+- **ローカル**（stdio）：MCP サーバーを自分のパソコンでプログラムとして起動してつなぐ。`npx` で起動するものが多い
+- **リモート**（HTTP）：インターネット上にある MCP サーバーに、URL でつなぐ
+
+## Antigravity CLI に MCP サーバーをつなぐ
+
+### MCP マネージャーを使う
+
+一番簡単なのは、`agy` の中で **`/mcp`** と入力して開く MCP の管理画面を使う方法です。
+よく使われる MCP サーバーは一覧から選んで追加でき、つないだサーバーの状態も確かめられます。
+
+### 設定ファイルに書く
+
+一覧にない MCP サーバーは、設定ファイル `mcp_config.json` に書いて追加します。
+すべてのプロジェクトで使う設定と、プロジェクトごとの設定（プロジェクトの `.agents/` フォルダ）があります。
+設定ファイルの場所はバージョンによって変わることがあるので、`/mcp` の画面や公式ドキュメントで確かめてください。
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxxxxx"
+      }
+    },
+    "stitch": {
+      "serverUrl": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "（Stitch の設定画面で作った API キー）"
+      }
+    }
+  }
+}
+```
+
+- `mcpServers` の中に、名前を付けて MCP サーバーを並べる
+- ローカルのサーバーは `command` と `args` で起動方法を書く
+- リモートのサーバーは `serverUrl` で URL を書く
+- 認証に必要なトークンや API キーは `env` や `headers` で渡す
+
+上の書き方は一例です。MCP サーバーごとに必要な設定は違うので、**それぞれの MCP サーバーの公式の説明**に従いましょう。
+
+<Warning title="設定ファイルのシークレット">
+`mcp_config.json` には、トークンや API キーを書くことがあります。プロジェクトの中に置く設定ファイルにシークレットを書いた場合は、
+必ず `.gitignore` に入れて、GitHub に公開しないようにしましょう（第15章）。
+トークンは、必要な権限だけを持つものを作って使います。
+</Warning>
+
+## 例1：Stitch のデザインを直接使う
+
+Stitch は MCP サーバーを提供しています。つなぐと、Antigravity CLI から Stitch のプロジェクトや画面を直接読み込めるようになります。
+
+1. Stitch の設定画面で、MCP 用の API キーを作る
+2. Antigravity CLI に Stitch の MCP サーバーを追加する
+3. `/mcp` で、Stitch がつながっていることを確かめる
+
+```text
+「Stitch の『家計簿アプリ』プロジェクトにある『履歴画面』のデザインを読み込んで、
+ src/pages/History.tsx をそのデザインに合わせて作り直してください」
+```
+
+第30章では、スクリーンショットや HTML をファイルとして保存して渡していました。MCP でつなぐと、この受け渡しを AI が自分で行えるようになります。
+Stitch でデザインを直したら、すぐにコードにも反映させる、といった流れが作りやすくなります。
+
+## 例2：GitHub と連携する
+
+GitHub の MCP サーバーをつなぐと、Issue や PR を AI が読み書きできるようになります。
+
+```text
+「GitHub の Issue #8 を読んで、その内容を実装してください。
+ ブランチを作って作業し、完了したら Closes #8 を本文に含めた PR を作ってください」
+```
+
+第17章のチーム開発の流れ（Issue → ブランチ → PR）を、AI と一緒に回せるようになります。
+
+## そのほかの MCP サーバー
+
+MCP サーバーは、いろいろなサービスや団体が公開しています。
+
+- **ドキュメント検索**：ライブラリの最新のドキュメントを調べる（AI が古い書き方をするのを防げる、第26章）
+- **ブラウザ操作**：Playwright などで、実際にブラウザを動かして画面を確かめる
+- **データベース**：テーブルの構造や、データの中身を調べる
+- **Figma**：Figma（第8章）のデザインを読み込む
+
+<Warning title="MCP サーバーを選ぶときの注意">
+MCP サーバーは、あなたのパソコンの上でプログラムとして動いたり、あなたの権限でサービスを操作したりします。
+
+- **信頼できる提供元**（サービスの公式など）のものを使う。知らない人が作ったものは、中身を確かめずに入れない
+- 必要な権限だけを与える。本番のデータベースに書き込める MCP サーバーなどは、とくに慎重に
+- MCP サーバーが返す内容（Web ページや Issue の本文など）に、AI をだますための指示が紛れ込んでいることもある（**プロンプトインジェクション**、第32章）。AI が予想外の操作をしようとしたら、承認しない
+- 使わなくなった MCP サーバーは外す
+</Warning>
+
+## 自分で MCP サーバーを作る
+
+MCP サーバーは、TypeScript で自分で作ることもできます。公式の SDK（`@modelcontextprotocol/sdk`）を使い、ツールの名前、説明、引数の形（第10章の Zod で書ける）、処理を定義します。
+
+```tsx
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const server = new McpServer({ name: "kakeibo", version: "1.0.0" });
+
+server.registerTool(
+  "monthly_total",
+  {
+    description: "指定した月の支出の合計を返す",
+    inputSchema: { month: z.string().describe("YYYY-MM の形式") },
+  },
+  async ({ month }) => {
+    const total = await getMonthlyTotal(month); // 自分のアプリのデータを読む
+    return { content: [{ type: "text", text: `${month} の支出は ${total} 円です` }] };
+  },
+);
+
+await server.connect(new StdioServerTransport());
+```
+
+自分のアプリのデータや社内のシステムを、AI から使えるようにする……そんな使い方も、MCP ならできます。
+
+<Quiz
+  q="MCP について正しい説明はどれでしょう？"
+  choices={["AI のツールと外部のサービスをつなぐための共通の決まり", "Google だけが使える特別な AI モデル", "AI が書いたコードを自動で公開する仕組み"]}
+  answer={0}
+  explain="MCP は、AI のツール（クライアント）と、サービスの道具を提供する MCP サーバーをつなぐ共通のプロトコルです。"
+/>

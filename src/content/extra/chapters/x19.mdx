@@ -1,0 +1,207 @@
+## なぜ Rust なのか
+
+Tauri の裏側は **Rust** で書きます。Rust は、C や C++ のように速く動き、しかも**メモリの扱いの間違いをコンパイル時に見つけてくれる**言語です。
+
+TypeScript を学んだ人にとって、Rust の考え方の多くは見覚えがあるはずです。
+
+- 型がある（しかも TypeScript より厳しい）
+- `match` で場合分けの漏れを防げる（TypeScript 編の第15章）
+- エラーを型で表す（第19章）
+
+この章では、Tauri のコマンドを書くために必要な範囲にしぼって、TypeScript と比べながら学びます。
+
+## 変数と型
+
+```rust
+fn main() {
+    let name = "佐藤";          // 型推論。変更できない
+    let mut count: i32 = 0;     // mut を付けると変更できる
+    count += 1;
+
+    let price: f64 = 120.5;
+    let ok: bool = true;
+
+    println!("{}さん、{}回目", name, count);
+}
+```
+
+- `let` は TypeScript の `const`、`let mut` は `let` にあたる。**何も付けないと変更できない**のが基本
+- 整数は `i32`（符号付き 32 ビット）、`u32`（符号なし）、`i64` など、小数は `f64` と、大きさごとに型が分かれている
+- `println!` の `!` は**マクロ**の印。`{}` の場所に値が入る
+
+### 関数と構造体
+
+```rust
+struct Todo {
+    id: u32,
+    title: String,
+    done: bool,
+}
+
+fn summary(todo: &Todo) -> String {
+    let mark = if todo.done { "☑" } else { "□" };
+    format!("{} {}", mark, todo.title)
+}
+```
+
+- `struct` は TypeScript のオブジェクト型（`type Todo = { ... }`）にあたる
+- 戻り値の型は `->` の後ろに書く
+- 最後の式に `;` を付けないと、それが戻り値になる（`return` を省略できる）
+
+## 所有権と借用
+
+Rust の一番の特徴が**所有権**です。最初は戸惑いますが、ルールは3つだけです。
+
+1. 値には、それを**持っている変数**（所有者）がちょうど1つある
+2. 所有者を別の変数に代入すると、所有権が**移動**し、元の変数は使えなくなる
+3. 所有者がスコープ（第7章）を抜けると、値は自動で片付けられる
+
+```rust
+let a = String::from("りんご");
+let b = a;               // 所有権が a から b に移動する
+println!("{}", a);       // エラー：a はもう使えない
+```
+
+TypeScript 編の第14章では、オブジェクトを代入すると**同じものを共有する**ことを学びました。共有していると、片方を書き換えたときに、もう片方も変わってしまいます。
+Rust は「持ち主はいつも1人」と決めることで、こうした思わぬ書き換えをコンパイル時に防ぎます。
+
+### 借用
+
+値を移動させずに使わせたいときは、`&` を付けて**借用**（参照を貸す）します。
+
+```rust
+fn length(s: &String) -> usize {   // 借りるだけ
+    s.len()
+}
+
+let fruit = String::from("りんご");
+let n = length(&fruit);            // 貸す
+println!("{} は {} バイト", fruit, n); // fruit はまだ使える
+```
+
+書き換えも許して貸すときは `&mut` を使います。**書き換え用の貸し出しは、同時に1つだけ**というルールがあり、これが「同時に書き換えて壊れる」ことを防ぎます。
+
+```rust
+fn add_mark(s: &mut String) {
+    s.push_str("！");
+}
+
+let mut text = String::from("完了");
+add_mark(&mut text);
+```
+
+<Hint title="コンパイラと対話する">
+Rust のコンパイラのエラーメッセージはとても親切で、「ここで移動しています」「ここに & を付けてみては？」と具体的に教えてくれます。
+エラーが出たら、TypeScript 編の第1章と同じように、落ち着いて読んでみましょう。困ったときは、`.clone()` で値を複製するのも最初は立派な解決策です。
+</Hint>
+
+## enum と match
+
+Rust の `enum` は、TypeScript の**判別可能なユニオン**（第15章）とほぼ同じものです。
+
+```rust
+enum Shape {
+    Circle { radius: f64 },
+    Rect { width: f64, height: f64 },
+}
+
+fn area(shape: &Shape) -> f64 {
+    match shape {
+        Shape::Circle { radius } => 3.14 * radius * radius,
+        Shape::Rect { width, height } => width * height,
+    }
+}
+```
+
+`match` で場合を書き忘れると、コンパイルエラーになります。
+
+### Option
+
+Rust には `null` がありません。代わりに「値があるかもしれないし、ないかもしれない」を `Option` で表します（TypeScript 編の第11章）。
+
+```rust
+fn find_todo(todos: &Vec<Todo>, id: u32) -> Option<&Todo> {
+    todos.iter().find(|t| t.id == id)
+}
+
+match find_todo(&todos, 3) {
+    Some(todo) => println!("{}", todo.title),
+    None => println!("見つかりません"),
+}
+```
+
+## Result
+
+失敗するかもしれない処理は、`Result` で結果を返します（TypeScript 編の第19章で、失敗を型で表す方法を学びました）。
+
+```rust
+use std::fs;
+
+fn read_memo(path: &str) -> Result<String, String> {
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    Ok(text.trim().to_string())
+}
+```
+
+- 成功なら `Ok(値)`、失敗なら `Err(エラー)` を返す
+- `?` は「失敗ならそのエラーをすぐに返し、成功なら中身を取り出す」という便利な記号
+
+<Quiz
+  q="TypeScript の判別可能なユニオンに一番近い Rust の機能はどれでしょう？"
+  choices={["enum と match", "struct", "let mut"]}
+  answer={0}
+  explain="enum は「いくつかの形のどれか」を表し、match で場合分けします。書き忘れはコンパイルエラーになります。"
+/>
+
+## Tauri コマンド
+
+ここまでの知識で、Tauri のコマンドが書けます。`#[tauri::command]` を付けた関数が、画面から `invoke` で呼べるようになります。
+
+```rust
+// src-tauri/src/lib.rs
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Stats {
+    lines: usize,
+    chars: usize,
+}
+
+#[tauri::command]
+fn count_text(text: String) -> Result<Stats, String> {
+    if text.is_empty() {
+        return Err("テキストが空です".to_string());
+    }
+    Ok(Stats {
+        lines: text.lines().count(),
+        chars: text.chars().count(),
+    })
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![count_text])
+        .run(tauri::generate_context!())
+        .expect("アプリの起動に失敗しました");
+}
+```
+
+- `#[derive(Serialize)]` を付けた構造体は、自動で JSON に変換されて画面に返る
+- `Err` を返すと、画面側の `invoke` は**例外を投げる**
+
+```tsx
+// 画面側（TypeScript）
+type Stats = { lines: number; chars: number };
+
+try {
+  const stats = await invoke<Stats>("count_text", { text: "こんにちは\n世界" });
+  console.log(`${stats.lines}行 ${stats.chars}文字`);
+} catch (e) {
+  console.error(e); // "テキストが空です"
+}
+```
+
+<Warning title="型は手で合わせる">
+Rust の `Stats` と TypeScript の `Stats` は、自動ではつながりません。片方を変えたら、もう片方も忘れずに直しましょう。
+specta や ts-rs といったライブラリを使うと、Rust の型から TypeScript の型を自動で作れます。
+</Warning>

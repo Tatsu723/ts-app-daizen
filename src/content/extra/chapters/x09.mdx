@@ -1,0 +1,205 @@
+## フロントエンドとは
+
+ユーザーが直接触る画面の部分を**フロントエンド**、その裏でデータを保存したり計算したりする部分を**バックエンド**（第10章）といいます。
+
+第5章では DOM を直接書き換えて画面を変えました。小さなページならそれで十分ですが、画面が複雑になると
+「どの操作のときに、どの要素を書き換えるか」を管理しきれなくなります。
+
+そこで使われるのが **React** です。React では「**データがこうなら、画面はこう**」と書くだけで、DOM の書き換えは React がやってくれます。
+
+## Vite でプロジェクトを作る
+
+**Vite** は、フロントエンドの開発環境をすばやく用意してくれるツールです。この教材自体も React + Vite で作られています。
+
+```bash
+$ npm create vite@latest my-app -- --template react-ts
+$ cd my-app
+$ npm install
+$ npm run dev
+  ➜  Local:   http://localhost:5173/
+```
+
+表示された URL をブラウザで開くと、アプリが表示されます。ファイルを保存すると、画面がすぐに更新されます。
+
+```text
+my-app/
+├── index.html        最初に読み込まれる HTML
+├── package.json
+├── src/
+│   ├── main.tsx      React を起動する
+│   └── App.tsx       最初のコンポーネント
+└── vite.config.ts    Vite の設定
+```
+
+## コンポーネントと JSX
+
+React では、画面を**コンポーネント**という部品に分けて作ります。コンポーネントは、**画面の一部を返す関数**です。
+
+```tsx
+// App.tsx
+export function App() {
+  const name = "佐藤";
+  return (
+    <main>
+      <h1>こんにちは、{name}さん</h1>
+      <p>今日の ToDo を確認しましょう。</p>
+    </main>
+  );
+}
+```
+
+関数の中に HTML のような書き方が混ざっています。これを **JSX** といい、JSX を含むファイルの拡張子は `.tsx` です。
+
+- `{ }` の中には TypeScript の式を書ける
+- `class` の代わりに `className` と書く
+- 返す要素は1つにまとめる（複数並べたいときは `<>...</>` で囲む）
+
+## props：部品にデータを渡す
+
+コンポーネントには、関数の引数のように**props**でデータを渡せます。props の型は、TypeScript 編の第9章で学んだ型エイリアスで書きます。
+
+```tsx
+type TodoItemProps = {
+  title: string;
+  done: boolean;
+};
+
+function TodoItem({ title, done }: TodoItemProps) {
+  return (
+    <li className={done ? "done" : ""}>
+      {done ? "☑" : "□"} {title}
+    </li>
+  );
+}
+
+export function App() {
+  return (
+    <ul>
+      <TodoItem title="牛乳を買う" done={false} />
+      <TodoItem title="部屋の掃除" done={true} />
+    </ul>
+  );
+}
+```
+
+<TsPoint>
+`<TodoItem title="牛乳を買う" />` のように `done` を渡し忘れると、TypeScript がエラーで教えてくれます。
+props の名前の打ち間違いや、数値を渡すべきところに文字列を渡す間違いも、すぐに見つかります。
+</TsPoint>
+
+### リストを表示する
+
+配列からまとめて表示するときは、第12章の `map` を使います。各要素には、区別のための `key` を付けます。
+
+```tsx
+type Todo = { id: number; title: string; done: boolean };
+
+function TodoList({ todos }: { todos: Todo[] }) {
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <TodoItem key={todo.id} title={todo.title} done={todo.done} />
+      ))}
+    </ul>
+  );
+}
+```
+
+## フック：状態を持つ
+
+ボタンを押したら数が増える、のように**変化するデータ**（**状態**、state）は `useState` で持ちます。
+`use` から始まる、React の機能を呼び出す関数を**フック**といいます。
+
+```tsx
+import { useState } from "react";
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {count} 回押されました
+    </button>
+  );
+}
+```
+
+- `useState(0)` は、`[今の値, 値を変える関数]` の組を返す
+- `setCount` で値を変えると、React がコンポーネントを**もう一度呼び出して**、画面を描き直す
+- 状態を直接書き換えてはいけない（`count++` は×）。必ず `setCount` を使う
+
+### 配列やオブジェクトの状態
+
+状態が配列やオブジェクトのときは、TypeScript 編の第14章で学んだように、**元を壊さずに新しい値を作って**渡します。
+
+```tsx
+const [todos, setTodos] = useState<Todo[]>([]);
+
+function add(title: string) {
+  setTodos([...todos, { id: Date.now(), title, done: false }]);
+}
+
+function toggle(id: number) {
+  setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+}
+```
+
+`todos.push(...)` のように元の配列を書き換えると、React は変化に気づけず、画面が更新されません。
+
+### useEffect：画面の外とやり取りする
+
+「画面が表示されたら API からデータを取ってくる」のような処理は `useEffect` に書きます。
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function TodoPage() {
+  const [todos, setTodos] = useState<Todo[] | null>(null);
+
+  useEffect(() => {
+    fetch("/api/todos")
+      .then((res) => res.json())
+      .then((data: Todo[]) => setTodos(data));
+  }, []); // [] は「最初の1回だけ実行する」という意味
+
+  if (todos === null) return <p>読み込み中…</p>;
+  return <TodoList todos={todos} />;
+}
+```
+
+<Quiz
+  q="React で、ボタンを押したときに画面の数字を増やすにはどうするのが正しいでしょう？"
+  choices={["useState の値を変える関数（setCount など）で新しい値を渡す", "let で宣言した変数に 1 を足す", "document.querySelector で要素を探して書き換える"]}
+  answer={0}
+  explain="状態を変える関数を呼ぶと、React がコンポーネントを呼び直して画面を更新します。ふつうの変数を変えても画面は変わりません。"
+/>
+
+## CSS Modules
+
+React のコンポーネントごとに CSS を書くときは、**CSS Modules** が便利です。ファイル名を `〜.module.css` にするだけで使えます。
+
+```css
+/* Button.module.css */
+.button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+}
+```
+
+```tsx
+// Button.tsx
+import styles from "./Button.module.css";
+
+export function Button({ label }: { label: string }) {
+  return <button className={styles.button}>{label}</button>;
+}
+```
+
+CSS Modules のクラス名は、ファイルごとに自動で別の名前に変換されます。ほかのファイルで同じ `.button` を使っても、ぶつかりません。
+
+<Hint title="ほかの選択肢">
+CSS の書き方には、`className` にユーティリティのクラスを並べる **Tailwind CSS** なども人気です。
+AI のツール（第27〜29章）が作るコードは Tailwind CSS を使うことが多いので、見かけたら「CSS を短いクラス名で書く方法」と思っておけば大丈夫です。
+</Hint>

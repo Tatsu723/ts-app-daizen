@@ -1,0 +1,172 @@
+## ターミナルとは
+
+これまでは、ブラウザの中のエディタでコードを書いて「▶ 実行」を押してきました。
+実際のアプリ開発では、自分のパソコンにファイルを作り、**ターミナル**（コマンドライン）からプログラムを動かします。
+
+ターミナルは、マウスの代わりに**文字でコンピュータに指示を出す**画面です。
+
+- macOS：「ターミナル」アプリ
+- Windows：「ターミナル」アプリ（PowerShell）。本格的に開発するなら WSL（Windows の中で Linux を動かす仕組み）もおすすめです
+- VS Code：画面下の「ターミナル」パネル（第3章）
+
+ターミナルには、次のような**プロンプト**が表示され、ここにコマンドを打ち込んで Enter を押します。
+
+```bash
+~/projects $
+```
+
+この教材では、コマンドの例を `$` から始めて書きます。`$` 自体は入力しません。
+
+## よく使うコマンド
+
+ターミナルの中では、いつも「今いるフォルダ」（**カレントディレクトリ**）があります。
+
+```bash
+$ pwd                 # 今いるフォルダを表示する（print working directory）
+/Users/sato/projects
+
+$ ls                  # フォルダの中身を一覧する（Windows の PowerShell でも使える）
+memo.txt  my-app
+
+$ cd my-app           # フォルダを移動する（change directory）
+$ cd ..               # 1つ上のフォルダに戻る
+$ cd ~                # ホームフォルダに戻る
+
+$ mkdir hello         # フォルダを作る（make directory）
+$ touch main.ts       # 空のファイルを作る（PowerShell では New-Item main.ts）
+$ cat main.ts         # ファイルの中身を表示する
+$ rm main.ts          # ファイルを削除する（ゴミ箱には入らないので注意）
+```
+
+<Hint title="Tab キーで補完">
+ファイル名やフォルダ名は、途中まで打って **Tab** キーを押すと、残りを自動で補ってくれます。
+打ち間違いが減るので、ぜひ習慣にしましょう。↑キーを押すと、前に打ったコマンドを呼び出せます。
+</Hint>
+
+### パス
+
+ファイルやフォルダの場所を表す文字列を**パス**といいます。
+
+- **絶対パス**：一番上から書く。`/Users/sato/projects/my-app/main.ts`
+- **相対パス**：今いる場所から書く。`./main.ts`（同じフォルダ）、`../memo.txt`（1つ上のフォルダ）
+
+TypeScript編の第21章で `import { add } from "./math";` と書いたときの `./` も、この相対パスです。
+
+<Quiz
+  q="今 /Users/sato/projects/my-app にいます。cd .. を実行すると、どこに移動するでしょう？"
+  choices={["/Users/sato/projects", "/Users/sato/projects/my-app/..", "/Users"]}
+  answer={0}
+  explain=".. は「1つ上のフォルダ」を表します。"
+/>
+
+## Node.js と npm
+
+ブラウザの外で JavaScript を動かすためのソフトが **Node.js** です。
+TypeScript のツールも、Webアプリの開発サーバーも、Node.js の上で動いています。
+
+公式サイト（nodejs.org）から **LTS 版**（長期サポート版）をインストールしたら、バージョンを確かめます。
+
+```bash
+$ node -v
+v24.11.0
+$ npm -v
+11.6.1
+```
+
+JavaScript のファイルは、`node ファイル名` で実行できます。
+
+```bash
+$ node hello.js
+こんにちは
+```
+
+### npm でパッケージを入れる
+
+**npm** は、世界中の人が作ったプログラム（**パッケージ**）をダウンロードして使うための道具です。Node.js と一緒にインストールされます。
+
+```bash
+$ mkdir hello-ts && cd hello-ts
+$ npm init -y                  # package.json を作る
+$ npm install -D typescript    # TypeScript を開発用（-D）として入れる
+```
+
+**package.json** は、そのプロジェクトの「設定書」です。使っているパッケージと、よく使うコマンド（**scripts**）が書かれています。
+
+```json
+{
+  "name": "hello-ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
+```
+
+`scripts` に書いたコマンドは `npm run 名前` で実行できます。
+
+```bash
+$ npm run build
+```
+
+<Note title="node_modules と package-lock.json">
+`npm install` すると、パッケージの本体が **node_modules** フォルダに、正確なバージョンが **package-lock.json** に記録されます。
+node_modules はとても大きいので、Git には入れません（第2章）。ほかの人は `npm install` だけで同じ環境を再現できます。
+</Note>
+
+## tsc で TypeScript を変換する
+
+TypeScript 編の第0章で、「TypeScript はいったん JavaScript に変換してから実行する」と説明しました。
+この変換をするのが **tsc**（TypeScript コンパイラ）です。
+
+```bash
+$ npx tsc --init     # tsconfig.json を作る
+$ npx tsc            # 型チェックして JavaScript に変換する
+$ node dist/main.js  # 変換された JavaScript を実行する
+```
+
+`npx` は、プロジェクトに入れたパッケージのコマンドを実行するための書き方です。
+
+### tsconfig.json
+
+**tsconfig.json** は、tsc の設定ファイルです。よく使う設定は次のとおりです。
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true
+  }
+}
+```
+
+- `rootDir` / `outDir`：TypeScript のファイルを置く場所と、変換結果を出す場所
+- `target`：どの年の JavaScript に変換するか
+- `strict`：型チェックを厳しくする。**必ず `true` にしましょう**（この教材のエディタも strict です）
+
+<Hint title="変換せずに直接実行する">
+最近の Node.js は、型を取り除くだけで `.ts` ファイルを直接実行できます（`node main.ts`）。
+ただし、この方法は**型チェックをしません**。型の間違いを見つけるには、別に `npx tsc --noEmit` を実行します。
+</Hint>
+
+<Quiz
+  q="npm run build を実行すると、何が起きるでしょう？"
+  choices={["package.json の scripts の build に書いたコマンドが実行される", "npm 自体が新しいバージョンに更新される", "node_modules が削除される"]}
+  answer={0}
+  explain="npm run は、package.json の scripts に名前を付けて書いたコマンドを実行します。"
+/>
+
+## エラーが出たら
+
+ターミナルのエラーは英語で長く表示されますが、TypeScript 編の第1章と同じく、落ち着いて読めば大丈夫です。
+
+- `command not found`：コマンド名の打ち間違いか、インストールされていない
+- `No such file or directory` / `ENOENT`：ファイルが見つからない。`pwd` と `ls` で今いる場所を確かめる
+- `Permission denied`：権限がない（第25章「OS」）
+
+エラーメッセージをそのまま検索したり、AI に貼り付けて質問したりするのも立派な方法です（第26章以降）。

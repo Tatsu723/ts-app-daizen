@@ -1,0 +1,131 @@
+## フロントとバックの間の「型の断絶」
+
+第9章のフロントエンドと第10章のバックエンドは、どちらも TypeScript で書いています。
+しかし、ふつうに `fetch` で API を呼ぶと、その間で**型がつながりません**。
+
+```tsx
+// フロントエンド
+const res = await fetch("/api/todos");
+const todos: Todo[] = await res.json(); // 本当に Todo[] かは誰も保証していない
+```
+
+バックエンドで `title` を `name` に変えても、フロントエンドは何も教えてくれず、実行して初めて画面が壊れていることに気づきます。
+パスを `/api/todo` と打ち間違えても同じです。
+
+## Hono RPC
+
+Hono には、バックエンドの型をそのままフロントエンドで使う **RPC** という仕組みがあります。
+
+### バックエンド側
+
+ルートを**メソッドチェーン**（`.get(...).post(...)` と続けて書く）でつなぎ、その型を `export` します。
+
+```tsx
+// server/index.ts
+import { Hono } from "hono";
+import { z } from "zod";
+import { zValidator } from "@hono/zod-validator";
+
+type Todo = { id: number; title: string; done: boolean };
+const todos: Todo[] = [];
+
+const route = new Hono()
+  .get("/api/todos", (c) => c.json(todos))
+  .post("/api/todos", zValidator("json", z.object({ title: z.string().min(1) })), (c) => {
+    const { title } = c.req.valid("json");
+    const todo: Todo = { id: Date.now(), title, done: false };
+    todos.push(todo);
+    return c.json(todo, 201);
+  });
+
+export type AppType = typeof route;
+export default route;
+```
+
+### フロントエンド側
+
+`hc`（Hono Client）に `AppType` を渡すと、API を**関数のように**呼べるクライアントができます。
+
+```tsx
+// client/api.ts
+import { hc } from "hono/client";
+import type { AppType } from "../server";
+
+const client = hc<AppType>("/");
+
+const res = await client.api.todos.$get();
+const todos = await res.json(); // Todo[] 型になっている
+
+await client.api.todos.$post({ json: { title: "牛乳を買う" } });
+```
+
+<TsPoint>
+`client.api.todo.$get()` のようにパスを打ち間違えたり、`$post` に `title` を渡し忘れたりすると、その場で型エラーになります。
+バックエンドでレスポンスの形を変えれば、それを使っているフロントエンドのコードにもすぐに赤い波線が付きます。
+`import type` で型だけを読み込んでいるので、サーバーのコードがブラウザに送られることはありません（TypeScript 編の第21章）。
+</TsPoint>
+
+## 1つのリポジトリにまとめる
+
+フロントエンドとバックエンドで型を共有するには、両方を1つのリポジトリに置くのが簡単です。
+
+```text
+my-app/
+├── package.json
+├── vite.config.ts
+├── wrangler.jsonc       Cloudflare Workers の設定
+├── server/
+│   └── index.ts         Hono の API
+└── src/
+    ├── main.tsx
+    ├── App.tsx
+    └── api.ts           hc で作ったクライアント
+```
+
+## Cloudflare Workers にデプロイする
+
+**Cloudflare Workers** は、世界中にある Cloudflare のサーバーでプログラムを動かせるサービスです。無料の枠でも、個人のアプリなら十分に動かせます。
+
+Workers は、Hono の API と、Vite でビルドした画面のファイル（**静的アセット**）を一緒に配信できます。
+
+```jsonc
+// wrangler.jsonc
+{
+  "name": "my-app",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
+```
+
+- `main`：API のプログラム
+- `assets.directory`：ビルドした画面のファイルの場所
+- `not_found_handling`：画面の URL（`/settings` など）にアクセスされたときも `index.html` を返す設定
+
+```bash
+$ npm install -D wrangler
+$ npx wrangler login        # ブラウザで Cloudflare にログインする
+$ npm run build             # 画面を dist/ にビルドする
+$ npx wrangler deploy
+Deployed my-app
+  https://my-app.sato.workers.dev
+```
+
+表示された URL を開けば、世界中のどこからでもアプリにアクセスできます。
+
+<Note title="開発中の動かし方">
+開発中は、Vite の開発サーバー（画面）と `wrangler dev`（API）を両方動かします。
+Cloudflare の Vite プラグイン（`@cloudflare/vite-plugin`）を使うと、`npm run dev` 1つで両方を動かせます。
+</Note>
+
+<Quiz
+  q="Hono RPC でフロントエンドがバックエンドの型を使えるのは、なぜでしょう？"
+  choices={["バックエンドのルートの型（AppType）を import type で読み込んでいるから", "fetch が自動で型を推測するから", "JSON に型の情報が含まれているから"]}
+  answer={0}
+  explain="ルートの定義から作った型を export し、フロントエンドで import type しているので、API の形が型としてつながります。"
+/>
+
+第15章では、データベースをつないだ本番環境へのデプロイと、パスワードなどの秘密の情報の扱い方を学びます。

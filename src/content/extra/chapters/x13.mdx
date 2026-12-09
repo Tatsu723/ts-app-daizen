@@ -1,0 +1,169 @@
+## SQL を文字列で書く問題
+
+TypeScript から SQL を実行するとき、SQL をそのまま文字列で書くこともできます。
+
+```tsx
+const result = await db.prepare("SELECT * FROM user WHERE id = ?").bind(1).all();
+```
+
+しかし、この書き方には次の問題があります。
+
+- テーブル名を `users` ではなく `user` と打ち間違えても、実行するまで気づけない
+- 結果の型がわからない（`unknown` や `any` になる）
+- テーブルに列を追加したとき、どのコードを直せばよいかわからない
+
+そこで使うのが **ORM**（Object-Relational Mapping）です。ORM を使うと、データベースの操作を TypeScript の関数として書け、型も付きます。
+
+## Drizzle ORM
+
+**Drizzle ORM** は、SQL に近い書き方ができる、TypeScript のための ORM です。
+
+```bash
+$ npm install drizzle-orm
+$ npm install -D drizzle-kit
+```
+
+### スキーマを TypeScript で書く
+
+テーブルの定義（**スキーマ**）を TypeScript で書きます。第12章の `CREATE TABLE` と見比べてみましょう。
+
+```tsx
+// db/schema.ts
+import { sqliteTable, integer, text } from "drizzle-orm/sqlite-core";
+
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+});
+
+export const posts = sqliteTable("posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+});
+```
+
+スキーマから、1行分の型を取り出せます。
+
+```tsx
+export type User = typeof users.$inferSelect;   // { id: number; name: string; email: string }
+export type NewUser = typeof users.$inferInsert; // id は省略できる
+```
+
+## Cloudflare D1
+
+**Cloudflare D1** は、Cloudflare Workers（第11章）から使える SQLite のデータベースです。無料の枠から使えます。
+
+```bash
+$ npx wrangler d1 create my-app-db
+```
+
+表示された設定を `wrangler.jsonc` に追加すると、Workers のプログラムから `DB` という名前でデータベースを使えるようになります（この設定を**バインディング**といいます）。
+
+```jsonc
+// wrangler.jsonc
+{
+  "d1_databases": [
+    { "binding": "DB", "database_name": "my-app-db", "database_id": "xxxxxxxx-xxxx-..." }
+  ]
+}
+```
+
+## Hono から使う
+
+```tsx
+// server/index.ts
+import { Hono } from "hono";
+import { drizzle } from "drizzle-orm/d1";
+import { desc, eq } from "drizzle-orm";
+import { users, posts } from "../db/schema";
+
+type Bindings = { DB: D1Database };
+const app = new Hono<{ Bindings: Bindings }>();
+
+app.get("/api/users/:id", async (c) => {
+  const db = drizzle(c.env.DB);
+  const id = Number(c.req.param("id"));
+
+  const user = await db.select().from(users).where(eq(users.id, id)).get();
+  if (!user) return c.json({ error: "見つかりません" }, 404);
+  return c.json(user); // user は User 型
+});
+
+app.post("/api/users", async (c) => {
+  const db = drizzle(c.env.DB);
+  const created = await db
+    .insert(users)
+    .values({ name: "佐藤", email: "sato@example.com" })
+    .returning()
+    .get();
+  return c.json(created, 201);
+});
+```
+
+よく使う操作は、SQL とほぼ同じ名前です。
+
+```tsx
+await db.select().from(posts).where(eq(posts.userId, 1)).orderBy(desc(posts.id)).limit(10);
+await db.update(users).set({ name: "佐藤 太郎" }).where(eq(users.id, 1));
+await db.delete(posts).where(eq(posts.id, 5));
+
+// JOIN
+await db
+  .select({ title: posts.title, author: users.name })
+  .from(posts)
+  .innerJoin(users, eq(posts.userId, users.id));
+```
+
+<TsPoint>
+`users.emial` のように列名を打ち間違えたり、`notNull` の列に値を渡し忘れたりすると、型エラーになります。
+取り出した結果にも正確な型が付くので、Hono RPC（第11章）を通じて、**データベースから画面まで**型が一本でつながります。
+</TsPoint>
+
+## マイグレーション
+
+アプリを作っていくと、「`users` に `avatar_url` 列を追加したい」のように、テーブルの形を変えたくなります。
+しかし本番のデータベースにはすでにデータが入っているので、テーブルを作り直すわけにはいきません。
+
+テーブルの形の変更を、**順番付きの SQL ファイル**として記録し、順に適用していく仕組みを**マイグレーション**といいます。
+
+```tsx
+// drizzle.config.ts
+import { defineConfig } from "drizzle-kit";
+
+export default defineConfig({
+  dialect: "sqlite",
+  schema: "./db/schema.ts",
+  out: "./drizzle",
+});
+```
+
+1. `db/schema.ts` を書き換える（例：`avatarUrl: text("avatar_url")` を追加）
+2. 差分から SQL ファイルを作る
+
+```bash
+$ npx drizzle-kit generate
+  drizzle/0001_add_avatar_url.sql を作成しました
+```
+
+3. データベースに適用する
+
+```bash
+$ npx wrangler d1 migrations apply my-app-db --local    # 手元の開発用 DB
+$ npx wrangler d1 migrations apply my-app-db --remote   # 本番の DB
+```
+
+マイグレーションのファイルは Git で管理します。ほかの人も同じ手順で、同じ形のデータベースを作れます。
+
+<Warning title="列の削除や名前の変更は慎重に">
+列を削除すると、その列のデータは消えます。本番に適用する前に、作られた SQL ファイルを必ず読んで、意図した変更になっているかを確かめましょう。
+</Warning>
+
+<Quiz
+  q="マイグレーションを使う一番の理由はどれでしょう？"
+  choices={["データを残したまま、テーブルの形の変更を順番に安全に適用するため", "SQL を書かずにデータを検索するため", "データベースを速くするため"]}
+  answer={0}
+  explain="マイグレーションは、テーブル構造の変更履歴を記録し、どの環境にも同じ順番で適用できるようにする仕組みです。"
+/>

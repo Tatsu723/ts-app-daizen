@@ -8,7 +8,7 @@ import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const dir = path.resolve(import.meta.dirname, '../src/content/ts/chapters');
+const dirs = ['../src/content/ts/chapters', '../src/content/extra/chapters'].map((d) => path.resolve(import.meta.dirname, d));
 const options: ts.CompilerOptions = {
   target: ts.ScriptTarget.ESNext,
   module: ts.ModuleKind.ESNext,
@@ -43,8 +43,12 @@ function diagnose(code: string): string[] {
 }
 
 let mismatches = 0;
-for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort()) {
-  const src = fs.readFileSync(path.join(dir, name), 'utf8');
+const files = dirs.flatMap((dir) =>
+  fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort().map((f) => path.join(dir, f)) : [],
+);
+for (const file of files) {
+  const name = path.basename(file);
+  const src = fs.readFileSync(file, 'utf8');
   const blocks = [...src.matchAll(/```(\w*)\n([\s\S]*?)\n```/g)].map((m) => ({ lang: m[1], body: m[2], index: m.index! }));
   blocks.forEach((b, i) => {
     if (b.lang !== 'ts') return;

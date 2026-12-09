@@ -1,0 +1,147 @@
+## バックエンドの役割
+
+フロントエンドだけでは、データはそのブラウザの中にしかありません。
+ほかの人とデータを共有したり、パスワードのような秘密の情報を扱ったりするには、**サーバーで動くプログラム**が必要です。これが**バックエンド**です。
+
+- データベース（第12章）にデータを保存し、取り出す
+- ログインしている人を確かめる（第14章）
+- 送られてきたデータが正しいかを確かめる
+
+バックエンドは、第6章で学んだ **REST API** の形で、フロントエンドからのリクエストに応えます。
+
+## Hono
+
+**Hono** は、TypeScript で API を作るための軽くて速いフレームワークです。
+Node.js だけでなく、Cloudflare Workers（第11章・第15章）など、いろいろな場所で動きます。
+
+```bash
+$ npm create hono@latest my-api
+（テンプレートは cloudflare-workers を選ぶ）
+$ cd my-api
+$ npm install
+$ npm run dev
+```
+
+```tsx
+// src/index.ts
+import { Hono } from "hono";
+
+const app = new Hono();
+
+app.get("/", (c) => c.text("こんにちは、Hono！"));
+
+export default app;
+```
+
+`app.get(パス, 関数)` は「このパスに GET リクエストが来たら、この関数を呼ぶ」という意味です。
+関数が受け取る `c`（**コンテキスト**）には、リクエストの情報と、レスポンスを作るためのメソッドが入っています。
+
+## ルーティング
+
+リクエストのメソッドとパスに応じて、呼ぶ関数を振り分けることを**ルーティング**といいます。
+
+```tsx
+type Todo = { id: number; title: string; done: boolean };
+const todos: Todo[] = [];
+
+app.get("/api/todos", (c) => c.json(todos));
+
+app.get("/api/todos/:id", (c) => {
+  const id = Number(c.req.param("id"));
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return c.json({ error: "見つかりません" }, 404);
+  return c.json(todo);
+});
+
+app.post("/api/todos", async (c) => {
+  const body = await c.req.json();
+  const todo: Todo = { id: Date.now(), title: body.title, done: false };
+  todos.push(todo);
+  return c.json(todo, 201);
+});
+```
+
+- `:id` のように `:` から始まる部分は**パスパラメータ**。`c.req.param("id")` で取り出す（いつも文字列）
+- `c.req.query("q")` でクエリ（`?q=...`）を取り出す
+- `c.json(値, ステータスコード)` で JSON のレスポンスを返す
+
+<Warning title="このコードの問題点">
+上の `post` では、`body.title` が本当に文字列かどうかを確かめていません。
+`await c.req.json()` の結果は、外から送られてきた**何が入っているかわからない**データです（TypeScript 編の第17章の `unknown` と同じ立場）。
+空の文字列や数値、巨大なデータが送られてきても、そのまま保存してしまいます。
+</Warning>
+
+## Zod によるバリデーション
+
+送られてきたデータが正しい形かを確かめることを**バリデーション**といいます。**Zod** は、「データの形」を書いておくと、それに合っているかを確かめてくれるライブラリです。
+
+```bash
+$ npm install zod @hono/zod-validator
+```
+
+```tsx
+import { z } from "zod";
+import { zValidator } from "@hono/zod-validator";
+
+const createTodoSchema = z.object({
+  title: z.string().min(1).max(100),
+});
+
+app.post("/api/todos", zValidator("json", createTodoSchema), (c) => {
+  const { title } = c.req.valid("json"); // title は string 型
+  const todo: Todo = { id: Date.now(), title, done: false };
+  todos.push(todo);
+  return c.json(todo, 201);
+});
+```
+
+形が合わないデータが来ると、`zValidator` が自動で `400 Bad Request` を返します。関数の中には、正しいデータだけが届きます。
+
+<TsPoint>
+Zod のスキーマから、TypeScript の型を取り出せます。「確かめるためのスキーマ」と「型」を別々に書く必要がなく、両者が食い違う心配がありません。
+
+```tsx
+type CreateTodo = z.infer<typeof createTodoSchema>;
+// { title: string }
+```
+</TsPoint>
+
+## ミドルウェア
+
+すべてのリクエストの前後に共通の処理をはさむ仕組みを**ミドルウェア**といいます。
+
+```tsx
+import { logger } from "hono/logger";
+import { cors } from "hono/cors";
+
+app.use(logger());          // リクエストをターミナルに記録する
+app.use("/api/*", cors());  // ほかのドメインのページからの呼び出しを許可する
+```
+
+ログイン確認（第14章）も、ミドルウェアとして書くことが多いです。
+
+<Quiz
+  q="app.get('/api/users/:id', ...) で、/api/users/42 にアクセスされたとき、c.req.param('id') の値は何でしょう？"
+  choices={["\"42\"（文字列）", "42（数値）", "undefined"]}
+  answer={0}
+  explain="パスパラメータは URL の一部なので、いつも文字列です。数値として使うときは Number() で変換します。"
+/>
+
+## API を試す
+
+API はブラウザの画面がなくても、ターミナルの `curl` コマンドで試せます。
+
+```bash
+$ curl http://localhost:8787/api/todos
+[]
+
+$ curl -X POST http://localhost:8787/api/todos \
+    -H "Content-Type: application/json" \
+    -d '{"title":"牛乳を買う"}'
+{"id":1733700000000,"title":"牛乳を買う","done":false}
+```
+
+<Hint title="データが消える">
+この章のコードは、データを配列に入れているだけなので、サーバーを止めると消えてしまいます。
+データを長く保存するには、第12〜13章で学ぶデータベースを使います。
+</Hint>

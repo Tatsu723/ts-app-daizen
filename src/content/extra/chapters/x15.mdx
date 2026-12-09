@@ -1,0 +1,123 @@
+## デプロイとは
+
+作ったアプリを、インターネット上のサーバーに置いて、誰でも使える状態にすることを**デプロイ**といいます。
+
+第11章では、画面と API を Cloudflare Workers にデプロイしました。この章では、第13章のデータベース（D1）もつないだ**本番環境**を用意し、
+秘密の情報を安全に扱う方法を学びます。
+
+## 環境を分ける
+
+アプリは、ふつう次のような**環境**に分けて動かします。
+
+- **開発環境**（local）：自分のパソコン。壊しても問題ない
+- **本番環境**（production）：実際の利用者が使う。壊してはいけない
+- （必要なら）**ステージング環境**：本番とそっくりな、確認用の環境
+
+開発中に作ったテスト用のデータや、試しに消したデータが、本番に影響してはいけません。
+データベースも、開発用と本番用を分けます。
+
+```bash
+$ npx wrangler dev                                  # 手元で動かす。D1 も手元のファイルを使う
+$ npx wrangler d1 migrations apply my-app-db --local
+$ npx wrangler d1 migrations apply my-app-db --remote   # 本番の D1 に適用
+$ npx wrangler deploy                               # 本番にデプロイ
+```
+
+`wrangler dev` で動かしているときは、D1 は `.wrangler/` フォルダの中の SQLite ファイルが使われます。本番のデータには触れません。
+
+## 本番用 D1 の準備
+
+1. `npx wrangler d1 create my-app-db` で本番用のデータベースを作る（第13章）
+2. `wrangler.jsonc` の `d1_databases` に設定を書く
+3. `migrations apply --remote` でテーブルを作る
+4. `wrangler deploy` でプログラムをデプロイする
+
+<Warning title="本番のデータを守る">
+`--remote` を付けたコマンドは、本番のデータを直接変えます。実行する前に、コマンドとマイグレーションの中身をもう一度確かめましょう。
+D1 には、過去の時点に戻せる機能（Time Travel）もありますが、頼りすぎず、慎重に操作するのが基本です。
+</Warning>
+
+## シークレット管理
+
+API キーやパスワードのような、他人に知られてはいけない情報を**シークレット**といいます。
+
+- 外部サービス（決済、メール送信、AI の API など）の API キー
+- OAuth（第14章）のクライアントシークレット
+- セッションの署名に使う鍵
+
+シークレットを**コードに直接書いてはいけません**。GitHub に push した瞬間に、世界中に公開されてしまうことがあります。
+公開されたキーを自動で探して悪用するプログラムも動いています。
+
+### 開発環境：.dev.vars
+
+手元では、`.dev.vars` ファイルに書きます（Node.js のプロジェクトでは `.env` がよく使われます）。
+
+```text
+# .dev.vars（Git に入れない）
+GEMINI_API_KEY=AIza...
+SESSION_SECRET=change-me-in-production
+```
+
+```text
+# .gitignore
+.dev.vars
+.env
+```
+
+### 本番環境：wrangler secret
+
+本番のシークレットは、コマンドで Cloudflare に登録します。値は暗号化されて保存され、あとから画面で見ることもできません。
+
+```bash
+$ npx wrangler secret put GEMINI_API_KEY
+? Enter a secret value: ********
+```
+
+### プログラムから使う
+
+どちらの方法で設定しても、プログラムからは `c.env` で読めます。
+
+```tsx
+type Bindings = {
+  DB: D1Database;
+  GEMINI_API_KEY: string;
+};
+
+const app = new Hono<{ Bindings: Bindings }>();
+
+app.post("/api/summary", async (c) => {
+  const apiKey = c.env.GEMINI_API_KEY;
+  // apiKey を使って外部の API を呼ぶ
+});
+```
+
+<Warning title="フロントエンドにシークレットを置かない">
+フロントエンドのコードは、利用者のブラウザにそのまま送られます。開発者ツールを開けば誰でも読めます。
+Vite の `VITE_` から始まる環境変数も、ビルドするとコードに埋め込まれます。
+シークレットを使う処理は、必ずバックエンド（Workers）で行い、フロントエンドからはその API を呼ぶようにします。
+</Warning>
+
+<Quiz
+  q="本番環境で使う API キーの扱い方として正しいものはどれでしょう？"
+  choices={["wrangler secret put で登録し、バックエンドで c.env から読む", "定数としてコードに書き、GitHub のリポジトリを非公開にする", "フロントエンドの環境変数 VITE_API_KEY に入れる"]}
+  answer={0}
+  explain="シークレットはコードにもフロントエンドにも置かず、サーバー側の安全な場所で管理します。"
+/>
+
+## 独自ドメインとログ
+
+- **独自ドメイン**：`my-app.example.com` のような自分のドメインを持っていれば、Cloudflare のダッシュボードから Workers に割り当てられます
+- **ログ**：`npx wrangler tail` を実行すると、本番で動いているプログラムの `console.log` やエラーを、ターミナルでリアルタイムに見られます
+
+```bash
+$ npx wrangler tail
+GET https://my-app.sato.workers.dev/api/todos - Ok
+  (log) 3件の ToDo を返しました
+```
+
+本番で問題が起きたときは、まずログで「どのリクエストで、どんなエラーが出たか」を確かめます。
+
+<Hint title="デプロイを自動にする">
+毎回手でコマンドを打つと、ビルドやマイグレーションを忘れることがあります。
+第17章の GitHub Actions を使うと、`main` ブランチにマージされたときに、テストからデプロイまでを自動で行えます。
+</Hint>

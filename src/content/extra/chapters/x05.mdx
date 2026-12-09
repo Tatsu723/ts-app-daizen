@@ -1,0 +1,142 @@
+## DOM とは
+
+ブラウザは HTML を読み込むと、それを**オブジェクトの木**に変換して持っています。これを **DOM**（Document Object Model）といいます。
+
+```text
+document
+└── html
+    ├── head
+    │   └── title  「買い物リスト」
+    └── body
+        ├── h1      「買い物リスト」
+        ├── ul
+        │   ├── li  「りんご」
+        │   └── li  「牛乳」
+        └── button 「追加」
+```
+
+TypeScript（JavaScript）から DOM のオブジェクトを操作すると、**ページを読み込み直さずに**画面の中身を変えられます。
+TypeScript 編の第8章で学んだオブジェクトのプロパティやメソッドを、そのまま使います。
+
+<Note title="この章のコード例について">
+DOM はブラウザのページの中にしかありません。この教材のエディタはページとは切り離された場所でコードを動かしているため、
+この章のコード例はエディタでは実行できません。自分で HTML ファイルを作り、ブラウザで試してみましょう。
+</Note>
+
+## 要素を探す
+
+```text
+// HTML: <h1 id="title">買い物リスト</h1>  <ul class="list"> ... </ul>
+
+const title = document.querySelector("#title");        // 最初に見つかった1つ
+const items = document.querySelectorAll(".list li");    // 見つかったすべて
+```
+
+`querySelector` には、CSS（第4章）と同じセレクタを書きます。
+
+### 型に注意する
+
+`querySelector` の結果は、**見つからないかもしれない**ので `Element | null` 型です。
+
+```text
+const title = document.querySelector("#title");
+title.textContent = "今日の買い物";
+// 'title' is possibly 'null'.
+```
+
+TypeScript 編の第11章で学んだ方法で、null を取り除いてから使います。
+また、`input` 要素の `value` のような、特定の要素だけが持つプロパティを使うには、**型引数**で要素の種類を指定します。
+
+```text
+const title = document.querySelector("#title");
+if (title) {
+  title.textContent = "今日の買い物";
+}
+
+const input = document.querySelector<HTMLInputElement>("#new-item");
+console.log(input?.value);
+```
+
+<TsPoint>
+JavaScript では、id の打ち間違いで要素が見つからなくても、実行して `null` のプロパティを読もうとした瞬間まで気づけません。
+TypeScript は「null かもしれない」と書いた時点で教えてくれるので、「要素がなかったらどうするか」を考え忘れません。
+</TsPoint>
+
+## 要素を変える・作る
+
+```text
+const list = document.querySelector("#list")!;
+
+// 中身の文字を変える
+list.textContent = "";
+
+// 新しい要素を作って追加する
+const li = document.createElement("li");
+li.textContent = "卵";
+li.classList.add("item");
+list.append(li);
+
+// 要素を削除する
+li.remove();
+```
+
+- `textContent`：要素の中の文字
+- `classList.add` / `remove` / `toggle`：クラスの付け外し（見た目の切り替えに使う）
+- `createElement` で作り、`append` で追加する
+
+<Warning title="innerHTML に注意">
+`element.innerHTML = "..."` を使うと、文字列を HTML として解釈して中身を入れ替えられます。
+しかし、ユーザーが入力した文字をそのまま `innerHTML` に入れると、悪意のあるスクリプトを実行されてしまうことがあります（XSS、第16章）。
+文字を表示するだけなら `textContent` を使いましょう。
+</Warning>
+
+## イベント
+
+「クリックされた」「文字が入力された」のような出来事を**イベント**といいます。
+`addEventListener` で、イベントが起きたときに呼ばれる関数（第12章のコールバック）を登録します。
+
+```text
+const input = document.querySelector<HTMLInputElement>("#new-item")!;
+const button = document.querySelector<HTMLButtonElement>("#add")!;
+const list = document.querySelector<HTMLUListElement>("#list")!;
+
+button.addEventListener("click", () => {
+  const name = input.value.trim();
+  if (name === "") return;
+
+  const li = document.createElement("li");
+  li.textContent = name;
+  list.append(li);
+  input.value = "";
+});
+```
+
+よく使うイベントは次のとおりです。
+
+- `click`：クリックされた
+- `input`：入力欄の中身が変わった
+- `submit`：フォームが送信された（`event.preventDefault()` でページの再読み込みを止める）
+- `keydown`：キーが押された
+
+<Quiz
+  q="document.querySelector('#title') の戻り値の型に null が含まれているのはなぜでしょう？"
+  choices={["その要素がページに存在しないかもしれないから", "要素の中身が空かもしれないから", "TypeScript のバグだから"]}
+  answer={0}
+  explain="セレクタに合う要素が見つからなければ null が返ります。TypeScript はその可能性を型で表しています。"
+/>
+
+## 開発者ツール
+
+ブラウザには**開発者ツール**が組み込まれています。F12 キー（Mac は Cmd+Option+I）で開きます。
+
+- **Elements**（要素）：今の DOM を木の形で見られる。CSS をその場で書き換えて試せる
+- **Console**（コンソール）：`console.log` の出力やエラーが表示される。JavaScript をその場で実行できる
+- **Network**（ネットワーク）：サーバーとのやり取りを一覧できる（第6章）
+- **Application**（アプリケーション）：Cookie や localStorage の中身を見られる（第14章）
+
+画面がおかしいときは、まず Console にエラーが出ていないかを確かめ、次に Elements で DOM と CSS を確かめるのが基本です。
+
+<Hint title="React を使うと">
+アプリが大きくなると、DOM を1つずつ手で書き換えるのは大変です。第9章で学ぶ React は、
+「データがこうなら画面はこう」と書くだけで、DOM の書き換えを自動でやってくれます。この章の内容は、その仕組みを理解する土台になります。
+</Hint>

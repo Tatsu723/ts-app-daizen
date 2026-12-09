@@ -1,7 +1,13 @@
+import figAiDevFlowAiStudio from '../figures/x28-ai-dev-flow-ai-studio.png';
+
 ## Google AI Studio とは
 
 **Google AI Studio** は、Google の AI モデル **Gemini** を、ブラウザから試したり、アプリに組み込んだりするための開発者向けのサイトです。
 Google アカウントがあれば、`aistudio.google.com` から無料の範囲で使えます。
+
+AI を使ったアプリ開発の流れ（第26章）では、**② 試作する** の段階で使います。Stitch（第27章）で作ったデザインをもとに動く試作品を作り、使い勝手を確かめてから、コードを手元に持ち込みます。
+
+<Figure src={figAiDevFlowAiStudio} alt="AIを用いたアプリ開発の流れのうち、② Google AI Studio で試作する段階を強調した図。次の段階へ、コード一式をZIPまたはGitHubで渡す" width={1000} height={780} />
 
 この章では、AI Studio の3つの使い方を学びます。
 
@@ -65,7 +71,7 @@ Build モードの強みは、**Gemini の機能を組み込んだアプリ**を
 Build モードで作ったアプリは、あくまで**試作品**です。
 
 - アイデアが形になるか、使ってみて便利かを、早く確かめるためのもの
-- 作ったコードは **ZIP でダウンロード**したり、**GitHub に保存**したりできる。これを第29章で手元に持ち込み、Antigravity CLI で仕上げる
+- 作ったコードは **ZIP でダウンロード**したり、**GitHub に保存**したりできる。これを第29章で手元に持ち込み、Antigravity CLI で細かく手を加えていく。AI Studio のままで細かい修正を続けるのに向かない理由は、第29章で説明する
 - AI Studio からそのまま公開（デプロイ）する機能もあるが、無料で使える条件や数には制限がある。公開の方法は第30章で比べる
 
 <Warning title="プレビューでの Gemini の呼び出し">

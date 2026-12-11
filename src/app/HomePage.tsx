@@ -192,16 +192,16 @@ function HubNav({ resumePath, percent }: { resumePath: string; percent: number }
   );
 }
 
-/** 「の」の後ろでだけ改行できるようにする（例：コンピュータの／基礎知識）。CSS の word-break: keep-all と組み合わせる */
+/**
+ * 「の」「と」の後ろと「アプリ」の前でだけ改行できるようにする（例：コンピュータの／基礎知識、ネイティブ／アプリ）。
+ * CSS の word-break: keep-all と組み合わせる
+ */
 function breakAfterNo(text: string) {
-  return text.split('の').map((seg, i, all) => (
+  const segs = text.split(/(?<=[のと])|(?=アプリ)/).filter(Boolean);
+  return segs.map((seg, i) => (
     <Fragment key={i}>
       {seg}
-      {i < all.length - 1 && (
-        <>
-          の<wbr />
-        </>
-      )}
+      {i < segs.length - 1 && <wbr />}
     </Fragment>
   ));
 }

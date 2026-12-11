@@ -5,18 +5,20 @@
  */
 :root {
   --c-bg: #ffffff;
-  --c-bg-soft: #f5f5f7; /* グループ化された背景・コードの背景 */
+  --c-bg-soft: #f2f6fb; /* グループ化された背景・コードの背景（わずかに青みのあるグレー） */
   --c-bg-elevated: #ffffff; /* グレーの上に載せるカード */
-  --c-text: #1d1d1f;
-  --c-muted: #6e6e73;
-  --c-tertiary: #aeaeb2;
-  --c-border: #d2d2d7;
-  --c-separator: #e5e5ea;
-  --c-primary: #0071e3;
-  --c-primary-hover: #0077ed;
-  --c-primary-text: #0066cc; /* 小さい文字のリンク用（白背景で 4.5:1 以上） */
-  --c-primary-soft: #e8f2fc;
+  --c-text: #1b2430;
+  --c-muted: #5b6878;
+  --c-tertiary: #a5b1c0;
+  --c-border: #cdd7e3;
+  --c-separator: #e1e8f0;
+  --c-primary: #3178c6; /* TypeScript のブランドカラー */
+  --c-primary-hover: #2b6cb0;
+  --c-primary-text: #2b6cb0; /* 小さい文字のリンク用（白背景で 4.5:1 以上） */
+  --c-primary-soft: #e7f0fa;
   --c-on-primary: #ffffff;
+  --c-accent: #0a7bbf; /* 太字などの強調：スカイブルー（白背景で 4.5:1 以上） */
+  --c-nav-active: #1a7ad6; /* サイドバーで選択中の項目：やや明るめの青 */
   --c-ok: #248a3d;
   --c-ok-text: #1d5e2c;
   --c-ok-soft: #eaf6ec;
@@ -25,12 +27,14 @@
   --c-ng-row: #fff5f5;
   --c-warn: #a05a00;
   --c-warn-soft: #fff6e5;
-  --c-code-bg: #f5f5f7;
-  --c-editor-bg: #f5f5f7;
+  --c-info-text: #0b6e8a; /* TypeScript ポイントの見出し（青緑） */
+  --c-info-soft: #e3f4f8;
+  --c-code-bg: #eef3f9;
+  --c-editor-bg: #eef3f9;
   --c-header-bg: rgb(255 255 255 / 0.8);
-  --c-shadow: rgb(0 0 0 / 0.12);
-  --c-backdrop: rgb(0 0 0 / 0.25);
-  --c-hover: rgb(0 0 0 / 0.04);
+  --c-shadow: rgb(16 42 80 / 0.12);
+  --c-backdrop: rgb(10 20 35 / 0.25);
+  --c-hover: rgb(49 120 198 / 0.07);
   color-scheme: light;
   --radius-s: 8px;
   --radius: 12px;
@@ -49,19 +53,21 @@
 
 /* ダークモード：色はすべて変数経由なので、ここで上書きするだけで切り替わる */
 :root[data-theme='dark'] {
-  --c-bg: #000000;
-  --c-bg-soft: #1c1c1e;
-  --c-bg-elevated: #1c1c1e;
-  --c-text: #f5f5f7;
-  --c-muted: #a1a1a6;
-  --c-tertiary: #636366;
-  --c-border: #424245;
-  --c-separator: #38383a;
-  --c-primary: #0a84ff;
-  --c-primary-hover: #409cff;
-  --c-primary-text: #2997ff;
-  --c-primary-soft: #0f2a47;
+  --c-bg: #0b0f15;
+  --c-bg-soft: #141b24;
+  --c-bg-elevated: #141b24;
+  --c-text: #eef3f8;
+  --c-muted: #9aa8b8;
+  --c-tertiary: #5d6a7a;
+  --c-border: #36424f;
+  --c-separator: #26303c;
+  --c-primary: #3a86d8;
+  --c-primary-hover: #4f95e2;
+  --c-primary-text: #62b4ff;
+  --c-primary-soft: #11263d;
   --c-on-primary: #ffffff;
+  --c-accent: #7dd3fc;
+  --c-nav-active: #62b4ff;
   --c-ok: #30d158;
   --c-ok-text: #6fe08a;
   --c-ok-soft: #0f2a17;
@@ -70,16 +76,18 @@
   --c-ng-row: #2a1312;
   --c-warn: #ffb340;
   --c-warn-soft: #2e2210;
-  --c-code-bg: #1c1c1e;
-  --c-editor-bg: #1c1c1e;
-  --c-header-bg: rgb(22 22 23 / 0.8);
+  --c-info-text: #67d4ee;
+  --c-info-soft: #0d2a33;
+  --c-code-bg: #141b24;
+  --c-editor-bg: #141b24;
+  --c-header-bg: rgb(16 22 30 / 0.8);
   --c-shadow: rgb(0 0 0 / 0.5);
   --c-backdrop: rgb(0 0 0 / 0.5);
-  --c-hover: rgb(255 255 255 / 0.06);
+  --c-hover: rgb(98 180 255 / 0.08);
   color-scheme: dark;
 }
 :root[data-theme='dark'] .home {
-  --c-bg-soft: #000000;
+  --c-bg-soft: #0b0f15;
 }
 
 * {
@@ -94,6 +102,18 @@ a {
 }
 a:hover {
   text-decoration: underline;
+}
+/* 太字の強調はスカイブルーにする */
+strong,
+b {
+  color: var(--c-accent);
+  font-weight: 700;
+}
+.callout strong,
+.verdict strong,
+.hints strong,
+.error-message strong {
+  color: inherit;
 }
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--c-primary) 60%, transparent);
@@ -153,8 +173,8 @@ pre {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: var(--c-text);
-  color: var(--c-bg);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0;
@@ -390,11 +410,13 @@ pre {
 .toc-caret.open {
   transform: rotate(90deg);
 }
-.toc-link.active,
-.toc-link.active:hover {
-  background: var(--c-primary);
-  color: var(--c-on-primary);
+.toc-link.active {
+  background: none;
+  color: var(--c-nav-active);
   font-weight: 600;
+}
+.toc-link.active:hover {
+  background: var(--c-hover);
 }
 .toc-link.pending {
   color: var(--c-muted);
@@ -530,7 +552,7 @@ pre {
   color: var(--c-muted);
 }
 .page-toc a:hover {
-  color: var(--c-text);
+  color: var(--c-primary-text);
   text-decoration: none;
 }
 
@@ -697,8 +719,8 @@ pre {
 
 .output {
   margin-top: 12px;
-  background: #1c1c1e;
-  color: #f5f5f7;
+  background: #111821;
+  color: #eef3f8;
   border-radius: var(--radius);
   padding: 12px 16px;
   font-family: var(--font-mono);
@@ -723,7 +745,7 @@ pre {
   color: #ff6961;
 }
 .diagnostics {
-  border-bottom: 1px solid #3a3a3c;
+  border-bottom: 1px solid #2c3744;
   padding-bottom: 8px;
   margin-bottom: 8px;
   color: #ff9f94;
@@ -925,7 +947,7 @@ pre {
   background: var(--c-ng-soft);
 }
 .callout.tspoint {
-  background: var(--c-ok-soft);
+  background: var(--c-info-soft);
 }
 .callout-title {
   display: flex;
@@ -943,7 +965,7 @@ pre {
   color: var(--c-ng);
 }
 .callout.tspoint .callout-title {
-  color: var(--c-ok-text);
+  color: var(--c-info-text);
 }
 .callout-body > :first-child {
   margin-top: 4px;
@@ -1477,7 +1499,7 @@ a.grouped-row:hover {
   padding: 6px 14px;
 }
 :root[data-theme='dark'] .pill {
-  background: #2c2c2e;
+  background: #1f2935;
 }
 .home-reset {
   max-width: 1080px;

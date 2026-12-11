@@ -21,13 +21,13 @@ monaco.editor.defineTheme('daizen-light', {
   base: 'vs',
   inherit: true,
   rules: [],
-  colors: { 'editor.background': '#f5f5f7', 'editorGutter.background': '#f5f5f7', 'editorLineNumber.foreground': '#aeaeb2' },
+  colors: { 'editor.background': '#eef3f9', 'editorGutter.background': '#eef3f9', 'editorLineNumber.foreground': '#a5b1c0' },
 });
 monaco.editor.defineTheme('daizen-dark', {
   base: 'vs-dark',
   inherit: true,
   rules: [],
-  colors: { 'editor.background': '#1c1c1e', 'editorGutter.background': '#1c1c1e', 'editorLineNumber.foreground': '#636366' },
+  colors: { 'editor.background': '#141b24', 'editorGutter.background': '#141b24', 'editorLineNumber.foreground': '#5d6a7a' },
 });
 
 /**

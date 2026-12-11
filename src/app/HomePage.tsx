@@ -181,7 +181,15 @@ function HubNav({ resumePath, percent }: { resumePath: string; percent: number }
             key={part.title}
             className="hub-node"
             href={`#part-extra-${i}`}
-            style={{ '--x': `${x}%`, '--y': `${y}%` } as CSSProperties}
+            style={
+              {
+                '--x': `${x}%`,
+                '--y': `${y}%`,
+                // 風船ごとに揺れる速さと始まりの位置をずらし、そろって動かないようにする
+                '--sway-dur': `${5.2 + (i % 3) * 0.9}s`,
+                '--sway-delay': `${-i * 0.73}s`,
+              } as CSSProperties
+            }
           >
             <span className="hub-node-title">{breakAfterNo(part.title)}</span>
             <span className="hub-node-sub">{ready ? `${part.chapters.length}章` : '準備中'}</span>

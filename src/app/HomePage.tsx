@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
 import type { Edition } from '../content/types';
@@ -33,6 +34,7 @@ export function HomePage() {
           アプリ開発大全
         </h1>
         <p className="lead">Webアプリ、データベース、ネイティブアプリまで。最初の環境構築は不要です。</p>
+        <HubNav resumePath={chapterPath(resume)} percent={percent} />
         <div className="hero-actions">
           <Link className="btn primary big" to={chapterPath(resume)}>
             {started ? '続きから学ぶ' : '第0章から学びはじめる'}
@@ -145,6 +147,63 @@ function EditionList({ edition: ed, p }: { edition: Edition; p: ProgressState })
       </div>
     </section>
   );
+}
+
+/**
+ * ホームの円形ナビ。中央が TypeScript編（続きの章へ）、周りに周辺知識編の各部を並べる。
+ * 各部は下の目次の該当する部へスクロールする。
+ */
+function HubNav({ resumePath, percent }: { resumePath: string; percent: number }) {
+  const parts = editions.find((e) => e.id === 'extra')?.parts ?? [];
+  const n = parts.length;
+  const nodes = parts.map((part, i) => {
+    // 真上・真下を避けて左右対称に並べる
+    const angle = ((-90 + 180 / n + (360 / n) * i) * Math.PI) / 180;
+    return { part, i, x: 50 + 40 * Math.cos(angle), y: 50 + 39 * Math.sin(angle) };
+  });
+
+  return (
+    <nav className="hub" aria-label="TypeScriptと周辺知識の分野">
+      <svg className="hub-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {nodes.map(({ i, x, y }) => (
+          <line key={i} x1="50" y1="50" x2={x} y2={y} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <Link className="hub-center" to={resumePath}>
+        <span className="hub-center-eyebrow">中心に学ぶ</span>
+        <span className="hub-center-title">TypeScript</span>
+        <span className="hub-center-sub">{percent}% 完了</span>
+      </Link>
+      {nodes.map(({ part, i, x, y }) => {
+        const ready = part.chapters.some((c) => c.load);
+        return (
+          <a
+            key={part.title}
+            className="hub-node"
+            href={`#part-extra-${i}`}
+            style={{ '--x': `${x}%`, '--y': `${y}%` } as CSSProperties}
+          >
+            <span className="hub-node-title">{breakAfterNo(part.title)}</span>
+            <span className="hub-node-sub">{ready ? `${part.chapters.length}章` : '準備中'}</span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** 「の」の後ろでだけ改行できるようにする（例：コンピュータの／基礎知識）。CSS の word-break: keep-all と組み合わせる */
+function breakAfterNo(text: string) {
+  return text.split('の').map((seg, i, all) => (
+    <Fragment key={i}>
+      {seg}
+      {i < all.length - 1 && (
+        <>
+          の<wbr />
+        </>
+      )}
+    </Fragment>
+  ));
 }
 
 function ProgressRing({ percent }: { percent: number }) {

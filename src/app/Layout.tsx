@@ -86,14 +86,23 @@ export function useTsProgress() {
   return { done, total: ts.length, percent: Math.round((done / ts.length) * 100) };
 }
 
+/** HIG の Progress indicators：何の進み具合かがわかるラベルを添えた、確定的な進捗バー */
 function OverallProgress() {
-  const { percent } = useTsProgress();
+  const { done, total, percent } = useTsProgress();
   return (
-    <div className="header-progress" title="TypeScript編の進捗">
-      <div className="bar">
+    <div className="header-progress" title={`TypeScript編：${total}章中${done}章完了`}>
+      <span className="header-progress-label">TypeScript編</span>
+      <div
+        className="bar"
+        role="progressbar"
+        aria-label="TypeScript編の進捗"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
         <div style={{ width: `${percent}%` }} />
       </div>
-      <span>{percent}%</span>
+      <span className="header-progress-value">{percent}%</span>
     </div>
   );
 }
@@ -108,19 +117,27 @@ function ThemeToggle() {
   );
 }
 
+/** apple.com のフッターに倣い、グレーの背景に小さな補足・リンク・著作権表示を区切り線で分けて並べる */
 function Footer() {
-  const firstTs = allChapters.find((c) => c.edition === 'ts');
+  const firstOf = (id: string) => allChapters.find((c) => c.edition === id && c.load);
   return (
     <footer className="app-footer">
       <div className="footer-inner">
-        <div className="footer-row">
-          <p>学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
-          <nav className="footer-links" aria-label="フッター">
-            <Link to="/">トップ</Link>
-            {firstTs && <Link to={chapterPath(firstTs)}>TypeScript編を始める</Link>}
-            <span>© {new Date().getFullYear()} Tatsu723</span>
-          </nav>
-        </div>
+        <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
+        <nav className="footer-links" aria-label="フッター">
+          <Link to="/">トップ</Link>
+          {editions.map((ed) => {
+            const first = firstOf(ed.id);
+            return (
+              first && (
+                <Link key={ed.id} to={chapterPath(first)}>
+                  {ed.title}を始める
+                </Link>
+              )
+            );
+          })}
+        </nav>
+        <p className="footer-legal">Copyright © {new Date().getFullYear()} Tatsu723</p>
       </div>
     </footer>
   );

@@ -1316,6 +1316,34 @@ pre {
 .hub-node:hover {
   box-shadow: 0 4px 20px var(--c-shadow);
 }
+/*
+ * 風船のようにゆらゆら揺らす。位置合わせの transform とぶつからないよう、
+ * 個別プロパティの translate / rotate だけを動かす。マウスを乗せている間は止めて押しやすくする
+ */
+.hub-node {
+  animation: hub-sway var(--sway-dur, 6s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+.hub-node:hover,
+.hub-node:focus-visible {
+  animation-play-state: paused;
+}
+@keyframes hub-sway {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -1.5deg;
+  }
+  25% {
+    translate: 3px -6px;
+  }
+  50% {
+    translate: 0 -10px;
+    rotate: 1.5deg;
+  }
+  75% {
+    translate: -3px -5px;
+  }
+}
 .hub-node-title {
   font-size: clamp(12px, 2.2cqi, 15px);
   font-weight: 600;
@@ -1359,6 +1387,9 @@ pre {
     font-size: 15px;
   }
   /* 数が奇数なら最後の1つを横いっぱいに */
+  .hub-node {
+    animation: none;
+  }
   .hub-node:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -1691,5 +1722,9 @@ a.grouped-row:hover {
   *::before,
   *::after {
     transition: none !important;
+  }
+  /* 動きを減らす設定のときは、風船の揺れも止める */
+  .hub-node {
+    animation: none;
   }
 }

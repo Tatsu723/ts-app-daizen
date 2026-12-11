@@ -1152,6 +1152,127 @@ pre {
   font-size: 17px;
 }
 
+/* 円形ナビ：中央に TypeScript、周りに周辺知識の各部 */
+.hub {
+  position: relative;
+  width: min(100%, 760px);
+  aspect-ratio: 760 / 600;
+  margin: 16px auto 24px;
+}
+.hub-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hub-lines line {
+  stroke: var(--c-border);
+  stroke-width: 1;
+}
+.hub-center,
+.hub-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.hub-center:hover,
+.hub-node:hover {
+  text-decoration: none;
+}
+.hub-center {
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  gap: 2px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--c-primary) 28%, transparent);
+}
+.hub-center:hover {
+  background: var(--c-primary-hover);
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--c-primary) 40%, transparent);
+}
+.hub-center-eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.hub-center-title {
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.hub-center-sub {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+.hub-node {
+  left: var(--x);
+  top: var(--y);
+  width: 18%;
+  padding: 6px;
+  gap: 2px;
+  background: var(--c-bg-elevated);
+  color: var(--c-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.hub-node:hover {
+  box-shadow: 0 4px 20px var(--c-shadow);
+}
+.hub-node-title {
+  font-size: clamp(12px, 1.9vw, 15px);
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.hub-node-sub {
+  font-size: 12px;
+  color: var(--c-muted);
+}
+/* 幅が狭いときは、中央のカードの下に各部を2列で並べる */
+@media (max-width: 640px) {
+  .hub {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .hub-lines {
+    display: none;
+  }
+  .hub-center,
+  .hub-node {
+    position: static;
+    width: auto;
+    aspect-ratio: auto;
+    transform: none;
+    border-radius: var(--radius);
+    min-height: 56px;
+  }
+  .hub-center {
+    grid-column: 1 / -1;
+    padding: 20px;
+    margin-bottom: 8px;
+  }
+  .hub-node-title {
+    font-size: 15px;
+  }
+  /* 数が奇数なら最後の1つを横いっぱいに */
+  .hub-node:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 .resume-card {
   max-width: 1080px;
   margin: 0 auto;

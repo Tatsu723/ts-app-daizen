@@ -159,27 +159,28 @@ pre {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
   font-size: 15px;
   font-weight: 600;
   color: var(--c-text);
   white-space: nowrap;
 }
+.brand {
+  min-width: 0;
+}
+.brand-name {
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
 .brand:hover {
   text-decoration: none;
 }
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
 }
 .header-nav {
   display: flex;
@@ -1675,6 +1676,14 @@ a.grouped-row:hover {
   }
   .header-progress-label {
     display: none;
+  }
+  /* 狭い画面ではサイト名を「TypeScriptから始める／アプリ開発大全」の 2 行にする */
+  .brand {
+    white-space: normal;
+  }
+  .brand-name {
+    font-size: 13px;
+    line-height: 1.25;
   }
 }
 @media (prefers-reduced-motion: reduce) {

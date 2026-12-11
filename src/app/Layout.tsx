@@ -4,6 +4,7 @@ import { allChapters, chapterPath, editions } from '../content/curriculum';
 import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
+import logoUrl from '../assets/logo.png';
 
 const SIDEBAR_HIDDEN_KEY = 'ts-app-daizen:sidebar-hidden';
 
@@ -37,7 +38,10 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
           </button>
         )}
         <Link to="/" className="brand" aria-label="TypeScriptから始めるアプリ開発大全 トップへ">
-          <span className="brand-mark">TS</span> アプリ開発大全
+          <img className="brand-mark" src={logoUrl} alt="" width={36} height={36} />
+          <span className="brand-name">
+            TypeScriptから始める<wbr />アプリ開発大全
+          </span>
         </Link>
         {!sidebar && (
           <nav className="header-nav" aria-label="編">

@@ -149,16 +149,18 @@ pre {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 12px 0 20px;
+  padding: 0 8px 0 20px;
   background: var(--c-header-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--c-separator);
+  /* HIG のバーの区切り：細い（0.5px）線で背景との境目だけを示す */
+  border-bottom: 0.5px solid var(--c-border);
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-size: 15px;
   font-weight: 600;
   color: var(--c-text);
@@ -181,11 +183,22 @@ pre {
 }
 .header-nav {
   display: flex;
-  gap: 20px;
-  font-size: 13px;
+  gap: 4px;
+  margin-left: 12px;
+  font-size: 14px;
 }
+/* 押せる範囲は高さ 44px を確保し、見た目は文字だけにする */
 .header-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--c-muted);
+  transition: color 0.15s;
+}
+.header-nav a:hover {
   color: var(--c-text);
+  text-decoration: none;
 }
 .icon-button,
 .menu-button,
@@ -212,18 +225,28 @@ pre {
 }
 .header-progress {
   margin-left: auto;
+  margin-right: 4px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
   color: var(--c-muted);
+}
+.header-progress-label {
+  white-space: nowrap;
+}
+.header-progress-value {
+  min-width: 3ch;
+  text-align: right;
+  font-weight: 600;
+  color: var(--c-text);
   font-variant-numeric: tabular-nums;
 }
 .header-progress .bar {
   width: 96px;
   height: 4px;
   border-radius: 2px;
-  background: var(--c-separator);
+  background: var(--c-border);
   overflow: hidden;
 }
 .header-progress .bar > div {
@@ -299,37 +322,48 @@ pre {
 
 /* ---------- フッター ---------- */
 
+/* apple.com のフッターと同じく、グループ背景のグレーに小さな補助テキストを置く */
 .app-footer {
+  background: var(--c-bg-soft);
+  border-top: 0.5px solid var(--c-border);
   color: var(--c-muted);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .footer-inner {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 24px 40px;
+  padding: 16px 24px 24px;
 }
-.footer-row {
-  border-top: 1px solid var(--c-border);
-  padding-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-}
-.footer-row p {
+.footer-note {
   margin: 0;
+  padding: 8px 0 12px;
+  border-bottom: 0.5px solid var(--c-border);
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  margin: 4px 0;
 }
+/* リンクの間は縦の区切り線。押せる範囲は高さ 44px */
 .footer-links a {
-  color: var(--c-muted);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-text);
+}
+.footer-links a + a::before {
+  content: '';
+  width: 0.5px;
+  height: 12px;
+  margin: 0 12px;
+  background: var(--c-tertiary);
 }
 .footer-links a:hover {
-  color: var(--c-text);
+  text-decoration: underline;
+}
+.footer-legal {
+  margin: 0;
 }
 
 /* ---------- 目次（サイドバー） ---------- */
@@ -1588,7 +1622,10 @@ a.grouped-row:hover {
     grid-template-columns: 1fr;
   }
   .footer-inner {
-    padding: 0 20px 32px;
+    padding: 12px 20px 24px;
+  }
+  .header-progress-label {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

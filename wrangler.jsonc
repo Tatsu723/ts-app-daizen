@@ -15,19 +15,13 @@
 			"/api/*"
 		]
 	},
-	// 進捗を保存する D1。database_id は `npx wrangler d1 create ts-app-daizen-db` で表示された値に書き換える（docs/google-login-setup.md）
+	// 進捗を保存する D1。作り方は docs/google-login-setup.md
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "ts-app-daizen-db",
 			"database_id": "98c37206-7a3d-4327-afb5-e537e3be9773",
 			"migrations_dir": "migrations"
-		},
-		{
-			"binding": "ts_app_daizen_db",
-			"database_name": "ts-app-daizen-db",
-			"database_id": "98c37206-7a3d-4327-afb5-e537e3be9773",
-			"remote": true
 		}
 	]
 	// GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET は wrangler secret put で登録する（手元では .dev.vars）

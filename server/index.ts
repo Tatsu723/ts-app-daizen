@@ -4,7 +4,7 @@
  * - /api/auth/google/login    … Google のログイン画面へ移動させる（OAuth 2.0 / OpenID Connect、PKCE 付き）
  * - /api/auth/google/callback … Google から戻ってきたら、利用者を登録・特定してセッションを作る
  * - /api/auth/logout          … セッションを消す
- * - /api/me                   … ログイン中の利用者（未ログインなら user: null）
+ * - /api/me                   … ログイン中の利用者（未ログインなら user: null）。DELETE でアカウントを削除
  * - /api/progress             … 進捗と書きかけのコードを取得（GET）・保存（PUT）
  *
  * それ以外のパスは、ビルドした画面（dist）をそのまま返す（wrangler.jsonc の assets）。
@@ -130,6 +130,19 @@ app.post('/auth/logout', async (c) => {
 app.get('/me', (c) => {
   c.header('Cache-Control', 'no-store');
   return c.json({ user: c.get('user') });
+});
+
+// アカウントと、保存されたデータをすべて消す（プライバシーポリシー「保存期間と削除」）
+app.delete('/me', async (c) => {
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'ログインしてください' }, 401);
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM progress WHERE user_id = ?').bind(user.id),
+    c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+    c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
+  ]);
+  deleteCookie(c, SESSION_COOKIE, { path: '/' });
+  return c.json({ ok: true });
 });
 
 /* ---------- 進捗 ---------- */

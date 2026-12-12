@@ -4,10 +4,9 @@ import { Link, useLocation, useParams } from 'react-router';
 import { ChapterContext } from '../components/ChapterContext';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { mdxComponents } from '../components/mdx';
-import { chapterPath, editions, findChapter } from '../content/curriculum';
+import { chapterPath, findChapter } from '../content/curriculum';
 import type { ChapterMeta } from '../content/types';
-import { chapterStatus, progress, useProgress } from '../progress/store';
-import { STATUS_TEXT, StatusIcon } from './Layout';
+import { progress, useProgress } from '../progress/store';
 import type { SearchNavState } from './Search';
 
 export default function ChapterPage() {
@@ -34,10 +33,8 @@ type ViewProps = { chapter: ChapterMeta; prev: ChapterMeta | null; next: Chapter
 
 function ChapterView({ chapter, prev, next }: ViewProps) {
   const p = useProgress();
-  const status = chapterStatus(p, chapter);
   const articleRef = useRef<HTMLElement>(null);
   const Body = useMemo(() => (chapter.load ? lazy(chapter.load as () => Promise<{ default: ComponentType }>) : null), [chapter]);
-  const partTitle = editions.find((e) => e.id === chapter.edition)?.parts.find((pt) => pt.chapters.includes(chapter))?.title;
   const solvedCount = chapter.exercises.filter((e) => p.solved[e.id]).length;
   useScrollToSearchHeading(articleRef);
 
@@ -47,14 +44,6 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
         <article className="chapter" ref={articleRef}>
           {/* 1. 章のタイトルと、この章でできるようになること */}
           <header className="chapter-header">
-            <div className="chapter-kicker">
-              <span>{[editions.find((e) => e.id === chapter.edition)?.title, partTitle].filter(Boolean).join(' · ')}</span>
-              {chapter.load && (
-                <span className={`status-chip ${status}`}>
-                  <StatusIcon status={status} size={14} /> {STATUS_TEXT[status]}
-                </span>
-              )}
-            </div>
             <h1>{chapter.title}</h1>
             <p className="chapter-goal">{chapter.goal}</p>
           </header>

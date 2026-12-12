@@ -9,7 +9,7 @@ def _():
     lanes = [('ブラウザ', 'pc', BLUE), ('サーバー（バックエンド）', 'server', DARK), ('データベース', 'db', GREEN_TEXT)]
     steps = [
         ('msg', 0, 1, '① ログイン', 'メールアドレスとパスワード', BLUE),
-        ('note', 1, 'パスワードを確かめ、<br>セッション ID を作る<br><span class="code" style="font-size:13px">x7Kq9…</span>', DARK),
+        ('note', 1, 'パスワードを確かめ、<br>セッション ID を作る<br><span class="code" style="font-size:15px">x7Kq9…</span>', DARK),
         ('msg', 1, 2, '② セッションを保存', '<span class="code">x7Kq9… → ユーザー 1、有効期限</span>', GREEN_TEXT),
         ('msg', 1, 0, '③ Cookie で渡す', '<span class="code">Set-Cookie: session=x7Kq9…</span>', DARK),
         ('gap', 10),
@@ -27,9 +27,9 @@ def _():
         ('msg', 0, 1, '1. 「Google でログイン」を押す', '', BLUE),
         ('msg', 1, 0, '2. Google のログイン画面へ移動させる', '', DARK),
         ('msg', 0, 2, '3. Google にログインして、許可する', '「このアプリに名前とメールアドレスを教えてよいか」', BLUE),
-        ('msg', 2, 1, '4. アプリに戻して、一時的な「コード」を渡す', '', ORANGE),
+        ('msg', 2, 1, '4. 一時的な「コード」を渡す', '利用者をアプリに戻すときに', ORANGE),
         ('msg', 1, 2, '5. コードを送り、利用者の情報を受け取る', 'サーバーどうしで直接やり取りする', DARK),
-        ('msg', 1, 0, '6. アプリのセッションを作り、Cookie で渡す', '', DARK),
+        ('msg', 1, 0, '6. セッションを作り、Cookie で渡す', 'ここから先は「セッション」と同じ', DARK),
     ]
     note = f'''<div class="card good small" style="margin-top:6px"><span class="ok">アプリはパスワードを預からない。</span>
       パスワードを確かめる一番危険な仕事は Google に任せ、アプリは「誰か」の情報だけを受け取る</div>'''
@@ -37,12 +37,12 @@ def _():
 
 
 # ---------- x15 デプロイ ----------
-@fig('x15-environments', 1140)
+@fig('x15-environments', 1220)
 def _():
-    env = lambda title, sub, cls, items, ic: f'''<div class="card {cls}" style="width:450px">
+    env = lambda title, sub, cls, items, ic: f'''<div class="card {cls}" style="width:490px">
       <div class="row" style="gap:12px">{icon(ic, 44)}<div><div class="sub" style="margin:0">{title}</div><div class="small muted">{sub}</div></div></div>
       <div class="col" style="gap:10px;margin-top:14px">{items}</div></div>'''
-    item = lambda k, v: f'<div class="row" style="gap:10px;align-items:flex-start"><span class="b small" style="width:118px;flex-shrink:0">{k}</span><span class="small">{v}</span></div>'
+    item = lambda k, v: f'<div class="row" style="gap:10px;align-items:flex-start"><span class="b small" style="width:140px;flex-shrink:0">{k}</span><span class="small">{v}</span></div>'
     dev = env('開発環境（local）', '自分のパソコン。壊しても問題ない', 'white', ''.join([
         item('動かす', '<code>npx wrangler dev</code>'),
         item('データベース', '<code>.wrangler/</code> の中の SQLite ファイル<br>（本番のデータには触れない）'),
@@ -65,10 +65,10 @@ def _():
 def _():
     lanes = [('攻撃者', 'evil', RED), ('掲示板のサーバー', 'server', DARK), ('ほかの利用者のブラウザ', 'pc', BLUE)]
     steps = [
-        ('msg', 0, 1, '① スクリプトを含む文字を投稿', '<span class="code">&lt;img src="x" onerror="fetch(…document.cookie)" /&gt;</span>', RED),
+        ('msg', 0, 1, '① スクリプトを含む文字を投稿', '<span class="code">&lt;img onerror="…"&gt;</span> のような文字', RED),
         ('note', 1, 'そのまま保存する', DARK),
         ('msg', 1, 2, '② 投稿の一覧を返す', '', DARK),
-        ('note', 2, '<span class="code">innerHTML</span> で表示すると<br><span class="ng">スクリプトとして実行される</span>', RED),
+        ('note', 2, '<span class="code">innerHTML</span> で表示すると<br><span class="ng">スクリプトとして<br>実行される</span>', RED),
         ('msg', 2, 0, '③ Cookie が攻撃者に送られる', 'なりすまされて、勝手に操作される', RED),
     ]
     good = f'''<div class="card good small" style="margin-top:4px"><span class="ok">防ぎ方：</span>文字は文字として表示する（<code>textContent</code>、React の <code>{{ }}</code>）。
@@ -96,16 +96,16 @@ def _():
     inp = f'<span style="background:#fdecec;border:2px solid {RED};border-radius:5px;padding:1px 4px;color:{RED};font-weight:700">\' OR \'1\'=\'1</span>'
     bad = f'''<div class="card bad" style="width:100%">
       <div class="row" style="gap:10px"><span class="pill red">悪い例</span><span class="b">入力を SQL の文字列につなげる</span></div>
-      <div class="code" style="margin-top:12px;font-size:15px">`SELECT * FROM users WHERE email = '<span class="s">${{email}}</span>'`</div>
+      <div class="code" style="margin-top:12px;font-size:16.5px">`SELECT * FROM users WHERE email = '<span class="s">${{email}}</span>'`</div>
       <div class="row" style="gap:12px;margin-top:10px">{arrow("down", 30, color=RED, thick=7, head=16)}<span class="small">email に {inp} と入力されると</span></div>
-      <div class="code" style="margin-top:8px;font-size:15px">SELECT * FROM users WHERE email = '<span style="color:{RED};font-weight:700">' OR '1'='1</span>'</div>
+      <div class="code" style="margin-top:8px;font-size:16.5px">SELECT * FROM users WHERE email = '<span style="color:{RED};font-weight:700">' OR '1'='1</span>'</div>
       <div class="small" style="margin-top:8px"><span class="ng">入力の一部が SQL の命令として読まれる。</span> '1'='1' はいつも正しいので、すべての利用者のデータが返る</div></div>'''
     good = f'''<div class="card good" style="width:100%">
       <div class="row" style="gap:10px"><span class="pill green">よい例</span><span class="b">値はプレースホルダー（?）で別に渡す</span></div>
       <div class="row" style="gap:18px;margin-top:12px;align-items:center">
-        <div class="card white code" style="font-size:15px;padding:8px 12px">SELECT * FROM users WHERE email = <span style="background:#eafaf0;border:2px solid {GREEN};border-radius:5px;padding:0 6px;font-weight:700">?</span></div>
+        <div class="card white code" style="font-size:16.5px;padding:8px 12px">SELECT * FROM users WHERE email = <span style="background:#eafaf0;border:2px solid {GREEN};border-radius:5px;padding:0 6px;font-weight:700">?</span></div>
         <span class="b">＋</span>
-        <div class="card white code" style="font-size:15px;padding:8px 12px">値：{inp}</div></div>
+        <div class="card white code" style="font-size:16.5px;padding:8px 12px">値：{inp}</div></div>
       <div class="small" style="margin-top:10px"><span class="ok">命令と値が別々に届くので、どんな文字が入っていても「ただの文字列」として扱われる。</span>Drizzle ORM は自動でこの形にする</div></div>'''
     return f'<div class="title">SQL インジェクション：入力に SQL を紛れ込ませる</div><div class="col" style="gap:18px">{bad}{good}</div>'
 
@@ -117,10 +117,10 @@ def _():
       <div class="small muted" style="margin-top:6px">{d}</div>{extra}</div>'''
     a = arrow('right', 30, thick=7, head=16)
     s1 = st(1, 'Issue を作る', 'やりたいことと完了の条件を書く', '<div class="code small" style="margin-top:6px">#12 完了した ToDo をまとめて消す</div>')
-    s2 = st(2, 'ブランチで作業', 'main を壊さずに作る', '<div class="code" style="font-size:12.5px;margin-top:6px">git switch -c<br>delete-done-todos</div>')
+    s2 = st(2, 'ブランチで作業', 'main を壊さずに作る', '<div class="code" style="font-size:14.5px;margin-top:6px">git switch -c<br>delete-done-todos</div>')
     s3 = st(3, 'PR を作る', '何を・なぜ・どう確かめたか', '<div class="code small" style="margin-top:6px">Closes #12</div>')
     s4 = st(4, 'レビュー', '直して、また見てもらう',
-            f'<div class="small" style="margin-top:6px">GitHub Actions の自動チェック<br><span class="ok">✓ 型チェック ✓ ESLint<br>✓ テスト</span></div>')
+            f'<div class="small" style="margin-top:6px">GitHub Actions が<br><span class="ok">型チェック・ESLint・<br>テストを自動で実行</span></div>')
     s5 = st(5, 'マージ', 'Issue #12 が自動で閉じる', '<div class="small" style="margin-top:6px">（設定すれば）本番へ自動でデプロイ</div>', 'card green')
     return (f'<div class="title">Issue から PR、マージまでの流れ</div>'
             f'<div class="row" style="gap:4px">{s1}{a}{s2}{a}{s3}{a}{s4}{a}{s5}</div>'
@@ -128,16 +128,16 @@ def _():
 
 
 # ---------- x18 Tauri ----------
-@fig('x18-tauri-arch', 1000)
+@fig('x18-tauri-arch', 1140)
 def _():
-    front = f'''<div class="card blue" style="width:520px"><div class="row" style="gap:10px"><span class="pill blue">画面（フロントエンド）</span></div>
+    front = f'''<div class="card blue" style="width:640px"><div class="row" style="gap:10px"><span class="pill blue">画面（フロントエンド）</span></div>
       <div style="margin-top:10px"><span class="b">React + Vite + TypeScript</span></div>
       <div class="small muted">OS にもともと入っている WebView（Web ページを表示する部品）で表示</div></div>'''
-    back = f'''<div class="card" style="width:520px;border-color:#e0a27a;background:#fff4ec"><div class="row" style="gap:10px"><span class="pill" style="background:#b7410e">裏側（バックエンド）：Rust</span></div>
+    back = f'''<div class="card" style="width:640px;border-color:#e0a27a;background:#fff4ec"><div class="row" style="gap:10px"><span class="pill" style="background:#b7410e">裏側（バックエンド）：Rust</span></div>
       <div style="margin-top:10px" class="small">ファイルの読み書き、通知・カメラ・メニューなどの OS の機能、重い計算</div></div>'''
     mid = f'''<div class="row" style="gap:28px;margin:8px 0 8px 120px">
-      <div class="row" style="gap:8px">{arrow("down", 56, color=BLUE)}<span class="small"><code>invoke("greet", {{ name }})</code><br>で呼び出す</span></div>
-      <div class="row" style="gap:8px">{arrow("up", 56, color="#b7410e")}<span class="small">戻り値を Promise で<br>受け取る（await）</span></div></div>'''
+      <div class="row" style="gap:8px">{arrow("down", 56, color=BLUE)}<span class="small" style="white-space:nowrap"><code>invoke("greet", {{ name }})</code><br>で呼び出す</span></div>
+      <div class="row" style="gap:8px">{arrow("up", 56, color="#b7410e")}<span class="small" style="white-space:nowrap">戻り値を Promise で<br>受け取る（await）</span></div></div>'''
     os_ = f'''<div class="card white center" style="width:240px;white-space:nowrap"><div class="b">OS</div><div class="small muted">デスクトップ<br>Windows / macOS / Linux</div><div class="small muted" style="margin-top:4px">モバイル<br>iOS / Android</div></div>'''
     app = f'''<div style="border:3px solid {DARK};border-radius:16px;padding:16px 20px 20px;position:relative">
       <div class="pill" style="position:absolute;top:-16px;left:20px">Tauri アプリ</div>

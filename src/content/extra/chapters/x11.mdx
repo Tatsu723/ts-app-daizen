@@ -67,7 +67,7 @@ await client.api.todos.$post({ json: { title: "牛乳を買う" } });
 `import type` で型だけを読み込んでいるので、サーバーのコードがブラウザに送られることはありません（TypeScript編の「モジュール」の章）。
 </TsPoint>
 
-<Figure src={figTypeGap} alt="バックエンドで Todo の title を name に変えたとき、ふつうに fetch するとフロントエンドとの間で型がつながらず、todos[0].title の間違いに実行するまで気づけない。Hono RPC で AppType を import type すると、バックエンドの型がそのまま届き、その場で型エラーになる" width={1040} height={556} />
+<Figure src={figTypeGap} alt="バックエンドで Todo の title を name に変えたとき、ふつうに fetch するとフロントエンドとの間で型がつながらず、todos[0].title の間違いに実行するまで気づけない。Hono RPC で AppType を import type すると、バックエンドの型がそのまま届き、その場で型エラーになる" width={1120} height={600} />
 
 ## 1つのリポジトリにまとめる
 

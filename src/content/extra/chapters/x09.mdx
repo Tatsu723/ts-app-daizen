@@ -85,7 +85,7 @@ export function App() {
 }
 ```
 
-<Figure src={figProps} alt="App が TodoItem に props として title と done を渡す。title が「牛乳を買う」、done が false の TodoItem は「□ 牛乳を買う」、title が「部屋の掃除」、done が true の TodoItem は「☑ 部屋の掃除」と表示される。同じ部品に違う props を渡すと違う中身になる" width={1040} height={446} />
+<Figure src={figProps} alt="App が TodoItem に props として title と done を渡す。title が「牛乳を買う」、done が false の TodoItem は「□ 牛乳を買う」、title が「部屋の掃除」、done が true の TodoItem は「☑ 部屋の掃除」と表示される。同じ部品に違う props を渡すと違う中身になる" width={1040} height={462} />
 
 <TsPoint>
 `<TodoItem title="牛乳を買う" />` のように `done` を渡し忘れると、TypeScript がエラーで教えてくれます。
@@ -133,7 +133,7 @@ export function Counter() {
 - `setCount` で値を変えると、React がコンポーネントを**もう一度呼び出して**、画面を描き直す
 - 状態を直接書き換えてはいけない（`count++` は×）。必ず `setCount` を使う
 
-<Figure src={figStateRerender} alt="① count が 0 で「0 回押されました」を表示、② ボタンが押されて setCount(count + 1) で React に頼む、③ React が Counter をもう一度呼び、count が 1 になって「1 回押されました」を表示。押すたびにくり返す。count++ のように直接書き換えると画面は描き直されない" width={1000} height={438} />
+<Figure src={figStateRerender} alt="① count が 0 で「0 回押されました」を表示、② ボタンが押されて setCount(count + 1) で React に頼む、③ React が Counter をもう一度呼び、count が 1 になって「1 回押されました」を表示。押すたびにくり返す。count++ のように直接書き換えると画面は描き直されない" width={1100} height={460} />
 
 ### 配列やオブジェクトの状態
 

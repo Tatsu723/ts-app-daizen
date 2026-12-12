@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { isValidElement, useEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import { Playground } from './Playground';
 
@@ -115,16 +115,57 @@ export function EvalSteps({ title = '評価の順番', steps }: { title?: string
   );
 }
 
-/* ---------- 図（Figma で作成。PNG は2倍の解像度で書き出し、width / height は等倍のサイズ） ---------- */
+/* ---------- 図（PNG は2倍の解像度で書き出し、width / height は等倍のサイズ） ---------- */
 
 type FigureProps = { src: string; alt: string; caption?: string; width?: number; height?: number };
 
+/**
+ * 本文の幅に合わせて縮めて表示し、押すと元の大きさで見られる（画面いっぱいのシート）。
+ * 狭い画面では元の大きさのまま横にスクロールして読める
+ */
 export function Figure({ src, alt, caption, width, height }: FigureProps) {
+  const [open, setOpen] = useState(false);
   return (
     <figure className="figure">
-      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      <button type="button" className="figure-button" onClick={() => setOpen(true)} aria-label={`図を拡大して見る：${alt}`}>
+        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+        <span className="figure-zoom" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24">
+            <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20M10.5 7.5v6M7.5 10.5h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          拡大
+        </span>
+      </button>
       {caption && <figcaption>{caption}</figcaption>}
+      {open && <FigureViewer src={src} alt={alt} width={width} height={height} onClose={() => setOpen(false)} />}
     </figure>
+  );
+}
+
+function FigureViewer({ src, alt, width, height, onClose }: Omit<FigureProps, 'caption'> & { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="figure-viewer"
+      aria-label="図の拡大表示"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current || (e.target as HTMLElement).classList.contains('figure-viewer-scroll')) onClose();
+      }}
+    >
+      <button type="button" className="figure-viewer-close" onClick={onClose} aria-label="閉じる">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </button>
+      <div className="figure-viewer-scroll">
+        <img src={src} alt={alt} width={width} height={height} style={{ ['--w' as string]: `${width ?? 1000}px` }} />
+      </div>
+    </dialog>
   );
 }
 

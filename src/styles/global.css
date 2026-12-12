@@ -559,17 +559,18 @@ pre {
 
 /* ---------- 章ページ ---------- */
 
+/* 本文の幅を広めに取り、「このページの内容」は右端に寄せる */
 .chapter-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 48px;
-  max-width: 1080px;
+  grid-template-columns: minmax(0, 880px) minmax(176px, 1fr);
+  gap: 40px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 64px 32px 96px;
+  padding: 56px 28px 96px 48px;
 }
 .chapter {
   min-width: 0;
-  max-width: 720px;
+  max-width: 880px;
 }
 .chapter-header {
   margin-bottom: 48px;
@@ -617,6 +618,8 @@ pre {
 }
 
 .page-toc {
+  justify-self: end;
+  width: 184px;
   position: sticky;
   top: calc(var(--header-h) + 64px);
   align-self: start;
@@ -1156,6 +1159,15 @@ pre {
 .figure {
   margin: 28px 0;
 }
+.figure-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
 .figure img {
   display: block;
   max-width: 100%;
@@ -1163,6 +1175,90 @@ pre {
   margin: 0 auto;
   background: #ffffff;
   border-radius: var(--radius);
+}
+.figure-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(31 41 55 / 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.figure-button:hover .figure-zoom,
+.figure-button:focus-visible .figure-zoom {
+  opacity: 1;
+}
+/* タッチの端末ではいつも「拡大」を出す */
+@media (hover: none) {
+  .figure-zoom {
+    opacity: 1;
+  }
+}
+/* 拡大表示：画面いっぱいのシート。図は元の大きさ（画面に収まらなければ縮める） */
+.figure-viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgb(15 20 28 / 0.86);
+}
+.figure-viewer::backdrop {
+  background: transparent;
+}
+.figure-viewer-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 56px 24px 24px;
+  cursor: zoom-out;
+}
+.figure-viewer-scroll img {
+  width: min(var(--w), 100%);
+  height: auto;
+  max-width: none;
+  background: #ffffff;
+  border-radius: var(--radius);
+  cursor: default;
+}
+.figure-viewer-close {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+.figure-viewer-close:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+/* スマホでは元の大きさのまま表示し、横にスクロールして読む */
+@media (max-width: 640px) {
+  .figure-viewer-scroll {
+    place-items: start;
+    padding: 64px 12px 24px;
+  }
+  .figure-viewer-scroll img {
+    width: var(--w);
+  }
 }
 .figure figcaption {
   margin-top: 8px;

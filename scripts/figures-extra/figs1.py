@@ -2,7 +2,7 @@ from base import *
 
 
 # ---------- x01 パス ----------
-@fig('x01-path-tree', 1000)
+@fig('x01-path-tree', 1080)
 def _():
     nodes = [  # (level, name, kind)
         (0, '/', 'dir'), (1, 'Users', 'dir'), (2, 'sato', 'dir'), (3, 'projects', 'dir'),
@@ -30,30 +30,30 @@ def _():
         else:
             svg.append(f'<path d="M{x + 3} {y - 11} h12 l6 6 v18 h-18 z" fill="#fff" stroke="#8a94a0" stroke-width="1.5"/>')
         weight = 700 if name in ('my-app',) else 500
-        svg.append(f'<text x="{x + 32}" y="{y + 7}" font-family="Noto Sans Mono CJK JP" font-size="18" font-weight="{weight}">{name}</text>')
+        svg.append(f'<text x="{x + 32}" y="{y + 7}" font-family="Noto Sans Mono CJK JP" font-size="19.5" font-weight="{weight}">{name}</text>')
     # 今いる場所
     mx, my = pos[5]
     svg.append(f'<rect x="{mx - 8}" y="{my - 18}" width="120" height="36" rx="8" fill="none" stroke="{GREEN}" stroke-width="2.5"/>')
     svg.append(f'<rect x="{mx + 124}" y="{my - 14}" width="104" height="28" rx="14" fill="{GREEN}"/>'
-               f'<text x="{mx + 176}" y="{my + 6}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">今いる場所</text>')
+               f'<text x="{mx + 176}" y="{my + 6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">今いる場所</text>')
     # 相対パス：たどる先にラベルを付ける
     fx, fy = pos[6]   # main.ts
     tx, ty = pos[4]   # memo.txt
     svg.append(f'<rect x="{350}" y="{fy - 15}" width="236" height="30" rx="15" fill="#eafaf0" stroke="{GREEN}" stroke-width="2"/>'
-               f'<text x="{468}" y="{fy + 6}" text-anchor="middle" font-size="15" fill="{GREEN_TEXT}" font-weight="700">my-app から ./main.ts</text>')
+               f'<text x="{468}" y="{fy + 6}" text-anchor="middle" font-size="17" fill="{GREEN_TEXT}" font-weight="700">my-app から ./main.ts</text>')
     svg.append(f'<rect x="{350}" y="{ty - 15}" width="236" height="30" rx="15" fill="#fff6e5" stroke="#e08a00" stroke-width="2"/>'
-               f'<text x="{468}" y="{ty + 6}" text-anchor="middle" font-size="15" fill="#c27400" font-weight="700">my-app から ../memo.txt</text>')
+               f'<text x="{468}" y="{ty + 6}" text-anchor="middle" font-size="17" fill="#c27400" font-weight="700">my-app から ../memo.txt</text>')
     defs = (f'<defs><marker id="mg" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{GREEN}"/></marker>'
             f'<marker id="mo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08a00"/></marker></defs>')
     tree = f'<svg width="600" height="{y0 + len(nodes) * rh}">{defs}{"".join(svg)}</svg>'
     legend = f'''
-    <div class="col" style="gap:14px;width:330px">
+    <div class="col" style="gap:14px;width:410px">
       <div class="card blue"><div class="sub" style="color:{BLUE}">絶対パス：一番上（/）からたどる</div>
-        <div class="code" style="font-size:15px">/Users/sato/projects/my-app/main.ts</div>
+        <div class="code" style="font-size:16px;white-space:nowrap">/Users/sato/projects/my-app/main.ts</div>
         <div class="small muted" style="margin-top:4px">どこにいても同じ場所を指す</div></div>
       <div class="card good"><div class="sub ok">相対パス：今いる場所からたどる</div>
-        <div class="code" style="font-size:15px"><span class="ok">./</span>main.ts <span class="muted" style="font-family:Noto Sans CJK JP">… 同じフォルダ</span></div>
-        <div class="code" style="font-size:15px;margin-top:4px"><span style="color:#c27400;font-weight:700">../</span>memo.txt <span class="muted" style="font-family:Noto Sans CJK JP">… 1つ上のフォルダ</span></div></div>
+        <div class="code" style="font-size:16.5px"><span class="ok">./</span>main.ts <span class="muted" style="font-family:Noto Sans CJK JP">… 同じフォルダ</span></div>
+        <div class="code" style="font-size:16.5px;margin-top:4px"><span style="color:#c27400;font-weight:700">../</span>memo.txt <span class="muted" style="font-family:Noto Sans CJK JP">… 1つ上のフォルダ</span></div></div>
       <div class="small muted"><code>.</code> は「今いるフォルダ」、<code>..</code> は「1つ上のフォルダ」</div>
     </div>'''
     return f'<div class="title">絶対パスと相対パス</div><div class="row" style="align-items:flex-start;gap:24px">{tree}{legend}</div>'
@@ -66,14 +66,14 @@ def _():
         return f'''<div class="{cls}" style="width:290px;align-self:stretch">
           <div class="sub">{title}</div><div class="small muted" style="margin-bottom:10px">{desc}</div>{body}</div>'''
     work = area('① 作業ツリー', 'ふだん編集しているファイル',
-                '<div class="col" style="gap:6px"><div class="card white code" style="padding:6px 10px">main.ts <span class="ng" style="font-size:13px">変更あり</span></div>'
-                '<div class="card white code" style="padding:6px 10px">style.css <span class="ng" style="font-size:13px">変更あり</span></div></div>'
+                '<div class="col" style="gap:6px"><div class="card white code" style="padding:6px 10px">main.ts <span class="ng" style="font-size:15px">変更あり</span></div>'
+                '<div class="card white code" style="padding:6px 10px">style.css <span class="ng" style="font-size:15px">変更あり</span></div></div>'
                 '<div class="small muted" style="margin-top:10px"><code>git status</code>・<code>git diff</code><br>で確かめる</div>')
     stage = area('② ステージ', '次の記録に含める変更を置く場所',
                  '<div class="card white code" style="padding:6px 10px">main.ts</div>'
                  '<div class="small muted" style="margin-top:10px">記録したい変更だけを選んで載せる</div>')
     hist = area('③ 履歴（コミット）', 'メッセージ付きで記録したもの',
-                '<div class="col" style="gap:6px;font-size:14px">'
+                '<div class="col" style="gap:6px;font-size:16px">'
                 f'<div class="card green" style="padding:6px 10px"><span class="code b">a1b2c3d</span> 合計金額を計算する関数を追加</div>'
                 '<div class="card white" style="padding:6px 10px"><span class="code">9f8e7d6</span> 最初のコミット</div></div>'
                 '<div class="small muted" style="margin-top:10px"><code>git log</code> で見る</div>')
@@ -99,14 +99,14 @@ def _():
         s.append(f'<circle cx="{x}" cy="{yb}" r="15" fill="#fff" stroke="{GREEN}" stroke-width="5"/>')
     s.append(f'<polygon points="{W - 60},{ym - 12} {W - 36},{ym} {W - 60},{ym + 12}" fill="{BLUE}"/>')
     # ラベル
-    s.append(f'<text x="10" y="{ym - 30}" font-family="Noto Sans Mono CJK JP" font-size="19" font-weight="700" fill="{BLUE}">main</text>')
-    s.append(f'<text x="320" y="{yb + 48}" font-family="Noto Sans Mono CJK JP" font-size="19" font-weight="700" fill="{GREEN_TEXT}">add-login</text>')
-    s.append(f'<text x="450" y="{yb + 48}" font-size="16" fill="#4b5563">ログイン機能を作る（コミットを重ねる）</text>')
-    s.append(f'<text x="180" y="{ym - 30}" text-anchor="middle" font-size="15" fill="#4b5563">ここから枝分かれ</text>')
-    s.append(f'<text x="720" y="{ym - 30}" text-anchor="middle" font-size="15" font-weight="700" fill="{DARK}">合流（マージ）</text>')
-    s.append(f'<text x="450" y="{ym - 30}" text-anchor="middle" font-size="15" fill="#4b5563">main は壊れないまま</text>')
+    s.append(f'<text x="10" y="{ym - 30}" font-family="Noto Sans Mono CJK JP" font-size="20" font-weight="700" fill="{BLUE}">main</text>')
+    s.append(f'<text x="320" y="{yb + 48}" font-family="Noto Sans Mono CJK JP" font-size="20" font-weight="700" fill="{GREEN_TEXT}">add-login</text>')
+    s.append(f'<text x="450" y="{yb + 48}" font-size="18" fill="#4b5563">ログイン機能を作る（コミットを重ねる）</text>')
+    s.append(f'<text x="180" y="{ym - 30}" text-anchor="middle" font-size="17" fill="#4b5563">ここから枝分かれ</text>')
+    s.append(f'<text x="720" y="{ym - 30}" text-anchor="middle" font-size="17" font-weight="700" fill="{DARK}">合流（マージ）</text>')
+    s.append(f'<text x="450" y="{ym - 30}" text-anchor="middle" font-size="17" fill="#4b5563">main は壊れないまま</text>')
     svg = f'<svg width="{W}" height="260">{"".join(s)}</svg>'
-    cmds = f'''<div class="row" style="gap:18px;margin-top:4px;font-size:15px">
+    cmds = f'''<div class="row" style="gap:18px;margin-top:4px;font-size:16.5px">
       <div class="card white" style="padding:8px 14px"><code>git switch -c add-login</code> 枝を作って移る</div>
       <div class="card white" style="padding:8px 14px"><code>git switch main</code> → <code>git merge add-login</code> 取り込む</div></div>'''
     return f'<div class="title">ブランチとマージ</div>{svg}{cmds}'
@@ -118,13 +118,13 @@ def _():
     def layer(label, value, color, fill, inner, pad, dashed=False):
         st = 'dashed' if dashed else 'solid'
         return f'''<div style="position:relative;border:2.5px {st} {color};background:{fill};border-radius:10px;padding:{pad}">
-          <div style="position:absolute;top:6px;left:12px;font-size:15px;font-weight:700;color:{color}">{label}
-          <span class="code" style="font-weight:500;font-size:14px;margin-left:6px">{value}</span></div>{inner}</div>'''
+          <div style="position:absolute;top:6px;left:12px;font-size:16.5px;font-weight:700;color:{color}">{label}
+          <span class="code" style="font-weight:500;font-size:16px;margin-left:6px">{value}</span></div>{inner}</div>'''
     content = f'<div style="background:#dbe8f8;border:2px solid {BLUE};border-radius:6px;padding:22px;text-align:center;font-weight:700;color:{BLUE}">content（中身）<div class="small" style="font-weight:500;color:#1f2937">文字や画像</div></div>'
     padding = layer('padding', '16px … 中身と枠線の間', GREEN_TEXT, '#e4f7ec', content, '40px 30px 26px')
     border = layer('border', '1px solid #ddd … 枠線', DARK, '#fff', padding, '40px 26px 22px')
     margin = layer('margin', '24px auto … 外側の余白（ほかの要素との間）', '#c27400', '#fff6e5', border, '40px 34px 30px', dashed=True)
-    note = f'''<div class="card" style="margin-top:16px;font-size:15px"><span class="b">box-sizing: border-box</span> にすると、
+    note = f'''<div class="card" style="margin-top:16px;font-size:16.5px"><span class="b">box-sizing: border-box</span> にすると、
       <code>width: 300px</code> が <span class="b">枠線まで含めた幅</span>（border の外側まで）になる。指定しないと中身だけの幅になり、padding と border の分だけ大きくなる</div>'''
     return f'<div class="title">ボックスモデル：要素は4層の箱</div>{margin}{note}'
 
@@ -156,7 +156,7 @@ def _():
 # ---------- x05 DOM ----------
 @fig('x05-dom-tree', 1080)
 def _():
-    html = '''<div class="card code" style="font-size:14.5px;line-height:1.75;width:330px;white-space:pre">&lt;<span class="k">html</span>&gt;
+    html = '''<div class="card code" style="font-size:16px;line-height:1.75;width:330px;white-space:pre">&lt;<span class="k">html</span>&gt;
   &lt;<span class="k">head</span>&gt;
     &lt;<span class="k">title</span>&gt;買い物リスト&lt;/<span class="k">title</span>&gt;
   &lt;/<span class="k">head</span>&gt;
@@ -189,22 +189,22 @@ def _():
         fill, stroke = ('#1f2937', '#1f2937') if k == 'document' else ('#ebf2f9', BLUE)
         tc = '#fff' if k == 'document' else BLUE
         s.append(f'<rect x="{x - w / 2}" y="{y - 18}" width="{w}" height="36" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
-        s.append(f'<text x="{x}" y="{y + 6}" text-anchor="middle" font-family="Noto Sans Mono CJK JP" font-size="16" font-weight="700" fill="{tc}">{tag}</text>')
+        s.append(f'<text x="{x}" y="{y + 6}" text-anchor="middle" font-family="Noto Sans Mono CJK JP" font-size="18" font-weight="700" fill="{tc}">{tag}</text>')
         if text:
-            s.append(f'<text x="{x}" y="{y + 40}" text-anchor="middle" font-size="14" fill="#4b5563">「{text}」</text>')
+            s.append(f'<text x="{x}" y="{y + 40}" text-anchor="middle" font-size="16" fill="#4b5563">「{text}」</text>')
     tree = f'<svg width="610" height="400">{"".join(s)}</svg>'
     return (f'<div class="title">DOM：HTML をオブジェクトの木として持つ</div>'
-            f'<div class="row" style="gap:6px;align-items:center">{html}{arrow("right", 70, label="ブラウザが<br>読み込む")}{tree}</div>'
+            f'<div class="row" style="gap:6px;align-items:center">{html}{arrow("right", 70, label="読み込む")}{tree}</div>'
             f'<div class="small muted" style="margin-top:4px">1つ1つの箱がオブジェクト。TypeScript から読み書きすると、ページを読み込み直さずに画面が変わる</div>')
 
 
 # ---------- x06 Web の仕組み ----------
-@fig('x06-client-server', 980)
+@fig('x06-client-server', 1080)
 def _():
-    client = f'''<div class="card" style="width:250px;text-align:center">{icon('pc')}
+    client = f'''<div class="card" style="width:290px;text-align:center">{icon('pc')}
       <div class="sub" style="margin:4px 0">クライアント</div><div class="small muted">お願いする側<br>（ブラウザ、スマホのアプリ）</div></div>'''
-    server = f'''<div class="card" style="width:250px;text-align:center">{icon('server')}
-      <div class="sub" style="margin:4px 0">サーバー</div><div class="small muted">お願いに応えてデータを返す<br>コンピュータ</div></div>'''
+    server = f'''<div class="card" style="width:290px;text-align:center">{icon('server')}
+      <div class="sub" style="margin:4px 0">サーバー</div><div class="small muted">お願いに応えて<br>データを返すコンピュータ</div></div>'''
     mid = f'''<div class="col" style="gap:26px;width:380px">
       <div><div class="row" style="justify-content:space-between"><span class="b" style="color:{BLUE}">リクエスト</span><code>GET /products</code></div>
         {arrow("right", 380, color=BLUE)}<div class="small muted">「/products のページをください」</div></div>

@@ -21,11 +21,11 @@ CSS = f"""
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; background: #fff; }}
 .fig {{ display: inline-block; background: #fff; color: #1f2937; padding: 28px 32px 32px;
-  font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif; font-size: 17px; line-height: 1.5; }}
-.title {{ color: {GREEN_TEXT}; font-weight: 700; font-size: 22px; margin: 0 0 22px; }}
-.sub {{ font-weight: 700; font-size: 17px; margin: 0 0 10px; }}
+  font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif; font-size: 19px; line-height: 1.5; }}
+.title {{ color: {GREEN_TEXT}; font-weight: 700; font-size: 25px; margin: 0 0 22px; }}
+.sub {{ font-weight: 700; font-size: 19px; margin: 0 0 10px; }}
 .muted {{ color: #6b7280; }}
-.small {{ font-size: 14px; }}
+.small {{ font-size: 16px; }}
 .code, code {{ font-family: 'Noto Sans Mono CJK JP', monospace; }}
 code {{ background: #eef1f4; border-radius: 5px; padding: 1px 6px; font-size: 0.92em; }}
 .card {{ background: #f3f4f6; border: 1.5px solid #dee1e4; border-radius: 12px; padding: 14px 18px; }}
@@ -36,7 +36,7 @@ code {{ background: #eef1f4; border-radius: 5px; padding: 1px 6px; font-size: 0.
 .card.blue {{ background: #ebf2f9; border-color: #b9d0ee; }}
 .card.dash {{ border-style: dashed; background: #fff; }}
 .pill {{ display: inline-block; background: {DARK}; color: #fff; border-radius: 999px; padding: 3px 14px;
-  font-weight: 700; font-size: 15px; white-space: nowrap; }}
+  font-weight: 700; font-size: 16px; white-space: nowrap; }}
 .pill.green {{ background: {GREEN}; }}
 .pill.red {{ background: {RED}; }}
 .pill.blue {{ background: {BLUE}; }}
@@ -53,11 +53,11 @@ code {{ background: #eef1f4; border-radius: 5px; padding: 1px 6px; font-size: 0.
 .col {{ display: flex; flex-direction: column; gap: 12px; }}
 .center {{ text-align: center; }}
 .grid {{ display: grid; gap: 16px; }}
-table.t {{ border-collapse: collapse; font-size: 16px; }}
+table.t {{ border-collapse: collapse; font-size: 18px; }}
 table.t th {{ background: {GREEN}; color: #fff; font-weight: 700; padding: 8px 16px; border: 2px solid #fff; }}
 table.t td {{ padding: 8px 16px; border: 1.5px solid #c9ced4; background: #fff; }}
 .arrow {{ display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: {GREEN_TEXT};
-  font-weight: 700; font-size: 14px; }}
+  font-weight: 700; font-size: 16px; }}
 """
 
 
@@ -207,22 +207,22 @@ def seq(lanes, steps, width, lane_w=200, row_h=64, top=136):
             body.append(f'<line x1="{x1 + d * 8}" y1="{y}" x2="{x2 - d * 18}" y2="{y}" stroke="{color}" stroke-width="3.5"/>'
                         f'<polygon points="{x2 - d * 6},{y} {x2 - d * 20},{y - 8} {x2 - d * 20},{y + 8}" fill="{color}"/>')
             cx = (x1 + x2) / 2
-            rows.append(f'<div style="position:absolute;left:{min(x1, x2) + 14}px;width:{abs(x2 - x1) - 28}px;top:{y - 34}px;text-align:center;font-size:15px;line-height:1.3">'
+            rows.append(f'<div style="position:absolute;left:{min(x1, x2) + 14}px;width:{abs(x2 - x1) - 28}px;top:{y - 34}px;text-align:center;font-size:17px;line-height:1.3">'
                         f'<span style="background:#fff;padding:0 6px;font-weight:700;color:{color}">{label}</span></div>')
             if sub:
-                rows.append(f'<div style="position:absolute;left:{min(x1, x2) + 14}px;width:{abs(x2 - x1) - 28}px;top:{y + 8}px;text-align:center;font-size:13.5px;color:#4b5563;line-height:1.35">{sub}</div>')
+                rows.append(f'<div style="position:absolute;left:{min(x1, x2) + 14}px;width:{abs(x2 - x1) - 28}px;top:{y + 8}px;text-align:center;font-size:15.5px;color:#4b5563;line-height:1.35">{sub}</div>')
             y += row_h
         elif st[0] == 'note':
             _, lane, text, color = st
             lines_n = text.count('<br>') + 1
-            nh = 16 + 20 * lines_n
+            nh = 18 + 23 * lines_n
             rows.append(f'<div style="position:absolute;left:{xs[lane] - lane_w / 2 + 8}px;width:{lane_w - 16}px;top:{y - 30}px;'
-                        f'background:#fff;border:2px solid {color};border-radius:10px;padding:6px 10px;font-size:14px;text-align:center;line-height:1.4">{text}</div>')
+                        f'background:#fff;border:2px solid {color};border-radius:10px;padding:6px 10px;font-size:16px;text-align:center;line-height:1.4">{text}</div>')
             y += nh + 46
     height = y - row_h / 2 + 20
     heads = ''.join(
         f'<div style="position:absolute;left:{x - lane_w / 2}px;width:{lane_w}px;top:0;text-align:center">{icon(ic, 46, col)}'
-        f'<div style="font-weight:700;font-size:15px;color:{col}">{name}</div></div>' for (name, ic, col), x in zip(lanes, xs))
+        f'<div style="font-weight:700;font-size:17px;color:{col}">{name}</div></div>' for (name, ic, col), x in zip(lanes, xs))
     lines = ''.join(f'<line x1="{x}" y1="{top - 22}" x2="{x}" y2="{height}" stroke="#c9ced4" stroke-width="2" stroke-dasharray="6 6"/>' for x in xs)
     return (f'<div style="position:relative;width:{width}px;height:{height + 10}px">{heads}'
             f'<svg style="position:absolute;left:0;top:0" width="{width}" height="{height + 10}">{lines}{"".join(body)}</svg>{"".join(rows)}</div>')

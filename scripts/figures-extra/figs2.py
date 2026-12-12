@@ -15,8 +15,8 @@ def _():
       {item(False, 60)}{item(False, 40)}{item(True, 80)}
       <div style="height:150px"></div>
       <div class="row" style="gap:8px;padding:10px 4px 0;border-top:2px solid #e3e6ea">
-        <div style="flex:1;height:38px;border:2px solid #9aa3ad;border-radius:8px;display:flex;align-items:center;padding-left:10px;color:#9aa3ad;font-size:14px">新しい項目を入力</div>
-        <div style="width:64px;height:38px;border-radius:8px;background:#6b7280;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px">追加</div></div></div>'''
+        <div style="flex:1;height:38px;border:2px solid #9aa3ad;border-radius:8px;display:flex;align-items:center;padding-left:10px;color:#9aa3ad;font-size:16px">新しい項目を入力</div>
+        <div style="width:64px;height:38px;border-radius:8px;background:#6b7280;color:#fff;display:grid;place-items:center;font-weight:700;font-size:16.5px">追加</div></div></div>'''
     note = lambda n, t, d: f'''<div class="row" style="align-items:flex-start;gap:12px"><span class="num">{n}</span>
       <div><div class="b">{t}</div><div class="small muted">{d}</div></div></div>'''
     notes = f'''<div class="col" style="gap:20px;width:440px">
@@ -33,7 +33,7 @@ def _():
 def _():
     app = f'''<div class="card" style="width:330px">
       <div class="pill">App</div>
-      <div class="code" style="font-size:14px;margin-top:10px;line-height:1.8;white-space:pre">&lt;<span class="k">TodoItem</span>
+      <div class="code" style="font-size:16px;margin-top:10px;line-height:1.8;white-space:pre">&lt;<span class="k">TodoItem</span>
   <span class="n">title</span>=<span class="s">"牛乳を買う"</span>
   <span class="n">done</span>={{<span class="k">false</span>}} /&gt;
 &lt;<span class="k">TodoItem</span>
@@ -49,15 +49,15 @@ def _():
             f'<div class="small muted" style="margin-top:14px">同じ部品（TodoItem）に違う props を渡すと、違う中身が表示される。関数に違う引数を渡すのと同じ</div>')
 
 
-@fig('x09-state-rerender', 1000)
+@fig('x09-state-rerender', 1100)
 def _():
-    step = lambda n, t, body: f'''<div class="card" style="width:270px;align-self:stretch"><div class="row" style="gap:10px"><span class="num">{n}</span><span class="b">{t}</span></div>
+    step = lambda n, t, body: f'''<div class="card" style="width:300px;align-self:stretch"><div class="row" style="gap:10px"><span class="num">{n}</span><span class="b" style="white-space:nowrap">{t}</span></div>
       <div style="margin-top:10px">{body}</div></div>'''
     btn = lambda c: f'<div style="display:inline-block;margin-top:6px;padding:8px 16px;border-radius:10px;background:{BLUE};color:#fff;font-weight:700">{c} 回押されました</div>'
     s1 = step(1, '画面を表示', f'<div class="code small">count は <span class="n b">0</span></div>{btn(0)}')
     s2 = step(2, 'ボタンが押される', '<div class="code small" style="line-height:1.7"><span class="k">setCount</span>(count + 1)<br><span class="c">// 「1 にして」と React に頼む</span></div>')
     s3 = step(3, 'React がもう一度呼ぶ', f'<div class="code small">Counter() が再び実行され<br>count は <span class="n b">1</span></div>{btn(1)}')
-    loop = f'''<div style="margin:6px 0 0 135px;width:690px;height:46px;border:3px solid {GREEN};border-top:none;border-radius:0 0 16px 16px;position:relative">
+    loop = f'''<div style="margin:6px 0 0 150px;width:760px;height:46px;border:3px solid {GREEN};border-top:none;border-radius:0 0 16px 16px;position:relative">
       <div style="position:absolute;left:-12px;top:-14px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:16px solid {GREEN}"></div>
       <div class="small ok" style="position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;background:#fff;padding:0 8px">押すたびにくり返す</div></div>'''
     ng = f'''<div class="card bad small" style="margin-top:40px"><span class="ng">×</span> <code>count++</code> のように直接書き換えると、React は変化に気づけず、画面は描き直されない。
@@ -74,11 +74,11 @@ def _():
     box = lambda t, d, extra='': f'''<div class="card white" style="width:196px;height:200px"><div class="b">{t}</div><div class="small muted" style="margin-top:4px">{d}</div>{extra}</div>'''
     mw = box('ミドルウェア', 'すべてのリクエストに共通の処理', '<div class="code small" style="margin-top:8px">logger()<br>cors()<br><span class="c">ログイン確認</span></div>')
     rt = box('ルーティング', 'メソッドとパスで振り分ける',
-             '<div class="code" style="font-size:12.5px;margin-top:8px;line-height:1.8"><span class="muted">GET /api/todos</span><br><span class="muted">GET /api/todos/:id</span><br>'
+             '<div class="code" style="font-size:14.5px;margin-top:8px;line-height:1.8"><span class="muted">GET /api/todos</span><br><span class="muted">GET /api/todos/:id</span><br>'
              f'<span style="background:#eafaf0;color:{GREEN_TEXT};font-weight:700;padding:1px 4px;border-radius:4px">POST /api/todos ✓</span></div>')
     zv = box('zValidator', 'Zod で形を確かめる', f'<div class="small" style="margin-top:8px">合わない → <span class="ng">400</span> を返して終わり</div>')
     fn = box('処理する関数', '正しいデータだけが届く', '<div class="code small" style="margin-top:8px">todos.push(todo)</div>')
-    res = f'''<div class="card good" style="width:196px"><div class="ok">レスポンス</div><div class="code small" style="margin-top:6px">201 Created</div><div class="small muted">戻り値がそのまま返る</div></div>'''
+    res = f'''<div class="card good" style="width:196px"><div class="ok">レスポンス</div><div class="code small" style="margin-top:6px">201 Created</div><div class="small muted">戻り値を返す</div></div>'''
     fn = f'<div class="col" style="gap:6px;align-items:center">{fn}{arrow("down", 34, thick=7, head=16)}{res}</div>'
     a = arrow('right', 30, thick=7, head=16)
     return (f'<div class="title">リクエストが処理される順番（Hono）</div>'
@@ -86,20 +86,20 @@ def _():
 
 
 # ---------- x11 フロントとバックをつなぐ ----------
-@fig('x11-type-gap', 1040)
+@fig('x11-type-gap', 1120)
 def _():
     side = lambda t, code, cls='card': f'''<div class="{cls}" style="width:330px"><div class="pill">{t}</div>
-      <div class="code" style="font-size:13.5px;margin-top:10px;line-height:1.75;white-space:pre">{code}</div></div>'''
+      <div class="code" style="font-size:15.5px;margin-top:10px;line-height:1.75;white-space:pre">{code}</div></div>'''
     be = side('バックエンド', '<span class="k">type</span> Todo = {\n  id: number;\n  <span class="ng" style="font-weight:700">name</span>: string; <span class="c">// title から変更</span>\n};')
     fe1 = side('フロントエンド', '<span class="k">const</span> todos: Todo[] =\n  <span class="k">await</span> res.json();\ntodos[0].<span style="text-decoration:underline wavy {RED}">title</span>\n<span class="c">// 実行するまで気づけない</span>'.replace('{RED}', RED))
     fe2 = side('フロントエンド', '<span class="k">const</span> res = <span class="k">await</span>\n  client.api.todos.$get();\n<span class="k">const</span> todos = <span class="k">await</span> res.json();\ntodos[0].<span style="text-decoration:underline wavy {RED}">title</span>\n<span class="ng">// その場で型エラー</span>'.replace('{RED}', RED))
-    gap = f'''<div class="col" style="align-items:center;gap:4px;width:200px">
+    gap = f'''<div class="col" style="align-items:center;gap:4px;width:250px">
       <div class="code small">fetch("/api/todos")</div>
-      <div style="width:180px;border-top:3px dashed {RED}"></div>
-      <div class="ng small center">型がつながらない<br>（中身が本当に Todo[] かは<br>誰も保証していない）</div></div>'''
-    link = f'''<div class="col" style="align-items:center;gap:4px;width:200px">
+      <div style="width:220px;border-top:3px dashed {RED}"></div>
+      <div class="ng small center">型がつながらない<br>（本当に Todo[] かは<br>誰も保証していない）</div></div>'''
+    link = f'''<div class="col" style="align-items:center;gap:4px;width:250px">
       <div class="code small">import type {{ AppType }}</div>
-      {arrow("right", 180)}
+      {arrow("right", 220)}
       <div class="ok small center">バックエンドの型が<br>そのまま届く</div></div>'''
     return (f'<div class="title">フロントとバックの「型の断絶」と Hono RPC</div>'
             f'<div class="sub ng" style="margin-bottom:8px">ふつうに fetch すると</div>'
@@ -156,18 +156,18 @@ def _():
 
 
 # ---------- x13 マイグレーション ----------
-@fig('x13-migration', 1150)
+@fig('x13-migration', 1220)
 def _():
-    step = lambda n, t, body: f'''<div class="card" style="width:330px;align-self:stretch"><div class="row" style="gap:10px"><span class="num">{n}</span><span class="b">{t}</span></div>
+    step = lambda n, t, body: f'''<div class="card" style="width:354px;align-self:stretch"><div class="row" style="gap:10px"><span class="num">{n}</span><span class="b" style="white-space:nowrap">{t}</span></div>
       <div style="margin-top:10px">{body}</div></div>'''
     s1 = step(1, 'スキーマを書き換える', '<div class="code small" style="line-height:1.7"><span class="c">// db/schema.ts</span><br>users = sqliteTable("users", {<br>&nbsp;&nbsp;…<br>'
               f'&nbsp;&nbsp;<span style="background:#eafaf0;color:{GREEN_TEXT};font-weight:700">avatarUrl: text("avatar_url"),</span><br>}})</div>')
     s2 = step(2, '差分から SQL ファイルを作る', '<div class="code small">$ npx drizzle-kit generate</div>'
-              '<div class="col" style="gap:4px;margin-top:10px;font-size:13px" class="code">'
+              '<div class="col" style="gap:4px;margin-top:10px;font-size:15px" class="code">'
               '<div class="card white code" style="padding:4px 8px">drizzle/0000_init.sql</div>'
               f'<div class="card green code" style="padding:4px 8px">drizzle/0001_add_avatar_url.sql</div></div>'
               '<div class="small muted" style="margin-top:6px">順番付きで Git に入れる</div>')
-    db = lambda t, flag, col: f'''<div class="row" style="gap:8px">{icon("db", 38, col)}<div><div class="b small">{t}</div><div class="code" style="font-size:12.5px">{flag}</div></div></div>'''
+    db = lambda t, flag, col: f'''<div class="row" style="gap:8px">{icon("db", 38, col)}<div><div class="b small">{t}</div><div class="code" style="font-size:14.5px">{flag}</div></div></div>'''
     s3 = step(3, 'データベースに適用する', f'<div class="col" style="gap:10px">{db("手元の開発用 DB", "--local", BLUE)}{db("本番の DB", "--remote", RED)}</div>'
               '<div class="small muted" style="margin-top:8px">データを残したまま、まだ適用していない SQL だけを順に実行</div>')
     return (f'<div class="title">マイグレーション：テーブルの形の変更を順番に記録して適用する</div>'

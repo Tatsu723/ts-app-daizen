@@ -128,21 +128,21 @@ def _():
 
 
 # ---------- x18 Tauri ----------
-@fig('x18-tauri-arch', 980)
+@fig('x18-tauri-arch', 1000)
 def _():
     front = f'''<div class="card blue" style="width:520px"><div class="row" style="gap:10px"><span class="pill blue">画面（フロントエンド）</span></div>
       <div style="margin-top:10px"><span class="b">React + Vite + TypeScript</span></div>
-      <div class="small muted">OS にもともと入っている WebView（macOS は Safari、Windows は Edge の部品）で表示</div></div>'''
+      <div class="small muted">OS にもともと入っている WebView（Web ページを表示する部品）で表示</div></div>'''
     back = f'''<div class="card" style="width:520px;border-color:#e0a27a;background:#fff4ec"><div class="row" style="gap:10px"><span class="pill" style="background:#b7410e">裏側（バックエンド）：Rust</span></div>
-      <div style="margin-top:10px" class="small">ファイルの読み書き、通知やメニューなどの OS の機能、重い計算</div></div>'''
+      <div style="margin-top:10px" class="small">ファイルの読み書き、通知・カメラ・メニューなどの OS の機能、重い計算</div></div>'''
     mid = f'''<div class="row" style="gap:28px;margin:8px 0 8px 120px">
       <div class="row" style="gap:8px">{arrow("down", 56, color=BLUE)}<span class="small"><code>invoke("greet", {{ name }})</code><br>で呼び出す</span></div>
       <div class="row" style="gap:8px">{arrow("up", 56, color="#b7410e")}<span class="small">戻り値を Promise で<br>受け取る（await）</span></div></div>'''
-    os_ = f'''<div class="card white center" style="width:180px"><div class="b">OS</div><div class="small muted">macOS / Windows /<br>Linux</div></div>'''
+    os_ = f'''<div class="card white center" style="width:240px;white-space:nowrap"><div class="b">OS</div><div class="small muted">デスクトップ<br>Windows / macOS / Linux</div><div class="small muted" style="margin-top:4px">モバイル<br>iOS / Android</div></div>'''
     app = f'''<div style="border:3px solid {DARK};border-radius:16px;padding:16px 20px 20px;position:relative">
       <div class="pill" style="position:absolute;top:-16px;left:20px">Tauri アプリ</div>
       <div style="height:6px"></div>{front}{mid}{back}</div>'''
-    return (f'<div class="title">Tauri の仕組み：Web の画面 ＋ Rust の裏側</div>'
+    return (f'<div class="title">Tauri の仕組み：Web の画面 ＋ Rust の裏側で、ネイティブアプリを作る</div>'
             f'<div class="row" style="gap:16px;align-items:flex-end">{app}<div class="col" style="align-items:center;gap:4px;margin-bottom:52px">{arrow("both", 80, color="#9aa3ad", thick=7, head=16)}</div>'
             f'<div style="margin-bottom:28px">{os_}</div></div>')
 

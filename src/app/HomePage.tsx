@@ -9,7 +9,7 @@ const CONCEPTS = [
   ['環境構築なしで始める', 'TypeScript編はブラウザだけで完結。Node.js やターミナルは周辺知識編で導入します。'],
   ['型は最初から書く', '変数の章から型注釈を入れます。型エラーは、間違いを教えてくれる味方です。'],
   ['技術は絞って一本道', 'TypeScript / React + Vite / Hono / Drizzle / Cloudflare / Tauri の順に学べます。'],
-  ['学びが次につながる', 'Webアプリ編で作った画面をTauriでアプリ化し、型の考え方をRustで確かめます。'],
+  ['学びが次につながる', 'Webアプリ編で作った画面をTauriでネイティブアプリにし、型の考え方をRustで確かめます。'],
 ] as const;
 
 export function HomePage() {

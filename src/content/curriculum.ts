@@ -117,7 +117,7 @@ export const editions: Edition[] = [
         [17, 'チーム開発', 'Issue運用、コードレビュー、GitHub Actions'],
       ]),
       extraPart('ネイティブアプリ', [
-        [18, 'Tauri入門', 'React + Vite の画面をアプリ化する'],
+        [18, 'Tauri入門', 'React + Vite の画面をネイティブアプリにする（デスクトップ・モバイル）'],
         [19, 'Rust入門（Tauriに必要な範囲）', '所有権と借用、Result、enum、Tauriコマンド'],
         [20, 'Tauriでモバイルへ', 'iOS / Android 向けのビルド'],
       ]),

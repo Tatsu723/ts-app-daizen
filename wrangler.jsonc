@@ -1,26 +1,34 @@
 {
-  // Cloudflare Workers として公開する設定。
-  // /api/* は Hono のサーバー（server/index.ts）、それ以外はビルドした画面（dist）を返す
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ts-app-daizen",
-  "main": "server/index.ts",
-  "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    // React Router で章ごとの URL を扱うため、未知のパスは index.html を返す
-    "not_found_handling": "single-page-application",
-    // /api/* だけは先にサーバーで受ける
-    "run_worker_first": ["/api/*"]
-  },
-  // 進捗を保存する D1。database_id は `npx wrangler d1 create ts-app-daizen-db` で表示された値に書き換える（docs/google-login-setup.md）
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "ts-app-daizen-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ]
-  // GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET は wrangler secret put で登録する（手元では .dev.vars）
+	// Cloudflare Workers として公開する設定。
+	// /api/* は Hono のサーバー（server/index.ts）、それ以外はビルドした画面（dist）を返す
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ts-app-daizen",
+	"main": "server/index.ts",
+	"compatibility_date": "2026-11-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		// React Router で章ごとの URL を扱うため、未知のパスは index.html を返す
+		"not_found_handling": "single-page-application",
+		// /api/* だけは先にサーバーで受ける
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	// 進捗を保存する D1。database_id は `npx wrangler d1 create ts-app-daizen-db` で表示された値に書き換える（docs/google-login-setup.md）
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ts-app-daizen-db",
+			"database_id": "98c37206-7a3d-4327-afb5-e537e3be9773",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "ts_app_daizen_db",
+			"database_name": "ts-app-daizen-db",
+			"database_id": "98c37206-7a3d-4327-afb5-e537e3be9773",
+			"remote": true
+		}
+	]
+	// GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET は wrangler secret put で登録する（手元では .dev.vars）
 }

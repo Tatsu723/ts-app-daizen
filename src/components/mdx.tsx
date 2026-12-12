@@ -1,5 +1,6 @@
 import { isValidElement, useEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
+import { CopyButton, copyableShell } from './CopyButton';
 import { Playground } from './Playground';
 
 /* ---------- コールアウト：本筋から外れる補足やよりよい書き方を枠で囲む ---------- */
@@ -186,10 +187,14 @@ function Pre(props: ComponentProps<'pre'>) {
     if (lang === 'ts' || lang === 'typescript') return <Playground code={text} />;
     // ```error はエラーメッセージの表示（動かないコードとエラーを並べる）
     if (lang === 'error') return <ErrorMessage>{text}</ErrorMessage>;
+    const shell = lang === 'bash' || lang === 'sh' || lang === 'shell' || lang === 'console';
     return (
-      <pre className={`static-code lang-${lang || 'text'}`} data-lang={lang === 'js' ? 'JavaScript' : lang}>
-        {text}
-      </pre>
+      <div className="code-block">
+        <pre className={`static-code lang-${lang || 'text'}`} data-lang={lang === 'js' ? 'JavaScript' : lang}>
+          {text}
+        </pre>
+        <CopyButton getText={() => (shell ? copyableShell(text) : text)} />
+      </div>
     );
   }
   return <pre {...props} />;

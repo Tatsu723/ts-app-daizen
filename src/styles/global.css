@@ -869,11 +869,61 @@ pre {
   padding: 16px;
   margin: 20px 0;
 }
+/* ---------- コードのコピーボタン（右上） ---------- */
+.code-block {
+  position: relative;
+  margin: 20px 0;
+}
+.code-block > .static-code {
+  margin: 0;
+  /* 1行目がボタンと重ならないように、上に余白を取る */
+  padding-top: 40px;
+}
+.copy-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0.5px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-bg-elevated);
+  color: var(--c-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.15s, color 0.15s;
+}
+.copy-button:hover,
+.copy-button:focus-visible {
+  opacity: 1;
+  color: var(--c-text);
+}
+.copy-button.done {
+  opacity: 1;
+  color: var(--c-ok-text);
+  border-color: var(--c-ok);
+}
+.copy-button.error {
+  opacity: 1;
+  color: var(--c-ng);
+}
+/* エディタの上に重ねるときは、コードの右端と重ならないよう少し小さめに */
+.copy-button.on-editor {
+  top: 6px;
+  right: 10px;
+}
 .static-code[data-lang]:not([data-lang='']):not([data-lang='text'])::before {
   content: attr(data-lang);
   position: absolute;
-  top: 6px;
-  right: 12px;
+  top: 12px;
+  right: 92px;
   font-size: 11px;
   color: var(--c-muted);
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;

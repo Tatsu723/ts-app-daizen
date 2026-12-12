@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react';
+import { CopyButton } from './CopyButton';
 import { useEffect, useRef, useState } from 'react';
 import type { Files } from '../content/types';
 import { monaco } from '../runtime/monaco';
@@ -88,7 +89,8 @@ export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Pro
           ))}
         </div>
       )}
-      <div style={{ height }}>
+      <div style={{ height, position: 'relative' }}>
+        {current && <CopyButton className="on-editor" getText={() => current.model.getValue()} />}
         {current ? (
           <Editor
             height="100%"

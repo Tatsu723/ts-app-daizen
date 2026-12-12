@@ -58,6 +58,19 @@ export async function logout() {
   setAuth({ status: 'guest', loginFailed: false });
 }
 
+/** アカウントと、アカウントに保存した進捗をすべて消す。このブラウザの進捗も消す */
+export async function deleteAccount(): Promise<boolean> {
+  window.clearTimeout(timer);
+  timer = undefined;
+  const res = await fetch(`${API}/me`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
+  if (!res?.ok) return false;
+  stopAutoSave?.();
+  stopAutoSave = null;
+  progressSync.clearLocal();
+  setAuth({ status: 'guest', loginFailed: false });
+  return true;
+}
+
 /* ---------- 起動 ---------- */
 
 let started = false;

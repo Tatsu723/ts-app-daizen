@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { HomePage } from './app/HomePage';
 import { Layout } from './app/Layout';
+import { PrivacyPage, TermsPage } from './app/LegalPage';
 import './styles/global.css';
 
 // 章ページは Monaco Editor を含んで重いので、必要になってから読み込む
@@ -18,6 +19,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="*" element={<HomePage />} />
         </Route>
         <Route element={<Layout />}>
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
           <Route
             path="learn/:edition/:chapterId"
             element={

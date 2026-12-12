@@ -2335,3 +2335,72 @@ pre {
     height: 30px;
   }
 }
+
+/* ---------- 利用規約・プライバシーポリシー ---------- */
+
+.legal-layout {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 56px 28px 96px 48px;
+}
+.legal ul {
+  padding-left: 1.4em;
+}
+.legal li + li {
+  margin-top: 6px;
+}
+.legal-date {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 0.5px solid var(--c-separator);
+  color: var(--c-muted);
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .legal-layout {
+    padding: 32px 20px 64px;
+  }
+}
+/* サイドバーの目次の下：サイトについてのページへのリンク */
+.toc-about {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--c-separator);
+}
+.toc-about-link {
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+/* LP のフッター：利用規約などのリンクと著作権表示を並べる */
+.app-footer.compact .footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.app-footer.compact .footer-legal a {
+  color: var(--footer-text);
+}
+/* アカウントメニューの下部：削除（破壊的な操作なので小さく、確認を挟む）とポリシー */
+.account-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--c-separator);
+  font-size: 13px;
+}
+.account-delete {
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--c-ng);
+  font: inherit;
+  cursor: pointer;
+}
+.account-delete:hover {
+  text-decoration: underline;
+}

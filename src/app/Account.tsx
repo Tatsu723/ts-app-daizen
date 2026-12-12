@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { login, logout, startSync, useAuth, type AuthUser, type SyncStatus } from '../progress/sync';
+import { Link } from 'react-router';
+import { deleteAccount, login, logout, startSync, useAuth, type AuthUser, type SyncStatus } from '../progress/sync';
 
 const SYNC_TEXT: Record<SyncStatus, string> = {
   idle: '進捗はこのアカウントに保存されます',
@@ -91,6 +92,23 @@ export function AccountButton() {
             ログアウト
           </button>
           <p className="account-panel-note">ログアウトすると、このブラウザに残っている進捗は消えます（アカウントには残ります）。</p>
+          <div className="account-links">
+            <button
+              type="button"
+              role="menuitem"
+              className="account-delete"
+              onClick={async () => {
+                if (!window.confirm('アカウントと、保存した進捗・コードをすべて削除しますか？この操作は取り消せません。')) return;
+                setOpen(false);
+                if (!(await deleteAccount())) window.alert('削除できませんでした。時間をおいてもう一度お試しください。');
+              }}
+            >
+              アカウントを削除
+            </button>
+            <Link to="/privacy" onClick={() => setOpen(false)}>
+              プライバシーポリシー
+            </Link>
+          </div>
         </div>
       )}
     </div>

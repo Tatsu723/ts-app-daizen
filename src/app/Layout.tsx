@@ -151,7 +151,11 @@ function Footer({ compact }: { compact: boolean }) {
             {signedIn ? '学習の進捗と書きかけのコードは、アカウントに保存されます。' : note(auth.status)}
             {reset}
           </p>
-          <p className="footer-legal">Copyright © {new Date().getFullYear()} Tatsu723</p>
+          <p className="footer-legal">
+            <Link to="/terms">利用規約</Link>
+            <Link to="/privacy">プライバシーポリシー</Link>
+            <span>Copyright © {new Date().getFullYear()} Tatsu723</span>
+          </p>
         </div>
       </footer>
     );
@@ -175,6 +179,8 @@ function Footer({ compact }: { compact: boolean }) {
               )
             );
           })}
+          <Link to="/terms">利用規約</Link>
+          <Link to="/privacy">プライバシーポリシー</Link>
         </nav>
         <p className="footer-legal">Copyright © {new Date().getFullYear()} Tatsu723</p>
       </div>
@@ -241,6 +247,19 @@ function Sidebar() {
             </li>
           );
         })}
+      </ul>
+      {/* 目次の下に、サイトについてのページへのリンクを小さく置く */}
+      <ul className="toc-list toc-about" aria-label="このサイトについて">
+        <li>
+          <NavLink to="/terms" className={({ isActive }) => `toc-link toc-about-link ${isActive ? 'active' : ''}`}>
+            利用規約
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/privacy" className={({ isActive }) => `toc-link toc-about-link ${isActive ? 'active' : ''}`}>
+            プライバシーポリシー
+          </NavLink>
+        </li>
       </ul>
     </nav>
   );

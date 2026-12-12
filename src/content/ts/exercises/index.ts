@@ -22,7 +22,7 @@ import ch20 from './ch20';
 import ch21 from './ch21';
 import ch22 from './ch22';
 
-/** 章の ID → その章の演習問題（第0章は演習問題なし） */
+/** 章の ID → その章の演習問題（「プログラミングとTypeScript」の章は演習問題なし） */
 export const exercisesByChapter: Record<string, Exercise[]> = {
   ch01,
   ch02,

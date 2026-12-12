@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { chapterLabel, chapterPath, editions } from '../content/curriculum';
+import { chapterPath, editions } from '../content/curriculum';
 import { loadIndex, normalize, search, splitTerms, type SearchHit } from '../search/search';
 import { Icon } from './Layout';
 
@@ -146,7 +146,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                   onClick={() => go(hit)}
                 >
                   <div className="search-hit-chapter">
-                    {editions.find((ed) => ed.id === hit.chapter.edition)?.title} · {chapterLabel(hit.chapter)} {hit.chapter.title}
+                    {editions.find((ed) => ed.id === hit.chapter.edition)?.title} · {hit.chapter.title}
                   </div>
                   <div className="search-hit-title">
                     {hit.path.length ? (

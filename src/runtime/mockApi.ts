@@ -1,5 +1,5 @@
 /**
- * 第22章（非同期処理）の練習用 API。アプリ内のモックとして実装している。
+ * 「非同期処理」の章の練習用 API。アプリ内のモックとして実装している。
  * 仕様書 7「今後の検討事項」：外部サービスにするかモックにするかは未決定。
  * まずはオフラインでも動き、採点結果が安定するモックを採用する。
  */
@@ -16,7 +16,7 @@ export const mockUsers: MockUser[] = [
 
 export const mockTodos: MockTodo[] = [
   { id: 1, userId: 1, title: 'レポートを書く', completed: true },
-  { id: 2, userId: 1, title: '教材の第22章を読む', completed: false },
+  { id: 2, userId: 1, title: '教材の「非同期処理」の章を読む', completed: false },
   { id: 3, userId: 2, title: 'サークルの会議', completed: false },
   { id: 4, userId: 3, title: '買い物', completed: true },
 ];

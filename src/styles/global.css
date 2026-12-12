@@ -535,11 +535,6 @@ pre {
 .toc-link.pending {
   color: var(--c-muted);
 }
-.toc-num {
-  flex-shrink: 0;
-  margin-right: 0.4em;
-  font-variant-numeric: tabular-nums;
-}
 .toc-title {
   flex: 1;
   /* 日本語を文節の切れ目で折り返す（対応していないブラウザでは通常の折り返し） */
@@ -1633,13 +1628,6 @@ pre {
 a.grouped-row:hover {
   background: var(--c-hover);
   text-decoration: none;
-}
-.grouped-row .num {
-  width: 48px;
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--c-muted);
-  font-variant-numeric: tabular-nums;
 }
 .grouped-row .title {
   flex: 1;

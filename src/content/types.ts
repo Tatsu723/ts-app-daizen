@@ -43,7 +43,7 @@ export type Exercise = {
   /** 「ごまかし」の禁止（仕様書 3.3） */
   forbid?: { any?: boolean; assertion?: boolean };
   hints: string[];
-  /** 初期コードのままで正解になる問題（第1章の練習用）。検証スクリプトが参照する */
+  /** 初期コードのままで正解になる問題（「この教材の使い方」の章の練習用）。検証スクリプトが参照する */
   initialPasses?: boolean;
 };
 

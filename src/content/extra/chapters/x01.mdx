@@ -7,7 +7,7 @@
 
 - macOS：「ターミナル」アプリ
 - Windows：「ターミナル」アプリ（PowerShell）。本格的に開発するなら WSL（Windows の中で Linux を動かす仕組み）もおすすめです
-- VS Code：画面下の「ターミナル」パネル（第3章）
+- VS Code：画面下の「ターミナル」パネル（「開発ツール」の章）
 
 ターミナルには、次のような**プロンプト**が表示され、ここにコマンドを打ち込んで Enter を押します。
 
@@ -50,7 +50,7 @@ $ rm main.ts          # ファイルを削除する（ゴミ箱には入らな�
 - **絶対パス**：一番上から書く。`/Users/sato/projects/my-app/main.ts`
 - **相対パス**：今いる場所から書く。`./main.ts`（同じフォルダ）、`../memo.txt`（1つ上のフォルダ）
 
-TypeScript編の第21章で `import { add } from "./math";` と書いたときの `./` も、この相対パスです。
+TypeScript編の「モジュール」の章で `import { add } from "./math";` と書いたときの `./` も、この相対パスです。
 
 <Quiz
   q="今 /Users/sato/projects/my-app にいます。cd .. を実行すると、どこに移動するでしょう？"
@@ -113,12 +113,12 @@ $ npm run build
 
 <Note title="node_modules と package-lock.json">
 `npm install` すると、パッケージの本体が **node_modules** フォルダに、正確なバージョンが **package-lock.json** に記録されます。
-node_modules はとても大きいので、Git には入れません（第2章）。ほかの人は `npm install` だけで同じ環境を再現できます。
+node_modules はとても大きいので、Git には入れません（「Git / GitHub」の章）。ほかの人は `npm install` だけで同じ環境を再現できます。
 </Note>
 
 ## tsc で TypeScript を変換する
 
-TypeScript 編の第0章で、「TypeScript はいったん JavaScript に変換してから実行する」と説明しました。
+TypeScript編の「プログラミングとTypeScript」の章で、「TypeScript はいったん JavaScript に変換してから実行する」と説明しました。
 この変換をするのが **tsc**（TypeScript コンパイラ）です。
 
 ```bash
@@ -163,10 +163,10 @@ $ node dist/main.js  # 変換された JavaScript を実行する
 
 ## エラーが出たら
 
-ターミナルのエラーは英語で長く表示されますが、TypeScript 編の第1章と同じく、落ち着いて読めば大丈夫です。
+ターミナルのエラーは英語で長く表示されますが、TypeScript編の「この教材の使い方」の章と同じく、落ち着いて読めば大丈夫です。
 
 - `command not found`：コマンド名の打ち間違いか、インストールされていない
 - `No such file or directory` / `ENOENT`：ファイルが見つからない。`pwd` と `ls` で今いる場所を確かめる
-- `Permission denied`：権限がない（第25章「OS」）
+- `Permission denied`：権限がない（「OS」の章）
 
-エラーメッセージをそのまま検索したり、AI に貼り付けて質問したりするのも立派な方法です（第26章以降）。
+エラーメッセージをそのまま検索したり、AI に貼り付けて質問したりするのも立派な方法です（「AIでアプリを作る全体像」の章以降）。

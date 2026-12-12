@@ -18,7 +18,7 @@ console.log(user);
 
 ### メソッドを持つ型
 
-第8章で学んだメソッドも、interface に書けます。書き方は `type` のとき（第9章）と同じです。
+「オブジェクト」の章で学んだメソッドも、interface に書けます。書き方は `type` のとき（「型エイリアス」の章）と同じです。
 
 ```ts
 interface Greeter {
@@ -36,7 +36,7 @@ const greeter: Greeter = {
 console.log(greeter.greet());
 ```
 
-メソッドの中の `this` は、呼び出したときの「`.`」の左側のオブジェクト（ここでは `greeter`）を指します（第8章）。
+メソッドの中の `this` は、呼び出したときの「`.`」の左側のオブジェクト（ここでは `greeter`）を指します（「オブジェクト」の章）。
 
 ### extends で拡張する
 

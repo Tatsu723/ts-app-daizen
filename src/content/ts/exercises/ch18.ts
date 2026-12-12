@@ -207,7 +207,7 @@ console.log(formatList({ todos: [], nextId: 1 }));
 - \`{ type: "complete"; id: number; at: string }\` → \`completeTodo\`
 - \`{ type: "remove"; id: number }\` → \`removeTodo\`
 
-\`apply\` は switch 文で書き、\`default\` で \`never\` を使った網羅性チェックをしましょう（第15章）。
+\`apply\` は switch 文で書き、\`default\` で \`never\` を使った網羅性チェックをしましょう（「判別可能なユニオン」の章）。
 これまでに作った関数は、すでに用意してあります。`,
     initial: `${TYPES}
 ${ADD_TODO}

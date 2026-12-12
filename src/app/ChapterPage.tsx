@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { ChapterContext } from '../components/ChapterContext';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { mdxComponents } from '../components/mdx';
-import { chapterLabel, chapterPath, editions, findChapter } from '../content/curriculum';
+import { chapterPath, editions, findChapter } from '../content/curriculum';
 import type { ChapterMeta } from '../content/types';
 import { chapterStatus, progress, useProgress } from '../progress/store';
 import { STATUS_TEXT, StatusIcon } from './Layout';
@@ -48,10 +48,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
           {/* 1. 章のタイトルと、この章でできるようになること */}
           <header className="chapter-header">
             <div className="chapter-kicker">
-              <span>
-                {chapterLabel(chapter)}
-                {partTitle && ` · ${partTitle}`}
-              </span>
+              <span>{[editions.find((e) => e.id === chapter.edition)?.title, partTitle].filter(Boolean).join(' · ')}</span>
               {chapter.load && (
                 <span className={`status-chip ${status}`}>
                   <StatusIcon status={status} size={14} /> {STATUS_TEXT[status]}
@@ -108,7 +105,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
             {prev ? (
               <Link to={chapterPath(prev)} className="prev">
                 <span>前の章</span>
-                {chapterLabel(prev)} {prev.title}
+                {prev.title}
               </Link>
             ) : (
               <span />
@@ -116,7 +113,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
             {next ? (
               <Link to={chapterPath(next)} className="next">
                 <span>次の章</span>
-                {chapterLabel(next)} {next.title}
+                {next.title}
               </Link>
             ) : (
               <span />

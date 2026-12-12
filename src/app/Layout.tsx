@@ -5,6 +5,7 @@ import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
 import logoUrl from '../assets/logo.png';
+import { SearchButton } from './Search';
 
 const SIDEBAR_HIDDEN_KEY = 'ts-app-daizen:sidebar-hidden';
 
@@ -54,6 +55,7 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
             ))}
           </nav>
         )}
+        <SearchButton />
         <OverallProgress />
         <ThemeToggle />
       </header>
@@ -288,6 +290,7 @@ const ICON_PATHS = {
   chevron: 'M9.5 6l6 6-6 6',
   code: 'M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5.5l-3 13',
   layers: 'M12 4l8.5 4.5L12 13 3.5 8.5 12 4zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20',
 } as const;
 
 /** 線画のアイコン（SF Symbols 風）。色は文字色を引き継ぐ */

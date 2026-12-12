@@ -5,7 +5,7 @@ import figUrlParts from '../figures/x06-url-parts.png';
 
 ブラウザで Web ページを見るとき、裏側では次のようなやり取りが起きています。
 
-<Figure src={figClientServer} alt="クライアント（お願いする側。ブラウザやスマホのアプリ）が GET /products のリクエスト「/products のページをください」を送り、サーバー（お願いに応えてデータを返すコンピュータ）が 200 OK のレスポンス「はい、HTML です」を返す。このやり取りの決まりが HTTP" width={980} height={332} />
+<Figure src={figClientServer} alt="クライアント（お願いする側。ブラウザやスマホのアプリ）が GET /products のリクエスト「/products のページをください」を送り、サーバー（お願いに応えてデータを返すコンピュータ）が 200 OK のレスポンス「はい、HTML です」を返す。このやり取りの決まりが HTTP" width={1080} height={356} />
 
 - **クライアント**：お願いする側（ブラウザ、スマートフォンアプリ）
 - **サーバー**：お願いに応えて、データを返す側のコンピュータ
@@ -16,7 +16,7 @@ import figUrlParts from '../figures/x06-url-parts.png';
 
 **URL** は、インターネット上の「どこに、何を」お願いするかを表す住所です。
 
-<Figure src={figUrlParts} alt="URL https://shop.example.com:443/products/42?color=red&size=M#reviews の各部分。https がスキーム（通信の方法）、shop.example.com がホスト名（どのサーバーか）、:443 がポート（サーバーの窓口）、/products/42 がパス（サーバーの中の場所）、?color=red&size=M がクエリ（追加の条件）、#reviews がフラグメント（ページの中の位置）" width={1060} height={282} />
+<Figure src={figUrlParts} alt="URL https://shop.example.com:443/products/42?color=red&size=M#reviews の各部分。https がスキーム（通信の方法）、shop.example.com がホスト名（どのサーバーか）、:443 がポート（サーバーの窓口）、/products/42 がパス（サーバーの中の場所）、?color=red&size=M がクエリ（追加の条件）、#reviews がフラグメント（ページの中の位置）" width={1060} height={286} />
 
 - **スキーム**：やり取りの方法。`https` は暗号化された HTTP（「ネットワーク」の章）
 - **ホスト名**：どのサーバーか

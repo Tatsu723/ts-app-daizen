@@ -92,7 +92,7 @@ let mut text = String::from("完了");
 add_mark(&mut text);
 ```
 
-<Figure src={figOwnership} alt="所有権と借用の3つの場合。移動：let b = a のあと、&quot;りんご&quot; の持ち主は b になり、a はもう使えない。借用：&fruit で見るだけの貸し出しをし、返してもらえるので fruit はまだ使える。&mut：書き換えも許して貸し、text は &quot;完了！&quot; になる。書き換え用の貸し出しは同時に1つだけ" width={1100} height={432} />
+<Figure src={figOwnership} alt="所有権と借用の3つの場合。移動：let b = a のあと、&quot;りんご&quot; の持ち主は b になり、a はもう使えない。借用：&fruit で見るだけの貸し出しをし、返してもらえるので fruit はまだ使える。&mut：書き換えも許して貸し、text は &quot;完了！&quot; になる。書き換え用の貸し出しは同時に1つだけ" width={1100} height={452} />
 
 <Hint title="コンパイラと対話する">
 Rust のコンパイラのエラーメッセージはとても親切で、「ここで移動しています」「ここに & を付けてみては？」と具体的に教えてくれます。

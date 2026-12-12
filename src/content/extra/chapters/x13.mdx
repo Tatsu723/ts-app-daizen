@@ -159,7 +159,7 @@ $ npx wrangler d1 migrations apply my-app-db --remote   # 本番の DB
 
 マイグレーションのファイルは Git で管理します。ほかの人も同じ手順で、同じ形のデータベースを作れます。
 
-<Figure src={figMigration} alt="マイグレーションの3ステップ。① db/schema.ts に avatarUrl を追加して書き換える、② npx drizzle-kit generate で差分から drizzle/0001_add_avatar_url.sql を作る（順番付きで Git に入れる）、③ --local で手元の開発用 DB に、--remote で本番の DB に適用する。データを残したまま、まだ適用していない SQL だけを順に実行する" width={1150} height={324} />
+<Figure src={figMigration} alt="マイグレーションの3ステップ。① db/schema.ts に avatarUrl を追加して書き換える、② npx drizzle-kit generate で差分から drizzle/0001_add_avatar_url.sql を作る（順番付きで Git に入れる）、③ --local で手元の開発用 DB に、--remote で本番の DB に適用する。データを残したまま、まだ適用していない SQL だけを順に実行する" width={1220} height={348} />
 
 <Warning title="列の削除や名前の変更は慎重に">
 列を削除すると、その列のデータは消えます。本番に適用する前に、作られた SQL ファイルを必ず読んで、意図した変更になっているかを確かめましょう。

@@ -11,6 +11,7 @@ import figCh07Scope from '../figures/ch07-scope.png';
 税込み価格（10%）を計算して表示するプログラムを考えてみましょう。
 
 ```ts
+// Math.floor(…) は、小数点以下を切り捨てる
 const price1: number = 1200;
 console.log(`${price1}円 → 税込み${Math.floor(price1 * 1.1)}円`);
 

@@ -6,7 +6,7 @@ const exercises: Exercise[] = [
     title: '最高点を求める',
     kind: 'output',
     prompt: `点数の配列 \`scores\` から最高点を求めて、次のように出力しましょう。
-\`Math.max\` は使わずに、繰り返しを使って求めてみましょう。
+繰り返しを使って求めてみましょう。
 
 \`\`\`
 最高点: 95

@@ -51,7 +51,7 @@ type Shape = Circle | Rect;
 
 function area(shape: Shape): number {
   if (shape.kind === "circle") {
-    // ここでは shape は Circle
+    // ここでは shape は Circle（Math.PI は円周率）
     return Math.PI * shape.radius ** 2;
   }
   // ここでは shape は Rect

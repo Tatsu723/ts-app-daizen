@@ -80,23 +80,9 @@ console.log(todos[todos.length - 1]);
   explain="a.length は 3 なので、a[2]（最後の要素）の 30 になります。"
 />
 
-## for 文で配列を回す
-
-for 文と `length` を組み合わせると、配列のすべての要素を順番に処理できます。
-
-```ts
-const scores: number[] = [72, 95, 88];
-
-for (let i = 0; i < scores.length; i++) {
-  console.log(`${i + 1}番目: ${scores[i]}点`);
-}
-```
-
-条件が `i <= scores.length` ではなく `i < scores.length` であることに注意しましょう。
-
 ## for...of で配列を回す
 
-添字が必要ないときは、**for...of 文**を使うともっと簡単に書けます。
+配列のすべての要素を順番に処理するには、**for...of 文**を使います。
 
 ```ts
 const scores: number[] = [72, 95, 88];
@@ -110,11 +96,6 @@ console.log(`合計: ${total}`);
 
 `for (const 変数 of 配列)` と書くと、配列の要素が先頭から1つずつ変数に入って繰り返されます。
 `score` の型にマウスを乗せると、`number` と推論されていることがわかります。
-
-<Hint title="どちらを使う？">
-添字（何番目か）が必要なら for 文、要素だけが必要なら for...of 文を使いましょう。
-for...of 文は、添字の数え間違いが起きないぶん安全です。
-</Hint>
 
 ## TypeScriptならではのポイント
 

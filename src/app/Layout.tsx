@@ -234,9 +234,9 @@ function ChapterLink({ ch }: { ch: ChapterMeta }) {
   const ready = !!ch.load;
   return (
     <NavLink to={chapterPath(ch)} className={({ isActive }) => `toc-link ${isActive ? 'active' : ''} ${ready ? '' : 'pending'}`}>
-      <span className="toc-title">
-        <span className="toc-num">{ch.number}.</span> {ch.title}
-      </span>
+      {/* 番号と章名を別の箱にして、章名が折り返しても番号の右にそろうようにする */}
+      <span className="toc-num">{ch.number}.</span>
+      <span className="toc-title">{ch.title}</span>
       {!ready && <span className="toc-soon">準備中</span>}
     </NavLink>
   );

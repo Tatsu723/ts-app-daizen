@@ -401,7 +401,7 @@ pre {
 .toc-heading {
   margin: 0 0 4px;
   padding: 6px 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--c-text);
 }
@@ -430,8 +430,11 @@ pre {
   text-align: left;
 }
 .toc-link {
-  font-size: 13.5px;
-  min-height: 32px;
+  /* 番号と章名の間は gap ではなく狭めの余白にする */
+  gap: 0;
+  align-items: flex-start;
+  font-size: 15px;
+  min-height: 34px;
 }
 .toc-category {
   border: none;
@@ -442,7 +445,7 @@ pre {
 }
 /* 部：目次のいちばん上の階層 */
 .toc-part {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--c-muted);
 }
@@ -475,14 +478,19 @@ pre {
 }
 .toc-num {
   flex-shrink: 0;
+  margin-right: 0.4em;
   font-variant-numeric: tabular-nums;
 }
 .toc-title {
   flex: 1;
+  /* 日本語を文節の切れ目で折り返す（対応していないブラウザでは通常の折り返し） */
+  word-break: auto-phrase;
 }
 .toc-soon {
   flex-shrink: 0;
-  font-size: 11px;
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 /* 進捗アイコン（円：未着手は線だけ、学習中はアクセント色の線、完了は緑の塗りにチェック） */

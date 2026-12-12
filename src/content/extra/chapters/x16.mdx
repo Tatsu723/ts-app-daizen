@@ -1,3 +1,7 @@
+import figXss from '../figures/x16-xss.png';
+import figCsrf from '../figures/x16-csrf.png';
+import figSqlInjection from '../figures/x16-sql-injection.png';
+
 ## 「外から来るものは信用しない」
 
 Web アプリのセキュリティの基本は、**外から来るデータを信用しない**ことです。
@@ -34,6 +38,8 @@ commentEl.innerHTML = comment.body;
 この投稿を見たすべての人のブラウザで、スクリプトが実行されます。
 Cookie を盗まれたり、その人になりすまして勝手に操作されたりします。
 
+<Figure src={figXss} alt="XSS の流れ。① 攻撃者が img タグの onerror にスクリプトを入れた文字を投稿し、掲示板のサーバーはそのまま保存する、② ほかの利用者のブラウザに投稿の一覧を返し、innerHTML で表示するとスクリプトとして実行される、③ Cookie が攻撃者に送られる。防ぎ方は、textContent や React の { } で文字として表示し、Cookie に HttpOnly を付けること" width={1060} height={742} />
+
 ### 防ぎ方
 
 - 文字は**文字として**表示する。`textContent` を使う（「ブラウザとDOM」の章）
@@ -56,6 +62,8 @@ Cookie を盗まれたり、その人になりすまして勝手に操作され�
 
 bank.example にログインしている人がこのページを開くと、ブラウザは bank.example の Cookie を付けてリクエストを送ってしまいます。
 サーバーから見ると、本人の操作と区別がつきません。
+
+<Figure src={figCsrf} alt="CSRF の流れ。bank.example にログインしている利用者が、① 攻撃者のページ evil.example を開くと、② 隠れたフォームが自動で送信され、③ ブラウザが bank.example の Cookie を自動で付けて POST /api/transfer（送金）を送ってしまう。銀行からは本人の操作と区別がつかない。防ぎ方は SameSite=Lax、Origin の確認、データを変える操作に GET を使わないこと" width={1060} height={782} />
 
 ### 防ぎ方
 
@@ -98,6 +106,8 @@ await db.select().from(users).where(eq(users.email, email));
 ```
 
 値を別に渡せば、どんな文字が入っていても「ただの文字列」として扱われ、SQL の命令にはなりません。
+
+<Figure src={figSqlInjection} alt="悪い例：入力を SQL の文字列につなげると、email に ' OR '1'='1 と入力されたとき、入力の一部が SQL の命令として読まれ、すべての利用者のデータが返る。よい例：SQL にはプレースホルダー ? を書き、値は別に渡すので、どんな文字もただの文字列として扱われる" width={1060} height={468} />
 
 <Quiz
   q="SQL インジェクションを防ぐ一番確実な方法はどれでしょう？"

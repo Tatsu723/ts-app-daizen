@@ -1,19 +1,10 @@
+import figDomTree from '../figures/x05-dom-tree.png';
+
 ## DOM とは
 
 ブラウザは HTML を読み込むと、それを**オブジェクトの木**に変換して持っています。これを **DOM**（Document Object Model）といいます。
 
-```text
-document
-└── html
-    ├── head
-    │   └── title  「買い物リスト」
-    └── body
-        ├── h1      「買い物リスト」
-        ├── ul
-        │   ├── li  「りんご」
-        │   └── li  「牛乳」
-        └── button 「追加」
-```
+<Figure src={figDomTree} alt="HTML をブラウザが読み込むと、document の下に html、その下に head と body がある木になる。head の下に title「買い物リスト」、body の下に h1「買い物リスト」、ul（li「りんご」、li「牛乳」）、button「追加」。1つ1つの箱がオブジェクト" width={1080} height={540} />
 
 TypeScript（JavaScript）から DOM のオブジェクトを操作すると、**ページを読み込み直さずに**画面の中身を変えられます。
 TypeScript編の「オブジェクト」の章で学んだオブジェクトのプロパティやメソッドを、そのまま使います。

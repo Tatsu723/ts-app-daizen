@@ -1,3 +1,6 @@
+import figDns from '../figures/x24-dns.png';
+import figUrlToPage from '../figures/x24-url-to-page.png';
+
 ## ネットワークとインターネット
 
 コンピュータどうしをつないでデータをやり取りできるようにしたものを**ネットワーク**といいます。
@@ -44,13 +47,7 @@ Vite の開発サーバー（「フロントエンド」の章）の `http://loc
 `example.com` のような**ドメイン名**は、人間が覚えやすいように付けた名前です。実際に通信するには IP アドレスが必要です。
 ドメイン名を IP アドレスに変換する仕組みを **DNS**（Domain Name System）といいます。インターネットの電話帳のようなものです。
 
-```text
-ブラウザ: 「shop.example.com の IP アドレスは？」
-   ↓
-DNS サーバー: 「203.0.113.42 です」
-   ↓
-ブラウザ: 203.0.113.42 に接続する
-```
+<Figure src={figDns} alt="① ブラウザが DNS サーバーに「shop.example.com の IP アドレスは？」とたずね、② DNS サーバーが「203.0.113.42 です」と答え、③ ブラウザが 203.0.113.42 のサーバーに接続する" width={1000} height={492} />
 
 ターミナルで確かめることもできます。
 
@@ -123,6 +120,8 @@ Cookie の `Secure` 属性（「認証」の章）は、HTTPS のときだけ Co
 5. サーバーがレスポンス（HTML）を返す
 6. ブラウザが HTML を読み、DOM を作り（「ブラウザとDOM」の章）、CSS や画像、JavaScript を同じように取りに行く
 7. 画面に表示する
+
+<Figure src={figUrlToPage} alt="URL を開いてから表示されるまでの7ステップ。1. DNS で IP アドレスを調べる、2. TCP で 443 番ポートに接続する、3. TLS で暗号化の準備とサーバー証明書の確認、4. HTTP のリクエストを送る、5. サーバーが HTML を返す、6. HTML から DOM を作り CSS・画像・JavaScript も取りに行く、7. 画面に表示する" width={1120} height={398} />
 
 <Quiz
   q="HTTPS で守られないものはどれでしょう？"

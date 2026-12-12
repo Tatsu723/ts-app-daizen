@@ -1,3 +1,6 @@
+import figGitStages from '../figures/x02-git-stages.png';
+import figBranchMerge from '../figures/x02-branch-merge.png';
+
 ## バージョン管理とは
 
 「レポート_最終.docx」「レポート_最終_本当に最終.docx」のように、ファイルをコピーして履歴を残した経験はありませんか。
@@ -35,6 +38,8 @@ Git では、変更を次の3つの段階で扱います。
 1. **作業ツリー**：ふだん編集しているファイル
 2. **ステージ**：次の記録に含める変更を選んで置いておく場所
 3. **コミット**：ステージの内容を、メッセージ付きで履歴に記録したもの
+
+<Figure src={figGitStages} alt="変更を記録するまでの3つの段階。① 作業ツリー（ふだん編集しているファイル。git status・git diff で確かめる）から git add で ② ステージ（次の記録に含める変更を置く場所）へ、git commit で ③ 履歴（メッセージ付きで記録したもの。git log で見る）へ" width={1060} height={348} />
 
 ```bash
 $ git status                 # 変更されたファイルを確認する
@@ -82,11 +87,7 @@ $ git switch main             # main ブランチに戻る
 $ git branch                  # ブランチの一覧
 ```
 
-```text
-main      ●───●───────────●   ← 完成したら合流（マージ）
-               \         /
-add-login       ●───●───●
-```
+<Figure src={figBranchMerge} alt="main ブランチの途中から add-login ブランチが枝分かれし、ログイン機能のコミットを重ねてから main に合流（マージ）する図。その間も main は壊れない。git switch -c add-login で枝を作って移り、git switch main のあと git merge add-login で取り込む" width={1000} height={426} />
 
 ## マージとコンフリクト
 

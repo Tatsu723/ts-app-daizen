@@ -1,3 +1,5 @@
+import figEnvironments from '../figures/x15-environments.png';
+
 ## デプロイとは
 
 作ったアプリを、インターネット上のサーバーに置いて、誰でも使える状態にすることを**デプロイ**といいます。
@@ -24,6 +26,8 @@ $ npx wrangler deploy                               # 本番にデプロイ
 ```
 
 `wrangler dev` で動かしているときは、D1 は `.wrangler/` フォルダの中の SQLite ファイルが使われます。本番のデータには触れません。
+
+<Figure src={figEnvironments} alt="開発環境（自分のパソコン）は npx wrangler dev で動かし、データベースは .wrangler/ の中の SQLite ファイル、マイグレーションは --local、シークレットは .dev.vars に書く。本番環境（実際の利用者が使う）は npx wrangler deploy で Cloudflare へ送り、本番用の D1、マイグレーションは --remote、シークレットは wrangler secret put で登録する。データベースとシークレットは環境ごとに別々" width={1140} height={376} />
 
 ## 本番用 D1 の準備
 

@@ -1,3 +1,5 @@
+import figPathTree from '../figures/x01-path-tree.png';
+
 ## ターミナルとは
 
 これまでは、ブラウザの中のエディタでコードを書いて「▶ 実行」を押してきました。
@@ -49,6 +51,8 @@ $ rm main.ts          # ファイルを削除する（ゴミ箱には入らな�
 
 - **絶対パス**：一番上から書く。`/Users/sato/projects/my-app/main.ts`
 - **相対パス**：今いる場所から書く。`./main.ts`（同じフォルダ）、`../memo.txt`（1つ上のフォルダ）
+
+<Figure src={figPathTree} alt="フォルダの木。/ の下に Users、sato、projects があり、projects の中に memo.txt と my-app、my-app の中に main.ts と package.json がある。絶対パス /Users/sato/projects/my-app/main.ts は一番上からたどる。今いる my-app からは、同じフォルダの main.ts を ./main.ts、1つ上のフォルダの memo.txt を ../memo.txt と書く" width={1000} height={550} />
 
 TypeScript編の「モジュール」の章で `import { add } from "./math";` と書いたときの `./` も、この相対パスです。
 

@@ -1,3 +1,6 @@
+import figBoxModel from '../figures/x04-box-model.png';
+import figFlexbox from '../figures/x04-flexbox.png';
+
 ## Webページは3つの言語でできている
 
 ブラウザに表示される Web ページは、3つの言語の組み合わせでできています。
@@ -93,15 +96,7 @@ h1 {
 
 CSS では、すべての要素を**四角い箱**として扱います。箱は内側から次の4層でできています。
 
-```text
-┌──────────── margin（外側の余白）────────────┐
-│ ┌────────── border（枠線）──────────────┐ │
-│ │ ┌──────── padding（内側の余白）─────┐ │ │
-│ │ │          content（中身）           │ │ │
-│ │ └────────────────────────────────────┘ │ │
-│ └────────────────────────────────────────┘ │
-└────────────────────────────────────────────┘
-```
+<Figure src={figBoxModel} alt="ボックスモデル。内側から content（中身）、padding（中身と枠線の間、16px）、border（枠線、1px solid #ddd）、margin（外側の余白、24px auto）の4層。box-sizing: border-box にすると width: 300px が枠線まで含めた幅になる" width={980} height={510} />
 
 ```css
 .card {
@@ -141,6 +136,8 @@ CSS では、すべての要素を**四角い箱**として扱います。箱は
 
 - `flex-direction: column` にすると縦に並べます
 - `flex: 1` を付けた子要素は、残りの幅いっぱいに広がります
+
+<Figure src={figFlexbox} alt="指定がないと ToDo と追加ボタンは縦に積み重なる。display: flex にすると横に並び、justify-content: space-between で横方向（主軸）の両端に寄せて間を均等にし、align-items: center で縦方向（交差軸）の中央にそろえる" width={1000} height={338} />
 
 ## Grid：格子状に並べる
 

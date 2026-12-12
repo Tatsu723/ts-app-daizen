@@ -1,3 +1,5 @@
+import figIssuePrFlow from '../figures/x17-issue-pr-flow.png';
+
 ## 1人の開発とチームの開発
 
 1人なら、頭の中で「次にやること」を覚えておけば十分かもしれません。
@@ -40,6 +42,8 @@ GitHub の **Issue** は、「やること」「バグ報告」「アイデア�
 3. PR を作る。本文に `Closes #12` と書く
 4. レビューを受けて、直す
 5. マージすると、Issue #12 が自動で閉じる
+
+<Figure src={figIssuePrFlow} alt="Issue から PR、マージまでの流れ。1. Issue #12 を作る、2. ブランチ delete-done-todos で作業する、3. 本文に Closes #12 と書いた PR を作る、4. レビューを受けて直し、GitHub Actions で型チェック・ESLint・テストを自動で確かめる、5. マージすると Issue #12 が自動で閉じる" width={1220} height={326} />
 
 PR の本文には、**何を変えたか**、**なぜ変えたか**、**どう確かめたか**を書きます。画面の変更なら、スクリーンショットがあると親切です。
 

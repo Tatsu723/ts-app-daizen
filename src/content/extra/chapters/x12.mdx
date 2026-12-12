@@ -1,3 +1,6 @@
+import figTable from '../figures/x12-table.png';
+import figRelationJoin from '../figures/x12-relation-join.png';
+
 ## データベースとは
 
 **データベース**は、たくさんのデータを整理して保存し、すばやく探し出せるようにする仕組みです。
@@ -24,15 +27,7 @@ sqlite> .quit           # 終了
 
 テーブルは、**列**（カラム）と**行**（レコード）でできています。
 
-```text
-users テーブル
-┌────┬──────────┬───────────────────┐
-│ id │ name     │ email             │
-├────┼──────────┼───────────────────┤
-│  1 │ 佐藤     │ sato@example.com  │
-│  2 │ 鈴木     │ suzuki@example.com│
-└────┴──────────┴───────────────────┘
-```
+<Figure src={figTable} alt="users テーブル。id・name・email の列（カラム）があり、1行目は id 1、佐藤、sato@example.com、2行目は id 2、鈴木、suzuki@example.com。列は縦の並びで型がある。行は横の並びで、1行がオブジェクト1つ分。id は行を1つに決められる主キー" width={900} height={390} />
 
 - 列には**型**がある（整数、文字列……）。TypeScript のオブジェクト型の「プロパティと型」に近い
 - 1行が、オブジェクト1つ分のデータ
@@ -141,11 +136,7 @@ JOIN users ON posts.user_id = users.id
 WHERE users.id = 1;
 ```
 
-```text
-title          name
-はじめまして    佐藤
-2日目          佐藤
-```
+<Figure src={figRelationJoin} alt="users テーブル（id 1 佐藤、id 2 鈴木）と posts テーブル（id 10・11 は user_id 1、id 12 は user_id 2）。posts の外部キー user_id が users の id を指す1対多の関係。JOIN で user_id と id が同じ行どうしをつなげ、users.id = 1 の記事として「はじめまして」「2日目」と name「佐藤」を取り出す" width={1080} height={488} />
 
 ## 集計とインデックス
 

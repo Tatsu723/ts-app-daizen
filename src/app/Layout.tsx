@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { allChapters, chapterPath, editions } from '../content/curriculum';
 import type { ChapterMeta, ChapterStatus } from '../content/types';
-import { chapterStatus, useProgress } from '../progress/store';
+import { chapterStatus, progress, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
 import logoUrl from '../assets/logo.png';
 import { SearchBox } from './Search';
@@ -44,17 +44,7 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
             TypeScriptから始める<wbr />アプリ開発大全
           </span>
         </Link>
-        {sidebar ? (
-          <EditionSwitcher className="header-nav" />
-        ) : (
-          <nav className="header-nav" aria-label="編">
-            {editions.map((ed) => (
-              <a key={ed.id} href={`#edition-${ed.id}`}>
-                {ed.title}
-              </a>
-            ))}
-          </nav>
-        )}
+        <EditionSwitcher className="header-nav" />
         <OverallProgress />
         <ThemeToggle />
         <SearchBox />
@@ -85,7 +75,7 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
         </main>
       </div>
       {/* フッターは本文の列ではなく画面幅いっぱいに置き、サイドバーの下まで広げる */}
-      <Footer />
+      <Footer compact={!sidebar} />
     </div>
   );
 }
@@ -128,13 +118,39 @@ function ThemeToggle() {
   );
 }
 
-/** apple.com のフッターに倣い、グレーの背景に小さな補足・リンク・著作権表示を区切り線で分けて並べる */
-function Footer() {
+/**
+ * apple.com のフッターに倣い、グレーの背景に小さな補足・リンク・著作権表示を区切り線で分けて並べる。
+ * LP（compact）は画面1つに収めるため、補足と著作権表示だけを1行で出す
+ */
+function Footer({ compact }: { compact: boolean }) {
+  const p = useProgress();
+  const started = Object.keys(p.visited).length > 0 || Object.keys(p.solved).length > 0;
   const firstOf = (id: string) => allChapters.find((c) => c.edition === id && c.load);
+  const reset = started && (
+    <button
+      type="button"
+      className="footer-reset"
+      onClick={() => window.confirm('進捗と保存したコードをすべて消しますか？') && progress.reset()}
+    >
+      進捗をリセット
+    </button>
+  );
+  if (compact) {
+    return (
+      <footer className="app-footer compact">
+        <div className="footer-inner">
+          <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内にのみ保存されます。{reset}</p>
+          <p className="footer-legal">Copyright © {new Date().getFullYear()} Tatsu723</p>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="app-footer">
       <div className="footer-inner">
-        <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。</p>
+        <p className="footer-note">
+          学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。{reset}
+        </p>
         <nav className="footer-links" aria-label="フッター">
           <Link to="/">トップ</Link>
           {editions.map((ed) => {

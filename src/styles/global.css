@@ -635,20 +635,40 @@ pre {
   list-style: none;
   padding: 0;
   margin: 0;
+  /* 左の細い線の上で、今いる項目にスカイブルーの印を付ける */
+  border-left: 2px solid var(--c-separator);
 }
 .page-toc li {
-  padding: 3px 0;
+  position: relative;
+  padding: 3px 0 3px 12px;
   line-height: 1.5;
 }
 .page-toc li.level-3 {
-  padding-left: 12px;
+  padding-left: 24px;
 }
 .page-toc a {
+  display: block;
   color: var(--c-muted);
+  transition: color 0.15s;
 }
 .page-toc a:hover {
-  color: var(--c-primary-text);
+  color: var(--c-text);
   text-decoration: none;
+}
+/* 今読んでいる見出し：スカイブルー */
+.page-toc li.active > a {
+  color: var(--c-accent);
+  font-weight: 600;
+}
+.page-toc li.active::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--c-accent);
 }
 
 .chapter-nav {

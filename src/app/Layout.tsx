@@ -182,7 +182,7 @@ function Sidebar() {
 
   return (
     <nav className="toc" aria-label={`${ed.title}の目次`}>
-      <p className="toc-heading">{ed.title}</p>
+      <EditionHeading edition={ed} />
       <ul className="toc-list toc-parts">
         {ed.parts.map((part, i) => {
           const key = `${ed.id}/${part.title}`;
@@ -206,6 +206,28 @@ function Sidebar() {
         })}
       </ul>
     </nav>
+  );
+}
+
+const EDITION_ICON: Record<string, keyof typeof ICON_PATHS> = { ts: 'code', extra: 'layers' };
+
+/** サイドバー上部の見出し：アイコン・編の名前・進み具合（HIG のサイドバーのヘッダーに倣う） */
+function EditionHeading({ edition: ed }: { edition: (typeof editions)[number] }) {
+  const p = useProgress();
+  const chapters = ed.parts.flatMap((part) => part.chapters);
+  const done = chapters.filter((c) => chapterStatus(p, c) === 'done').length;
+  return (
+    <div className="toc-heading">
+      <span className="toc-heading-icon" aria-hidden="true">
+        <Icon name={EDITION_ICON[ed.id] ?? 'layers'} size={20} />
+      </span>
+      <span className="toc-heading-text">
+        <span className="toc-heading-title">{ed.title}</span>
+        <span className="toc-heading-sub">
+          全{chapters.length}章・{done}章完了
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -263,6 +285,8 @@ const ICON_PATHS = {
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
   sidebar: 'M4.5 5h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9.5 5v14',
   chevron: 'M9.5 6l6 6-6 6',
+  code: 'M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5.5l-3 13',
+  layers: 'M12 4l8.5 4.5L12 13 3.5 8.5 12 4zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5',
 } as const;
 
 /** 線画のアイコン（SF Symbols 風）。色は文字色を引き継ぐ */

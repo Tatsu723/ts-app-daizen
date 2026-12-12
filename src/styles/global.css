@@ -399,11 +399,41 @@ pre {
 }
 /* サイドバーの見出し：いま開いている編の名前 */
 .toc-heading {
-  margin: 0 0 4px;
-  padding: 6px 12px;
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 4px 12px 14px;
+  border-bottom: 0.5px solid var(--c-separator);
+}
+/* 編のアイコン：角丸の色付きタイルに線画のシンボル */
+.toc-heading-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+.toc-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.toc-heading-title {
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   color: var(--c-text);
+}
+.toc-heading-sub {
+  font-size: 12px;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
 }
 /* 部 → 章 の入れ子：章は右に下げ、左の縦線で親子関係を示す */
 .toc-parts > li + li {

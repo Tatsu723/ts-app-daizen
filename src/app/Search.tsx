@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { chapterPath, editions } from '../content/curriculum';
 import { loadIndex, normalize, search, splitTerms, type SearchHit } from '../search/search';
 import { Icon } from './Layout';
@@ -9,70 +9,79 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /** ページ内の見出しへ移動するときに、ChapterPage へ渡す state */
 export type SearchNavState = { searchHeading: string | null };
 
+type Entries = Awaited<ReturnType<typeof loadIndex>>;
+
 /**
- * ヘッダーの検索欄。押すと検索画面（シート）が開く。
- * どのページでも ⌘K / Ctrl+K、または / キーで開ける（utcode learn と同じ）
+ * ヘッダーの右端の検索欄。そのまま文字を入力でき、検索欄の真下に結果を出す。
+ * ⌘K / Ctrl+K、または / キーで検索欄に移れる（utcode learn と同じ）。
+ * 狭い画面では虫めがねのボタンにしておき、押すとヘッダーいっぱいに検索欄を広げる
  */
-export function SearchButton() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable="true"], .cm-editor');
-      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen(true);
-      } else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        setOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  return (
-    <>
-      <button className="search-button" onClick={() => setOpen(true)} aria-label="サイト内を検索" aria-haspopup="dialog">
-        <Icon name="search" size={16} />
-        <span className="search-button-label">検索</span>
-        <kbd className="search-button-key">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-      </button>
-      {open && <SearchDialog onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-function SearchDialog({ onClose }: { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function SearchBox() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const listId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const navigate = useNavigate();
-  const listId = useId();
   const [query, setQuery] = useState('');
-  const [entries, setEntries] = useState<Awaited<ReturnType<typeof loadIndex>> | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [expanded, setExpanded] = useState(false); // 狭い画面で検索欄を広げているか
+  const [entries, setEntries] = useState<Entries | null>(null);
   const [active, setActive] = useState(0);
 
+  // 索引は検索欄を初めて使うときに読み込む
   useEffect(() => {
-    dialogRef.current?.showModal();
-    inputRef.current?.focus();
+    if (!focused || entries) return;
     let alive = true;
     loadIndex().then((e) => alive && setEntries(e));
     return () => {
       alive = false;
     };
+  }, [focused, entries]);
+
+  // ショートカットで検索欄へ
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable="true"], .cm-editor, .monaco-editor');
+      const shortcut = ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey);
+      if (!shortcut) return;
+      e.preventDefault();
+      setExpanded(true);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // 検索欄の外を押したら結果を閉じる
+  useEffect(() => {
+    if (!focused) return;
+    const onDown = (e: PointerEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) close();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [focused]);
+
+  // ページを移ったら閉じる
+  useEffect(() => close(), [location.key]);
 
   const hits = useMemo(() => (entries ? search(entries, query) : []), [entries, query]);
   const terms = useMemo(() => splitTerms(query), [query]);
-
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
+  function close() {
+    setFocused(false);
+    setExpanded(false);
+    inputRef.current?.blur();
+  }
+
   const go = (hit: SearchHit) => {
-    onClose();
+    close();
+    setQuery('');
     navigate(chapterPath(hit.chapter), { state: { searchHeading: hit.heading } satisfies SearchNavState });
   };
 
@@ -84,51 +93,59 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Escape') {
-      // 検索欄の Esc は「文字を消す」に使われ、ダイアログが閉じないことがあるので自分で閉じる
       e.preventDefault();
-      onClose();
+      if (query) setQuery('');
+      else close();
     } else if (e.key === 'Enter' && hits[active]) {
       e.preventDefault();
       go(hits[active]);
     }
   };
 
-  return (
-    <dialog
-      ref={dialogRef}
-      className="search-dialog"
-      aria-label="サイト内検索"
-      onClose={onClose}
-      onClick={(e) => e.target === dialogRef.current && onClose()}
-    >
-      <div className="search-panel">
-        <div className="search-field">
-          <Icon name="search" size={18} />
-          <input
-            ref={inputRef}
-            type="search"
-            placeholder="キーワードで検索（例：型推論、配列、useState）"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            role="combobox"
-            aria-expanded={hits.length > 0}
-            aria-controls={listId}
-            aria-activedescendant={hits.length ? `${listId}-${active}` : undefined}
-            aria-autocomplete="list"
-            enterKeyHint="search"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button className="search-cancel" onClick={onClose}>
-            キャンセル
-          </button>
-        </div>
+  const showPanel = focused && query.trim() !== '';
 
-        <div className="search-results">
-          {!query.trim() ? (
-            <p className="search-empty">空白で区切ると、すべての語を含む節を探します。</p>
-          ) : !entries ? (
+  return (
+    <div className={`search-box ${expanded ? 'expanded' : ''}`} ref={boxRef}>
+      <button
+        type="button"
+        className="search-toggle"
+        aria-label="サイト内を検索"
+        onClick={() => {
+          setExpanded(true);
+          requestAnimationFrame(() => inputRef.current?.focus());
+        }}
+      >
+        <Icon name="search" />
+      </button>
+      <div className="search-field">
+        <Icon name="search" size={16} />
+        <input
+          ref={inputRef}
+          type="search"
+          placeholder="検索"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onKeyDown={onKeyDown}
+          role="combobox"
+          aria-label="サイト内を検索"
+          aria-expanded={showPanel && hits.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={showPanel && hits.length ? `${listId}-${active}` : undefined}
+          aria-autocomplete="list"
+          enterKeyHint="search"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {!focused && <kbd className="search-key">{isMac ? '⌘K' : 'Ctrl K'}</kbd>}
+        <button type="button" className="search-cancel" onClick={() => { setQuery(''); close(); }}>
+          キャンセル
+        </button>
+      </div>
+
+      {showPanel && (
+        <div className="search-panel">
+          {!entries ? (
             <p className="search-empty">読み込み中…</p>
           ) : hits.length === 0 ? (
             <p className="search-empty">「{query.trim()}」に一致する内容は見つかりませんでした。</p>
@@ -143,6 +160,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                   aria-selected={i === active}
                   className={`search-hit ${i === active ? 'active' : ''}`}
                   onMouseMove={() => setActive(i)}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => go(hit)}
                 >
                   <div className="search-hit-chapter">
@@ -173,22 +191,21 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
           )}
+          <div className="search-footer" aria-hidden="true">
+            <span>
+              <kbd>↑</kbd>
+              <kbd>↓</kbd> 選択
+            </span>
+            <span>
+              <kbd>Enter</kbd> 開く
+            </span>
+            <span>
+              <kbd>Esc</kbd> 閉じる
+            </span>
+          </div>
         </div>
-
-        <div className="search-footer" aria-hidden="true">
-          <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> 選択
-          </span>
-          <span>
-            <kbd>Enter</kbd> 開く
-          </span>
-          <span>
-            <kbd>Esc</kbd> 閉じる
-          </span>
-        </div>
-      </div>
-    </dialog>
+      )}
+    </div>
   );
 }
 

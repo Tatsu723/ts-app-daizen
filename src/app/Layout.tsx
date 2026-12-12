@@ -5,7 +5,7 @@ import type { ChapterMeta, ChapterStatus } from '../content/types';
 import { chapterStatus, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
 import logoUrl from '../assets/logo.png';
-import { SearchButton } from './Search';
+import { SearchBox } from './Search';
 
 const SIDEBAR_HIDDEN_KEY = 'ts-app-daizen:sidebar-hidden';
 
@@ -55,9 +55,9 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
             ))}
           </nav>
         )}
-        <SearchButton />
         <OverallProgress />
         <ThemeToggle />
+        <SearchBox />
       </header>
       <div className="app-body">
         {sidebar && (

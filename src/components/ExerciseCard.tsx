@@ -120,7 +120,7 @@ export function ExerciseCard({ exercise: ex, index }: Props) {
           className="btn ghost"
           onClick={() => setShowSolution((v) => !v)}
           disabled={!canOpenSolution}
-          title={canOpenSolution ? '' : '一度提出するか、ヒントを見ると開けます'}
+          aria-describedby={canOpenSolution ? undefined : `${ex.id}-solution-note`}
         >
           {showSolution ? '解答例を閉じる' : '解答例'}
         </button>
@@ -128,6 +128,11 @@ export function ExerciseCard({ exercise: ex, index }: Props) {
           初期状態に戻す
         </button>
       </div>
+      {!canOpenSolution && (
+        <p className="solution-lock-note" id={`${ex.id}-solution-note`}>
+          解答例は、一度提出するかヒントを見ると開けます。
+        </p>
+      )}
 
       {hintsSeen > 0 && (
         <ol className="hints">

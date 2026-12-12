@@ -36,6 +36,7 @@
   --c-backdrop: rgb(10 20 35 / 0.25);
   --c-hover: rgb(49 120 198 / 0.07);
   --c-fill: rgb(118 118 128 / 0.12); /* 検索欄などの入力の塗り */
+  --c-input-border: transparent; /* 入力欄の輪郭（ライトモードは塗りだけ） */
   color-scheme: light;
   --radius-s: 8px;
   --radius: 12px;
@@ -60,10 +61,10 @@
   --c-text: #eef3f8;
   --c-muted: #9aa8b8;
   --c-tertiary: #5d6a7a;
-  --c-border: #36424f;
-  --c-separator: #26303c;
-  --c-primary: #3a86d8;
-  --c-primary-hover: #4f95e2;
+  --c-border: #4a5664; /* カードの枠線：背景との差を少し大きく */
+  --c-separator: #2e3946;
+  --c-primary: #2f74c0; /* 白い文字を載せても 4.5:1 以上（4.8:1） */
+  --c-primary-hover: #2a6cb6;
   --c-primary-text: #62b4ff;
   --c-primary-soft: #11263d;
   --c-on-primary: #ffffff;
@@ -86,6 +87,7 @@
   --c-backdrop: rgb(0 0 0 / 0.5);
   --c-hover: rgb(98 180 255 / 0.08);
   --c-fill: rgb(118 118 128 / 0.24);
+  --c-input-border: #5a6574; /* 入力欄の輪郭：背景と 3:1 以上 */
   color-scheme: dark;
 }
 :root[data-theme='dark'] .home {
@@ -1175,7 +1177,12 @@ pre {
 .quiz-result.ng {
   color: var(--c-ng);
 }
-/* 図は白背景で描いているので、ダークテーマでも白い台紙に載せて表示する */
+/* 図は白背景で描いているので、ダークテーマでも白い台紙に載せて表示する。
+   ただし真っ白だとまぶしいので、ダークテーマでは少し明るさを落とす */
+:root[data-theme='dark'] .figure img,
+:root[data-theme='dark'] .figure-viewer-scroll img {
+  filter: brightness(0.86);
+}
 .figure {
   margin: 28px 0;
 }
@@ -1954,6 +1961,7 @@ a.grouped-row:hover {
   width: 240px;
   height: 36px;
   padding: 0 8px 0 10px;
+  border: 1px solid var(--c-input-border);
   border-radius: 10px;
   background: var(--c-fill);
   color: var(--c-muted);
@@ -2139,9 +2147,13 @@ a.grouped-row:hover {
   .search-box.expanded .search-field > .icon {
     display: none;
   }
+  .search-box.expanded .search-field {
+    border: none;
+  }
   .search-box.expanded .search-field input {
     height: 36px;
     padding: 0 12px;
+    border: 1px solid var(--c-input-border);
     border-radius: 10px;
     background: var(--c-fill);
     font-size: 16px;
@@ -2184,4 +2196,11 @@ a.grouped-row:hover {
   .search-target {
     animation: none;
   }
+}
+
+/* 演習問題：解答例がまだ開けない理由 */
+.solution-lock-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--c-muted);
 }

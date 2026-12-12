@@ -37,6 +37,10 @@
   --c-hover: rgb(49 120 198 / 0.07);
   --c-fill: rgb(118 118 128 / 0.12); /* 検索欄などの入力の塗り */
   --c-input-border: transparent; /* 入力欄の輪郭（ライトモードは塗りだけ） */
+  /* LP の円形ナビの丸：背景から浮かせる塗り・輪郭・影 */
+  --c-hub-node-bg: #ffffff;
+  --c-hub-node-border: #a9b8ca;
+  --c-hub-node-shadow: 0 2px 10px rgb(16 42 80 / 0.1);
   color-scheme: light;
   --radius-s: 8px;
   --radius: 12px;
@@ -88,6 +92,9 @@
   --c-hover: rgb(98 180 255 / 0.08);
   --c-fill: rgb(118 118 128 / 0.24);
   --c-input-border: #5a6574; /* 入力欄の輪郭：背景と 3:1 以上 */
+  --c-hub-node-bg: #1e2935; /* 背景（#0b0f15）より明るい面 */
+  --c-hub-node-border: #64748a; /* 背景とも丸の面とも 3:1 以上 */
+  --c-hub-node-shadow: 0 4px 16px rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 :root[data-theme='dark'] .home {
@@ -1529,11 +1536,13 @@ pre {
   width: 18%;
   padding: 6px;
   gap: 2px;
-  background: var(--c-bg-elevated);
+  background: var(--c-hub-node-bg);
+  border: 1.5px solid var(--c-hub-node-border);
   color: var(--c-text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  box-shadow: var(--c-hub-node-shadow);
 }
 .hub-node:hover {
+  border-color: var(--c-primary);
   box-shadow: 0 4px 20px var(--c-shadow);
 }
 /*

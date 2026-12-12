@@ -1,29 +1,39 @@
 import figTauriArch from '../figures/x18-tauri-arch.png';
 
-## Web アプリとデスクトップアプリ
+## Web アプリとネイティブアプリ
 
 これまで作ってきた Web アプリは、ブラウザがあればどこでも使えます。一方で、次のようなことは苦手です。
 
-- パソコンのファイルを自由に読み書きする
+- 端末の中のファイルを自由に読み書きする
 - インターネットにつながっていなくても動く
-- アプリとしてインストールして、ドックやスタートメニューから起動する
-- 通知、メニューバー、ショートカットキーなど、OS の機能を使う
+- アプリとしてインストールして、ホーム画面やドック、スタートメニューから起動する
+- 通知、カメラ、メニューバー、ショートカットキーなど、OS の機能を使う
 
-**Tauri** を使うと、React + Vite（「フロントエンド」の章）で作った画面を、そのまま**デスクトップアプリ**にできます。
+このように、ブラウザの中ではなく、それぞれの OS の上でアプリとして直接動くものを**ネイティブアプリ**といいます。
+
+**Tauri** を使うと、React + Vite（「フロントエンド」の章）で作った画面を、そのまま**ネイティブアプリ**にできます。
+パソコン向けだけでなく、スマートフォン向けのアプリも、**1つのプロジェクト**から作れます。
+
+- **デスクトップ**：Windows / macOS / Linux
+- **モバイル**：iOS / Android（「Tauriでモバイルへ」の章）
+
+この章では、準備がいちばん簡単なデスクトップで動かしながら、Tauri の仕組みと使い方を学びます。
+ここで作る画面と Rust のコードは、ほとんどそのままスマートフォンのアプリにも使えます。
 
 ## Tauri の仕組み
 
 Tauri のアプリは、2つの部分でできています。
 
-<Figure src={figTauriArch} alt="Tauri アプリは2つの部分でできている。画面（フロントエンド）は React + Vite + TypeScript で、OS にもともと入っている WebView で表示する。画面から invoke で裏側（バックエンド）の Rust を呼び出し、戻り値を Promise で受け取る。Rust はファイルの読み書きや OS の機能、重い計算を担当し、OS とやり取りする" width={980} height={460} />
+<Figure src={figTauriArch} alt="Tauri アプリは2つの部分でできている。画面（フロントエンド）は React + Vite + TypeScript で、OS にもともと入っている WebView で表示する。画面から invoke で裏側（バックエンド）の Rust を呼び出し、戻り値を Promise で受け取る。Rust はファイルの読み書きや OS の機能、重い計算を担当し、OS とやり取りする。OS はデスクトップの Windows / macOS / Linux と、モバイルの iOS / Android" width={1000} height={440} />
 
-- 画面は、OS にもともと入っている**WebView**（macOS は Safari、Windows は Edge の部品）で表示する
+- 画面は、OS にもともと入っている**WebView**（Web ページを表示する部品。macOS と iOS は Safari、Windows は Edge、Android は Chrome と同じ仕組みのもの）で表示する
 - OS の機能を使う部分は **Rust** という言語で書く（「Rust入門（Tauriに必要な範囲）」の章）
 
 <Note title="Electron との違い">
 同じことができる道具に **Electron**（VS Code や Slack などで使われている）があります。
 Electron はブラウザの Chromium を丸ごとアプリに入れるため、アプリのサイズが 100MB を超えることもあります。
 Tauri は OS の WebView を使うので、数 MB の小さなアプリになり、メモリの使用量も少なくて済みます。
+また、Electron はデスクトップ専用ですが、Tauri は iOS と Android のアプリも作れます。
 </Note>
 
 ## 準備
@@ -43,12 +53,12 @@ Tauri の公式サイトの「Prerequisites」のページに沿って準備し�
 
 ```bash
 $ npm create tauri-app@latest
-? Project name › my-desktop-app
+? Project name › my-app
 ? Choose which language to use for your frontend › TypeScript / JavaScript
 ? Choose your package manager › npm
 ? Choose your UI template › React
 ? Choose your UI flavor › TypeScript
-$ cd my-desktop-app
+$ cd my-app
 $ npm install
 $ npm run tauri dev
 ```
@@ -56,7 +66,7 @@ $ npm run tauri dev
 最初の起動は Rust のコンパイルに数分かかります。しばらくすると、アプリのウィンドウが開きます。
 
 ```text
-my-desktop-app/
+my-app/
 ├── src/                React の画面（「フロントエンド」の章と同じ）
 │   ├── main.tsx
 │   └── App.tsx
@@ -136,6 +146,7 @@ $ npm run tauri build
 
 `src-tauri/target/release/bundle/` に、OS ごとのインストーラー（macOS は `.dmg`、Windows は `.msi` や `.exe`、Linux は `.deb` や `.AppImage`）が作られます。
 基本的に、その OS 向けのアプリは、その OS の上でビルドします。
+iOS と Android 向けのビルドは、「Tauriでモバイルへ」の章で学びます。
 
 <Quiz
   q="Tauri のアプリの画面は、何で表示されているでしょう？"

@@ -2,3 +2,6 @@ node_modules
 dist
 .wrangler
 *.tsbuildinfo
+
+# Python（図を作るスクリプト）
+__pycache__/

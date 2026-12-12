@@ -247,7 +247,7 @@ pre {
   margin-left: -8px;
 }
 .header-progress {
-  margin-left: 16px;
+  margin-left: auto;
   margin-right: 4px;
   display: flex;
   align-items: center;
@@ -1928,32 +1928,59 @@ a.grouped-row:hover {
 
 /* ---------- サイト内検索 ---------- */
 
-/* ヘッダーの検索欄（HIG の Search field：角丸の塗りに虫めがねとプレースホルダー） */
-.search-button {
-  margin-left: auto;
+/* ヘッダー右端の検索欄（HIG の Search field：角丸の塗りに虫めがね）。結果は真下に出す */
+.search-box {
+  position: relative;
+  margin-left: 8px;
+}
+.search-toggle {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+}
+.search-toggle:hover {
+  background: var(--c-hover);
+}
+.search-field {
   display: flex;
   align-items: center;
   gap: 6px;
-  width: 220px;
+  width: 240px;
   height: 36px;
   padding: 0 8px 0 10px;
-  border: none;
   border-radius: 10px;
   background: var(--c-fill);
   color: var(--c-muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  outline-offset: 2px;
+  transition: width 0.2s;
 }
-.search-button:hover {
-  color: var(--c-text);
+.search-box:focus-within .search-field {
+  width: 300px;
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
 }
-.search-button-label {
+.search-field input {
   flex: 1;
-  text-align: left;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
 }
-.search-button-key,
+.search-field input::placeholder {
+  color: var(--c-muted);
+}
+.search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.search-key,
 .search-footer kbd {
   font-family: inherit;
   font-size: 11px;
@@ -1964,84 +1991,44 @@ a.grouped-row:hover {
   background: var(--c-bg-elevated);
   color: var(--c-muted);
 }
-
-/* 検索画面：画面上部に出るシート */
-.search-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-width: none;
-  max-height: none;
-  margin: 10vh auto 0;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-l);
-  background: var(--c-bg-elevated);
-  color: var(--c-text);
-  box-shadow: 0 20px 60px var(--c-shadow), 0 0 0 0.5px var(--c-border);
-  overflow: hidden;
-}
-.search-dialog::backdrop {
-  background: var(--c-backdrop);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-.search-panel {
-  display: flex;
-  flex-direction: column;
-  max-height: min(640px, 76vh);
-}
-.search-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px;
-  padding: 0 4px 0 12px;
-  border-radius: 10px;
-  background: var(--c-fill);
-  color: var(--c-muted);
-}
-.search-field input {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  border: none;
-  background: none;
-  color: var(--c-text);
-  font: inherit;
-  font-size: 17px;
-  outline: none;
-}
-.search-field input::placeholder {
-  color: var(--c-muted);
-}
-.search-field input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-}
-/* キャンセルは狭い画面（全画面のシート）でだけ出す */
+/* キャンセルは狭い画面で検索欄を広げたときだけ出す */
 .search-cancel {
   display: none;
-  height: 44px;
-  padding: 0 8px;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 4px 0 8px;
   border: none;
   background: none;
   color: var(--c-primary-text);
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
 }
-.search-results {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-top: 0.5px solid var(--c-separator);
+/* 検索欄の真下に出す結果（背景はぼかさない） */
+.search-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(480px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - var(--header-h) - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-l);
+  background: var(--c-bg-elevated);
+  box-shadow: 0 12px 40px var(--c-shadow), 0 0 0 0.5px var(--c-border);
+  overflow: hidden;
+  z-index: 60;
 }
-.search-results ul {
+.search-panel ul {
   list-style: none;
   margin: 0;
   padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .search-empty {
   margin: 0;
-  padding: 32px 24px;
+  padding: 28px 20px;
   text-align: center;
   color: var(--c-muted);
   font-size: 14px;
@@ -2091,13 +2078,89 @@ a.grouped-row:hover {
 .search-footer {
   display: flex;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 0.5px solid var(--c-separator);
   font-size: 12px;
   color: var(--c-muted);
 }
 .search-footer kbd + kbd {
   margin-left: 2px;
+}
+
+/* 狭い画面：ふだんは虫めがねのボタン。押すとヘッダーいっぱいに検索欄を広げ、結果は画面の幅いっぱいに出す */
+@media (max-width: 900px) {
+  .search-box {
+    position: static;
+    margin-left: 0;
+  }
+  .search-toggle {
+    display: grid;
+  }
+  .search-box .search-field {
+    display: none;
+  }
+  .search-box.expanded .search-field {
+    display: flex;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    height: 40px;
+    z-index: 61;
+  }
+  .search-box.expanded:focus-within .search-field {
+    width: auto;
+  }
+  .search-box.expanded .search-cancel {
+    display: block;
+  }
+  .search-key {
+    display: none;
+  }
+  /* ヘッダーは backdrop-filter で固定配置の基準になるので、ヘッダーからの絶対配置で真下に出す */
+  .search-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100vh - var(--header-h) - 24px);
+  }
+  .search-box.expanded .search-toggle {
+    visibility: hidden;
+  }
+  .search-box.expanded .search-field {
+    background: var(--c-bg);
+    padding: 0;
+    box-shadow: none;
+  }
+  .search-box.expanded .search-field > .icon {
+    display: none;
+  }
+  .search-box.expanded .search-field input {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--c-fill);
+    font-size: 16px;
+  }
+  .search-footer {
+    display: none;
+  }
+}
+/* 検索欄を広げている間は、ヘッダーのほかの部品を隠す */
+@media (max-width: 900px) {
+  .app-header:has(.search-box.expanded) > :not(.search-box) {
+    visibility: hidden;
+  }
+}
+/* とても狭い画面では、ヘッダーの進捗（%）を省いてサイト名と重ならないようにする */
+@media (max-width: 420px) {
+  .header-progress {
+    display: none;
+  }
 }
 
 /* 検索結果から移動してきた見出しを、少しの間だけ強調する */
@@ -2114,62 +2177,6 @@ a.grouped-row:hover {
   100% {
     background: transparent;
     box-shadow: 0 0 0 8px transparent;
-  }
-}
-
-@media (max-width: 900px) {
-  .search-button {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 22px;
-    background: none;
-    color: var(--c-text);
-  }
-  .search-button:hover {
-    background: var(--c-hover);
-  }
-  .search-button-label,
-  .search-button-key {
-    display: none;
-  }
-  .header-progress {
-    margin-left: 4px;
-  }
-}
-
-/* スマホ：画面いっぱいのシートにして、右上に「キャンセル」を置く（iOS の検索と同じ） */
-@media (max-width: 640px) {
-  .search-dialog {
-    width: 100vw;
-    height: 100dvh;
-    margin: 0;
-    border-radius: 0;
-  }
-  .search-panel {
-    height: 100%;
-    max-height: none;
-  }
-  .search-field {
-    margin: 8px 8px 8px 12px;
-    background: none;
-    padding: 0;
-  }
-  .search-field input {
-    padding: 0 12px;
-    border-radius: 10px;
-    background: var(--c-fill);
-    height: 40px;
-  }
-  .search-field > .icon {
-    display: none;
-  }
-  .search-cancel {
-    display: block;
-  }
-  .search-footer {
-    display: none;
   }
 }
 

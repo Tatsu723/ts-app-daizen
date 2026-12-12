@@ -10,7 +10,7 @@
 
 ### 線形探索
 
-配列の先頭から順番に調べていく方法です。いちばん素直な方法で、TypeScript 編の第6章で書いたループそのものです。
+配列の先頭から順番に調べていく方法です。いちばん素直な方法で、TypeScript編の「配列」の章で書いたループそのものです。
 
 ```ts
 function linearSearch(items: number[], target: number): number {
@@ -63,7 +63,7 @@ console.log(binarySearch(numbers, 12346));
 
 ```ts
 function selectionSort(input: number[]): number[] {
-  const a = [...input]; // 元の配列を壊さない（第14章）
+  const a = [...input]; // 元の配列を壊さない（TypeScript編の「値と参照」の章）
   for (let i = 0; i < a.length; i++) {
     let min = i;
     for (let j = i + 1; j < a.length; j++) {
@@ -77,7 +77,7 @@ function selectionSort(input: number[]): number[] {
 console.log(selectionSort([5, 2, 9, 1, 7]));
 ```
 
-わかりやすい反面、ループが二重になっているので、データが増えると急に遅くなります（第23章）。
+わかりやすい反面、ループが二重になっているので、データが増えると急に遅くなります（「計算量」の章）。
 
 ### マージソート
 
@@ -144,7 +144,7 @@ console.log(queue);
 ### ハッシュ表：名前ですぐに取り出す
 
 **ハッシュ表**は、キーから一瞬で値を取り出せるデータ構造です。キーを計算（**ハッシュ関数**）でしまう場所の番号に変換するので、何件あっても探す手間がほとんど変わりません。
-TypeScript 編の第20章で学んだ `Map` や `Set` は、ハッシュ表でできています。
+TypeScript編の「組み込みオブジェクト」の章で学んだ `Map` や `Set` は、ハッシュ表でできています。
 
 ```ts
 const stock = new Map<string, number>();
@@ -162,7 +162,7 @@ console.log(ids.has(15));
 ### 木：階層を表す
 
 **木**（ツリー）は、1つの親が複数の子を持つ形のデータ構造です。
-フォルダの構造、HTML の DOM（第5章）、会社の組織図などが木の形をしています。
+フォルダの構造、HTML の DOM（「ブラウザとDOM」の章）、会社の組織図などが木の形をしています。
 
 ```ts
 type TreeNode = { name: string; children: TreeNode[] };
@@ -184,7 +184,7 @@ printTree(folder);
 ```
 
 木をたどる処理は、上の `printTree` のように**再帰**で書くと自然に書けます。
-データベースのインデックス（第12章）も、木の一種（B 木）を使って、検索を速くしています。
+データベースのインデックス（「データベースの基礎」の章）も、木の一種（B 木）を使って、検索を速くしています。
 
 <Quiz
   q="「元に戻す」機能のように、最後に行った操作から順に取り出したいときに向いているデータ構造はどれでしょう？"

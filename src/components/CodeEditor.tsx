@@ -31,7 +31,7 @@ monaco.editor.defineTheme('daizen-dark', {
 });
 
 /**
- * Monaco Editor のラッパー。複数ファイルのときはタブで切り替える（第21章で使う）。
+ * Monaco Editor のラッパー。複数ファイルのときはタブで切り替える（「モジュール」の章で使う）。
  * import を解決できるように、表示していないファイルのモデルも常に作っておく。
  */
 export function CodeEditor({ basePath, files, onChange, onReady, readOnly }: Props) {

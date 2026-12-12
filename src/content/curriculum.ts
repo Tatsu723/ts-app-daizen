@@ -49,11 +49,11 @@ export const editions: Edition[] = [
     title: 'TypeScript編',
     description: 'ブラウザだけで完結。環境構築なしで、型を書きながら言語そのものを学びます。',
     parts: [
-      tsPart('第0部 はじめに', [
+      tsPart('はじめに', [
         [0, 'プログラミングとTypeScript', 'プログラムとは何か、そしてTypeScriptで学ぶ理由を説明できるようになります。'],
         [1, 'この教材の使い方', 'エディタでコードを実行・提出でき、エラーメッセージを落ち着いて読めるようになります。'],
       ]),
-      tsPart('第1部 基本の文法', [
+      tsPart('基本の文法', [
         [2, 'はじめてのプログラム', 'console.log で文字を出力し、コメントでコードに説明を書けるようになります。'],
         [3, '値と演算', '数値・文字列・真偽値を使って計算し、結果を読みやすく出力できるようになります。'],
         [4, '変数と型', 'const と let で値に名前を付け、型注釈と型推論を使い分けられるようになります。'],
@@ -63,7 +63,7 @@ export const editions: Edition[] = [
         [8, 'オブジェクト', '関連するデータをオブジェクトにまとめ、プロパティとメソッドを使い分けられるようになります。'],
         [9, '型エイリアス', 'type で型に名前を付け、オブジェクト型・配列型・関数型を書き、| と & で型を組み合わせられるようになります。'],
       ]),
-      tsPart('第2部 データを型で表す', [
+      tsPart('データを型で表す', [
         [10, '型の絞り込み', 'typeof や値の比較でユニオン型を絞り込み、型ごとに安全に使い分けられるようになります。'],
         [11, 'null と undefined', '「値がないかもしれない」ことを型で表し、?. と ?? で安全に扱えるようになります。'],
         [12, '配列メソッドとコールバック', 'map / filter / find / reduce で、配列の処理を短く読みやすく書けるようになります。'],
@@ -74,7 +74,7 @@ export const editions: Edition[] = [
         [17, '型の抜け穴と道具', 'any や as の危険を知り、unknown と Utility Types で安全に型を付けられるようになります。'],
         [18, '演習：コンソール版ToDo管理', 'これまでの知識を組み合わせて、小さなアプリを段階的に作れるようになります。'],
       ]),
-      tsPart('第3部 実用的なプログラムへ', [
+      tsPart('実用的なプログラムへ', [
         [19, 'エラー処理', '例外を投げて受け止め、失敗の可能性を型で表現できるようになります。'],
         [20, '組み込みオブジェクト', 'Map / Set / Date / JSON を使い、よくある処理を短く書けるようになります。'],
         [21, 'モジュール', 'import / export でコードを複数のファイルに分けられるようになります。'],
@@ -152,8 +152,4 @@ export function findChapter(edition: string | undefined, id: string | undefined)
 
 export function chapterPath(ch: Pick<ChapterMeta, 'edition' | 'id'>) {
   return `/learn/${ch.edition}/${ch.id}`;
-}
-
-export function chapterLabel(ch: Pick<ChapterMeta, 'edition' | 'number'>) {
-  return ch.edition === 'ts' ? `第${ch.number}章` : `${ch.number}`;
 }

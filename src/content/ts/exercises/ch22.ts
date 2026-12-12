@@ -90,7 +90,7 @@ main();
 
 \`\`\`
 [x] レポートを書く
-[ ] 教材の第22章を読む
+[ ] 教材の「非同期処理」の章を読む
 \`\`\``,
     initial: `type Todo = { id: number; userId: number; title: string; completed: boolean };
 
@@ -112,7 +112,7 @@ async function main(): Promise<void> {
 
 main();
 `,
-    expectedOutput: '[x] レポートを書く\n[ ] 教材の第22章を読む',
+    expectedOutput: '[x] レポートを書く\n[ ] 教材の「非同期処理」の章を読む',
     hints: [
       '`const res = await fetch(URL);` のあと、`const todos: Todo[] = await res.json();` で型を付けます。',
       'for...of で1件ずつ表示します。`todo.completed ? "[x]" : "[ ]"` で印を選べます。',

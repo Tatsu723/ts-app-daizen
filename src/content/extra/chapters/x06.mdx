@@ -24,7 +24,7 @@ https://shop.example.com:443/products/42?color=red&size=M#reviews
 スキーム     ホスト名     ポート   パス        クエリ       フラグメント
 ```
 
-- **スキーム**：やり取りの方法。`https` は暗号化された HTTP（第24章）
+- **スキーム**：やり取りの方法。`https` は暗号化された HTTP（「ネットワーク」の章）
 - **ホスト名**：どのサーバーか
 - **ポート**：サーバーの中のどの窓口か（https なら 443 が決まりなので、ふつうは省略）
 - **パス**：サーバーの中のどのデータか
@@ -66,7 +66,7 @@ Content-Type: application/json
 {"id": 7, "title": "牛乳を買う", "done": false}
 ```
 
-`Content-Type` は、ボディが何の形式かを表すヘッダーです。API では JSON（TypeScript 編の第20章）がよく使われます。
+`Content-Type` は、ボディが何の形式かを表すヘッダーです。API では JSON（TypeScript編の「組み込みオブジェクト」の章）がよく使われます。
 
 ## ステータスコード
 
@@ -101,7 +101,7 @@ DELETE  /api/todos/7     id が 7 の ToDo を削除
 
 ## fetch で API を呼ぶ
 
-TypeScript 編の第22章で使った `fetch` は、HTTP リクエストを送る関数です。メソッドやボディも指定できます。
+TypeScript編の「非同期処理」の章で使った `fetch` は、HTTP リクエストを送る関数です。メソッドやボディも指定できます。
 
 ```text
 type Todo = { id: number; title: string; done: boolean };
@@ -122,6 +122,6 @@ const created: Todo = await res.json();
 `fetch` は 404 や 500 が返ってきても**例外を投げない**ので、`res.ok` を自分で確かめる必要があります。
 
 <Hint title="開発者ツールの Network タブ">
-ブラウザの開発者ツール（第5章）の Network タブを開くと、ページが送ったリクエストと、返ってきたステータスコード・ヘッダー・ボディを1つずつ見られます。
+ブラウザの開発者ツール（「ブラウザとDOM」の章）の Network タブを開くと、ページが送ったリクエストと、返ってきたステータスコード・ヘッダー・ボディを1つずつ見られます。
 API がうまく動かないときは、まずここを確かめましょう。
 </Hint>

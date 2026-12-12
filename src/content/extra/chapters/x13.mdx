@@ -25,7 +25,7 @@ $ npm install -D drizzle-kit
 
 ### スキーマを TypeScript で書く
 
-テーブルの定義（**スキーマ**）を TypeScript で書きます。第12章の `CREATE TABLE` と見比べてみましょう。
+テーブルの定義（**スキーマ**）を TypeScript で書きます。「データベースの基礎」の章の `CREATE TABLE` と見比べてみましょう。
 
 ```tsx
 // db/schema.ts
@@ -54,7 +54,7 @@ export type NewUser = typeof users.$inferInsert; // id は省略できる
 
 ## Cloudflare D1
 
-**Cloudflare D1** は、Cloudflare Workers（第11章）から使える SQLite のデータベースです。無料の枠から使えます。
+**Cloudflare D1** は、Cloudflare Workers（「フロントとバックをつなぐ」の章）から使える SQLite のデータベースです。無料の枠から使えます。
 
 ```bash
 $ npx wrangler d1 create my-app-db
@@ -119,7 +119,7 @@ await db
 
 <TsPoint>
 `users.emial` のように列名を打ち間違えたり、`notNull` の列に値を渡し忘れたりすると、型エラーになります。
-取り出した結果にも正確な型が付くので、Hono RPC（第11章）を通じて、**データベースから画面まで**型が一本でつながります。
+取り出した結果にも正確な型が付くので、Hono RPC（「フロントとバックをつなぐ」の章）を通じて、**データベースから画面まで**型が一本でつながります。
 </TsPoint>
 
 ## マイグレーション

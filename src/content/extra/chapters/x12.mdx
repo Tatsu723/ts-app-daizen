@@ -12,7 +12,7 @@
 ## SQLite
 
 **SQLite** は、1つのファイルだけで動く小さなリレーショナルデータベースです。スマートフォンのアプリの中など、身近なところで広く使われています。
-第13章で使う Cloudflare D1 も、中身は SQLite です。
+「TypeScriptから使う」の章で使う Cloudflare D1 も、中身は SQLite です。
 
 ```bash
 $ sqlite3 shop.db       # shop.db というデータベースを開く（なければ作る）
@@ -156,7 +156,7 @@ FROM posts
 GROUP BY user_id;
 ```
 
-`WHERE` でよく使う列には**インデックス**（索引）を作っておくと、検索が速くなります（第23章の計算量の話につながります）。
+`WHERE` でよく使う列には**インデックス**（索引）を作っておくと、検索が速くなります（「計算量」の章の話につながります）。
 
 ```sql
 CREATE INDEX idx_posts_user_id ON posts(user_id);

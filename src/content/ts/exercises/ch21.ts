@@ -180,7 +180,7 @@ export function total(items: CartItem[]): number {
     hints: [
       '`cart.ts` の `type` と `function` の前に `export` を付けます。',
       '`main.ts` では `import { total } from "./cart";`、`import type { CartItem } from "./cart";`、`import { yen } from "./format";` を書きます（1行目と2行目は `import { total, type CartItem } from "./cart";` とまとめても書けます）。',
-      '`total` の中身は、第12章の `reduce` で書けます。',
+      '`total` の中身は、「配列メソッドとコールバック」の章の `reduce` で書けます。',
     ],
   },
 ];

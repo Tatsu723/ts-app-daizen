@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { allChapters, chapterLabel, chapterPath, editions } from '../content/curriculum';
+import { allChapters, chapterPath, editions } from '../content/curriculum';
 import type { Edition } from '../content/types';
 import { chapterStatus, progress, useProgress, type ProgressState } from '../progress/store';
 import { Icon, StatusIcon, useTsProgress } from './Layout';
@@ -37,7 +37,7 @@ export function HomePage() {
         <HubNav resumePath={chapterPath(resume)} percent={percent} />
         <div className="hero-actions">
           <Link className="btn primary big" to={chapterPath(resume)}>
-            {started ? '続きから学ぶ' : '第0章から学びはじめる'}
+            {started ? '続きから学ぶ' : '最初の章から学びはじめる'}
           </Link>
           <a className="text-link" href="#edition-ts">
             目次を見る <Icon name="chevron" size={14} />
@@ -52,9 +52,7 @@ export function HomePage() {
             <span className="resume-meta">
               {started ? '次に学ぶ章' : '最初の章'} · TypeScript編 {done} / {total} 章 完了
             </span>
-            <span className="resume-title">
-              {chapterLabel(resume)} {resume.title}
-            </span>
+            <span className="resume-title">{resume.title}</span>
             <span className="resume-goal">{resume.goal}</span>
           </div>
           <Icon name="chevron" className="chevron" />
@@ -127,14 +125,12 @@ function EditionList({ edition: ed, p }: { edition: Edition; p: ProgressState })
                   {ch.load ? (
                     <Link className="grouped-row" to={chapterPath(ch)}>
                       <StatusIcon status={chapterStatus(p, ch)} />
-                      <span className="num">{chapterLabel(ch)}</span>
                       <span className="title">{ch.title}</span>
                       <Icon name="chevron" size={14} className="chevron" />
                     </Link>
                   ) : (
                     <span className="grouped-row pending">
                       <span className="icon" style={{ width: 16 }} />
-                      <span className="num">{chapterLabel(ch)}</span>
                       <span className="title">{ch.title}</span>
                       <span className="pill">準備中</span>
                     </span>

@@ -1,3 +1,5 @@
+import figRequestFlow from '../figures/x10-request-flow.png';
+
 ## バックエンドの役割
 
 フロントエンドだけでは、データはそのブラウザの中にしかありません。
@@ -119,6 +121,8 @@ app.use("/api/*", cors());  // ほかのドメインのページからの呼び�
 ```
 
 ログイン確認（「認証」の章）も、ミドルウェアとして書くことが多いです。
+
+<Figure src={figRequestFlow} alt="Hono でリクエストが処理される順番。POST /api/todos のリクエストが、ミドルウェア（logger、cors、ログイン確認）、ルーティング（メソッドとパスで POST /api/todos に振り分け）、zValidator（Zod で形を確かめ、合わなければ 400 を返して終わり）、処理する関数の順に進み、戻り値が 201 Created のレスポンスとして返る" width={1180} height={464} />
 
 <Quiz
   q="app.get('/api/users/:id', ...) で、/api/users/42 にアクセスされたとき、c.req.param('id') の値は何でしょう？"

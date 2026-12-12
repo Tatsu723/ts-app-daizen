@@ -201,6 +201,26 @@ pre {
   color: var(--c-text);
   text-decoration: none;
 }
+/* 開いている編：文字色を濃くし、下に線を引いてタブとして示す */
+.header-nav a.active {
+  position: relative;
+  color: var(--c-text);
+  font-weight: 600;
+}
+.header-nav a.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c-primary);
+}
+/* 狭い画面用：サイドバーの先頭に置く編の切り替え（セグメンテッドコントロール） */
+.sidebar-editions {
+  display: none;
+}
 .icon-button,
 .menu-button,
 .theme-toggle {
@@ -377,11 +397,17 @@ pre {
 .toc-sub {
   margin: 2px 0 6px;
 }
-/* 編 → 部 → 章 の入れ子：下の階層ほど右に下げ、左の縦線で親子関係を示す */
-.toc-parts {
-  margin-left: 12px;
-  padding-left: 8px;
-  border-left: 1px solid var(--c-separator);
+/* サイドバーの見出し：いま開いている編の名前 */
+.toc-heading {
+  margin: 0 0 4px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+/* 部 → 章 の入れ子：章は右に下げ、左の縦線で親子関係を示す */
+.toc-parts > li + li {
+  margin-top: 2px;
 }
 .toc-chapters {
   margin-left: 12px;
@@ -414,16 +440,7 @@ pre {
   justify-content: space-between;
   min-height: 32px;
 }
-/* 編：いちばん上の階層 */
-.toc-edition {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--c-text);
-}
-.toc-list > li + li > .toc-edition {
-  margin-top: 4px;
-}
-/* 部：編の 1 段下 */
+/* 部：目次のいちばん上の階層 */
 .toc-part {
   font-size: 13px;
   font-weight: 600;
@@ -1625,6 +1642,37 @@ a.grouped-row:hover {
   }
   .header-nav {
     display: none;
+  }
+  /* 切り替えが編の名前を兼ねるので、見出しは出さない */
+  .toc-heading {
+    display: none;
+  }
+  .sidebar-editions {
+    display: flex;
+    gap: 2px;
+    margin: 0 4px 12px;
+    padding: 2px;
+    border-radius: var(--radius-s);
+    background: var(--c-hover);
+  }
+  .sidebar-editions a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    border-radius: calc(var(--radius-s) - 2px);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .sidebar-editions a:hover {
+    text-decoration: none;
+    color: var(--c-text);
+  }
+  .sidebar-editions a.active {
+    background: var(--c-bg-elevated);
+    color: var(--c-text);
+    box-shadow: 0 1px 3px var(--c-shadow);
   }
   .sidebar {
     position: fixed;

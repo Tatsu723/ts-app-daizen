@@ -43,7 +43,9 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
             TypeScriptから始める<wbr />アプリ開発大全
           </span>
         </Link>
-        {!sidebar && (
+        {sidebar ? (
+          <EditionSwitcher className="header-nav" />
+        ) : (
           <nav className="header-nav" aria-label="編">
             {editions.map((ed) => (
               <a key={ed.id} href={`#edition-${ed.id}`}>
@@ -63,6 +65,8 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
                 <Icon name="sidebar" />
               </button>
               <div className="sidebar-scroll">
+                {/* 狭い画面ではヘッダーに編の切り替えを置けないので、引き出しの先頭に出す */}
+                <EditionSwitcher className="sidebar-editions" />
                 <Sidebar />
               </div>
               <button className="sidebar-collapse" onClick={() => setHidden(true)} aria-label="サイドバーを閉じる" title="サイドバーを閉じる">
@@ -147,43 +151,54 @@ function Footer() {
   );
 }
 
-/** 編 → 部 → 章 の 3 階層の目次（仕様書 3.1）。見た目は ut.code(); Learn（Docusaurus）のサイドバーに合わせる */
+/** 編を切り替えるタブ。開いている編を強調し、別の編へは前回の続き（なければ最初の章）へ移動する */
+function EditionSwitcher({ className }: { className: string }) {
+  const { edition: currentEdition } = useParams();
+  const p = useProgress();
+  return (
+    <nav className={className} aria-label="編の切り替え">
+      {editions.map((ed) => {
+        const chapters = ed.parts.flatMap((part) => part.chapters);
+        const target = chapters.find((c) => c.id === p.lastChapter) ?? chapters.find((c) => c.load) ?? chapters[0];
+        const active = currentEdition === ed.id;
+        return (
+          target && (
+            <Link key={ed.id} to={chapterPath(target)} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}>
+              {ed.title}
+            </Link>
+          )
+        );
+      })}
+    </nav>
+  );
+}
+
+/** 開いている編だけの 部 → 章 の目次（編の切り替えはヘッダーで行う）。見た目は ut.code(); Learn（Docusaurus）のサイドバーに合わせる */
 function Sidebar() {
   const { edition: currentEdition, chapterId } = useParams();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const toggle = (key: string, now: boolean) => setExpanded((s) => ({ ...s, [key]: !now }));
+  const ed = editions.find((e) => e.id === currentEdition) ?? editions[0];
 
   return (
-    <nav className="toc" aria-label="目次">
-      <ul className="toc-list">
-        {editions.map((ed) => {
-          const edActive = currentEdition === ed.id;
-          const edOpen = expanded[ed.id] ?? (currentEdition ? edActive : ed.id === 'ts');
+    <nav className="toc" aria-label={`${ed.title}の目次`}>
+      <p className="toc-heading">{ed.title}</p>
+      <ul className="toc-list toc-parts">
+        {ed.parts.map((part, i) => {
+          const key = `${ed.id}/${part.title}`;
+          const partActive = part.chapters.some((c) => c.id === chapterId);
+          // 開いている章を含む部だけを最初から開く（ページがないときは最初の部）
+          const partOpen = expanded[key] ?? (partActive || (!chapterId && i === 0));
           return (
-            <li key={ed.id}>
-              <Category level="edition" label={ed.title} open={edOpen} active={edActive} onToggle={() => toggle(ed.id, edOpen)} />
-              {edOpen && (
-                <ul className="toc-list toc-sub toc-parts">
-                  {ed.parts.map((part, i) => {
-                    const key = `${ed.id}/${part.title}`;
-                    const partActive = edActive && part.chapters.some((c) => c.id === chapterId);
-                    // 開いている章を含む部だけを最初から開く（ページがないときは最初の部）
-                    const partOpen = expanded[key] ?? (partActive || (!chapterId && edOpen && i === 0));
-                    return (
-                      <li key={part.title}>
-                        <Category level="part" label={part.title} open={partOpen} active={partActive} onToggle={() => toggle(key, partOpen)} />
-                        {partOpen && (
-                          <ul className="toc-list toc-sub toc-chapters">
-                            {part.chapters.map((ch) => (
-                              <li key={ch.id}>
-                                <ChapterLink ch={ch} />
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
+            <li key={part.title}>
+              <Category level="part" label={part.title} open={partOpen} active={partActive} onToggle={() => toggle(key, partOpen)} />
+              {partOpen && (
+                <ul className="toc-list toc-sub toc-chapters">
+                  {part.chapters.map((ch) => (
+                    <li key={ch.id}>
+                      <ChapterLink ch={ch} />
+                    </li>
+                  ))}
                 </ul>
               )}
             </li>
@@ -201,7 +216,7 @@ function Category({
   active,
   onToggle,
 }: {
-  level: 'edition' | 'part';
+  level: 'part';
   label: string;
   open: boolean;
   active: boolean;

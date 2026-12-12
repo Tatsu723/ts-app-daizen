@@ -1,6 +1,6 @@
 import { MDXProvider } from '@mdx-js/react';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { ChapterContext } from '../components/ChapterContext';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { mdxComponents } from '../components/mdx';
@@ -8,6 +8,7 @@ import { chapterLabel, chapterPath, editions, findChapter } from '../content/cur
 import type { ChapterMeta } from '../content/types';
 import { chapterStatus, progress, useProgress } from '../progress/store';
 import { STATUS_TEXT, StatusIcon } from './Layout';
+import type { SearchNavState } from './Search';
 
 export default function ChapterPage() {
   const { edition, chapterId } = useParams();
@@ -38,6 +39,7 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
   const Body = useMemo(() => (chapter.load ? lazy(chapter.load as () => Promise<{ default: ComponentType }>) : null), [chapter]);
   const partTitle = editions.find((e) => e.id === chapter.edition)?.parts.find((pt) => pt.chapters.includes(chapter))?.title;
   const solvedCount = chapter.exercises.filter((e) => p.solved[e.id]).length;
+  useScrollToSearchHeading(articleRef);
 
   return (
     <ChapterContext.Provider value={{ chapterId: chapter.id }}>
@@ -125,6 +127,46 @@ function ChapterView({ chapter, prev, next }: ViewProps) {
       </div>
     </ChapterContext.Provider>
   );
+}
+
+/**
+ * 検索結果から来たときは、本文の読み込みを待ってから目的の見出しまでスクロールし、
+ * どこに着いたかわかるよう見出しを少しの間だけ強調する
+ */
+function useScrollToSearchHeading(articleRef: RefObject<HTMLElement | null>) {
+  const location = useLocation();
+  const target = (location.state as SearchNavState | null)?.searchHeading;
+
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el || target === undefined) return;
+    const clean = (t: string | null) => (t ?? '').replace(/\s+/g, ' ').trim();
+    const find = () =>
+      target === null
+        ? el.querySelector<HTMLElement>('.chapter-header')
+        : [...el.querySelectorAll<HTMLElement>('h2, h3')].find((h) => clean(h.textContent) === clean(target));
+    let done = false;
+    const tryScroll = () => {
+      const h = find();
+      if (!h || done) return;
+      done = true;
+      mo.disconnect();
+      requestAnimationFrame(() => {
+        h.scrollIntoView({ block: 'start' });
+        h.classList.remove('search-target');
+        void h.offsetWidth;
+        h.classList.add('search-target');
+      });
+    };
+    const mo = new MutationObserver(tryScroll);
+    mo.observe(el, { childList: true, subtree: true });
+    tryScroll();
+    const timer = setTimeout(() => mo.disconnect(), 8000);
+    return () => {
+      mo.disconnect();
+      clearTimeout(timer);
+    };
+  }, [articleRef, location.key, target]);
 }
 
 type TocItem = { id: string; text: string; level: number };

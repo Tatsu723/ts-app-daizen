@@ -6,6 +6,8 @@ import { chapterStatus, progress, useProgress } from '../progress/store';
 import { toggleTheme, useTheme } from '../theme/store';
 import logoUrl from '../assets/logo.png';
 import { SearchBox } from './Search';
+import { AccountButton } from './Account';
+import { useAuth } from '../progress/sync';
 
 const SIDEBAR_HIDDEN_KEY = 'ts-app-daizen:sidebar-hidden';
 
@@ -47,6 +49,7 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
         <EditionSwitcher className="header-nav" />
         <OverallProgress />
         <ThemeToggle />
+        <AccountButton />
         <SearchBox />
       </header>
       <div className="app-body">
@@ -124,13 +127,18 @@ function ThemeToggle() {
  */
 function Footer({ compact }: { compact: boolean }) {
   const p = useProgress();
+  const auth = useAuth();
+  const signedIn = auth.status === 'signed-in';
   const started = Object.keys(p.visited).length > 0 || Object.keys(p.solved).length > 0;
   const firstOf = (id: string) => allChapters.find((c) => c.edition === id && c.load);
   const reset = started && (
     <button
       type="button"
       className="footer-reset"
-      onClick={() => window.confirm('進捗と保存したコードをすべて消しますか？') && progress.reset()}
+      onClick={() =>
+        window.confirm(signedIn ? '進捗と保存したコードを、アカウントからもすべて消しますか？' : '進捗と保存したコードをすべて消しますか？') &&
+        progress.reset()
+      }
     >
       進捗をリセット
     </button>
@@ -139,7 +147,10 @@ function Footer({ compact }: { compact: boolean }) {
     return (
       <footer className="app-footer compact">
         <div className="footer-inner">
-          <p className="footer-note">学習の進捗と書きかけのコードは、このブラウザ内にのみ保存されます。{reset}</p>
+          <p className="footer-note">
+            {signedIn ? '学習の進捗と書きかけのコードは、アカウントに保存されます。' : note(auth.status)}
+            {reset}
+          </p>
           <p className="footer-legal">Copyright © {new Date().getFullYear()} Tatsu723</p>
         </div>
       </footer>
@@ -149,7 +160,8 @@ function Footer({ compact }: { compact: boolean }) {
     <footer className="app-footer">
       <div className="footer-inner">
         <p className="footer-note">
-          学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。{reset}
+          {signedIn ? '学習の進捗と書きかけのコードは、Google アカウントに保存され、ほかの端末でも続きから学べます。' : note(auth.status)}
+          {reset}
         </p>
         <nav className="footer-links" aria-label="フッター">
           <Link to="/">トップ</Link>
@@ -168,6 +180,12 @@ function Footer({ compact }: { compact: boolean }) {
       </div>
     </footer>
   );
+}
+
+function note(status: ReturnType<typeof useAuth>['status']) {
+  return status === 'guest'
+    ? '学習の進捗と書きかけのコードは、このブラウザ内に保存されます。ログインすると、ほかの端末でも続きから学べます。'
+    : '学習の進捗と書きかけのコードは、このブラウザ内（localStorage）にのみ保存されます。';
 }
 
 /** 編を切り替えるタブ。開いている編を強調し、別の編へは前回の続き（なければ最初の章）へ移動する */

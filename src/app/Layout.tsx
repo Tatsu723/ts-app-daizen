@@ -80,9 +80,10 @@ export function Layout({ sidebar = true }: { sidebar?: boolean }) {
           <div className="app-content">
             <Outlet />
           </div>
-          <Footer />
         </main>
       </div>
+      {/* フッターは本文の列ではなく画面幅いっぱいに置き、サイドバーの下まで広げる */}
+      <Footer />
     </div>
   );
 }

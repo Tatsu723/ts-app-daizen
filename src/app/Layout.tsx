@@ -214,11 +214,8 @@ function Sidebar() {
 
 const EDITION_ICON: Record<string, keyof typeof ICON_PATHS> = { ts: 'code', extra: 'layers' };
 
-/** サイドバー上部の見出し：アイコン・編の名前・進み具合（HIG のサイドバーのヘッダーに倣う） */
+/** サイドバー上部の見出し：アイコンと編の名前（HIG のサイドバーのヘッダーに倣う） */
 function EditionHeading({ edition: ed }: { edition: (typeof editions)[number] }) {
-  const p = useProgress();
-  const chapters = ed.parts.flatMap((part) => part.chapters);
-  const done = chapters.filter((c) => chapterStatus(p, c) === 'done').length;
   return (
     <div className="toc-heading">
       <span className="toc-heading-icon" aria-hidden="true">
@@ -226,9 +223,6 @@ function EditionHeading({ edition: ed }: { edition: (typeof editions)[number] })
       </span>
       <span className="toc-heading-text">
         <span className="toc-heading-title">{ed.title}</span>
-        <span className="toc-heading-sub">
-          全{chapters.length}章・{done}章完了
-        </span>
       </span>
     </div>
   );

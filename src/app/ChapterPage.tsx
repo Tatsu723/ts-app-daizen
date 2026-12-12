@@ -166,8 +166,16 @@ function PageToc({ articleRef }: { articleRef: RefObject<HTMLElement | null> }) 
     if (!el) return;
     const collect = () => {
       const headings = [...el.querySelectorAll<HTMLHeadingElement>(':scope > h2, :scope > section > h2, :scope > h3')];
-      const next = headings.map((h, i) => {
-        if (!h.id) h.id = `sec-${i + 1}`;
+      // 本文は遅れて読み込まれるので、先に id を振った見出し（演習問題など）と重ならないようにする
+      const used = new Set(headings.map((h) => h.id).filter(Boolean));
+      let n = 0;
+      const next = headings.map((h) => {
+        if (!h.id) {
+          do n++;
+          while (used.has(`sec-${n}`));
+          h.id = `sec-${n}`;
+          used.add(h.id);
+        }
         return { id: h.id, text: h.textContent ?? '', level: h.tagName === 'H2' ? 2 : 3 };
       });
       setItems((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -178,15 +186,24 @@ function PageToc({ articleRef }: { articleRef: RefObject<HTMLElement | null> }) 
     return () => mo.disconnect();
   }, [articleRef]);
 
+  const active = useActiveHeading(items);
+  const tocRef = useRef<HTMLElement>(null);
+
+  // 目次が長くてスクロールしているときは、今いる項目が見える位置まで動かす
+  useEffect(() => {
+    tocRef.current?.querySelector<HTMLElement>('li.active')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
   if (!items.length) return <aside className="page-toc" />;
   return (
-    <aside className="page-toc" aria-label="ページ内の目次">
+    <aside className="page-toc" aria-label="ページ内の目次" ref={tocRef}>
       <div className="page-toc-title">このページの内容</div>
       <ul>
         {items.map((it) => (
-          <li key={it.id} className={`level-${it.level}`}>
+          <li key={it.id} className={`level-${it.level} ${it.id === active ? 'active' : ''}`}>
             <a
               href={`#${it.id}`}
+              aria-current={it.id === active ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -199,4 +216,43 @@ function PageToc({ articleRef }: { articleRef: RefObject<HTMLElement | null> }) 
       </ul>
     </aside>
   );
+}
+
+/**
+ * 今読んでいる見出しの id を返す。
+ * ヘッダーのすぐ下（画面の上から 120px あたり）を通り過ぎた見出しのうち、いちばん下のものを「今いる場所」とする。
+ * ページの一番下までスクロールしたときは、最後の見出しにする
+ */
+function useActiveHeading(items: TocItem[]) {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!items.length) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = 120;
+      let current: string | null = null;
+      for (const it of items) {
+        const h = document.getElementById(it.id);
+        if (h && h.getBoundingClientRect().top <= line) current = it.id;
+      }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) current = items[items.length - 1].id;
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [items]);
+
+  return active;
 }

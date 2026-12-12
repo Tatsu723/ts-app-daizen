@@ -343,48 +343,75 @@ pre {
 
 /* ---------- フッター ---------- */
 
-/* apple.com のフッターと同じく、グループ背景のグレーに小さな補助テキストを置く */
+/* 黒基調のフッター。ライト／ダークどちらのテーマでも同じ配色にする */
 .app-footer {
-  background: var(--c-bg-soft);
-  border-top: 0.5px solid var(--c-border);
-  color: var(--c-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  --footer-bg: #1d1d1f;
+  --footer-text: #f5f5f7;
+  --footer-muted: #a1a1a6; /* #1d1d1f の上で 4.5:1 以上 */
+  --footer-line: rgba(255, 255, 255, 0.16);
+  background: var(--footer-bg);
+  color: var(--footer-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 .footer-inner {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 16px 24px 24px;
+  padding: 28px 24px 32px;
 }
 .footer-note {
   margin: 0;
-  padding: 8px 0 12px;
-  border-bottom: 0.5px solid var(--c-border);
+  padding: 0 0 16px;
+  border-bottom: 0.5px solid var(--footer-line);
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  margin: 4px 0;
+  margin: 8px 0;
 }
 /* リンクの間は縦の区切り線。押せる範囲は高さ 44px */
 .footer-links a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--c-text);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--footer-text);
 }
 .footer-links a + a::before {
   content: '';
   width: 0.5px;
-  height: 12px;
-  margin: 0 12px;
-  background: var(--c-tertiary);
+  height: 14px;
+  margin: 0 16px;
+  background: var(--footer-line);
 }
 .footer-links a:hover {
   text-decoration: underline;
 }
+.footer-links a:focus-visible {
+  outline: 2px solid var(--footer-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* ダークテーマでは本文の背景がすでに暗いので、さらに黒くして細い線で境目を示す */
+:root[data-theme='dark'] .app-footer {
+  --footer-bg: #000000;
+  border-top: 0.5px solid var(--c-separator);
+}
+/* 狭い画面ではリンクを縦に並べ、区切り線は出さない */
+@media (max-width: 640px) {
+  .footer-links {
+    flex-direction: column;
+  }
+  .footer-links a + a::before {
+    display: none;
+  }
+}
 .footer-legal {
   margin: 0;
+  padding-top: 16px;
+  border-top: 0.5px solid var(--footer-line);
+  font-size: 13px;
 }
 
 /* ---------- 目次（サイドバー） ---------- */
@@ -1789,7 +1816,7 @@ a.grouped-row:hover {
     grid-template-columns: 1fr;
   }
   .footer-inner {
-    padding: 12px 20px 24px;
+    padding: 24px 20px 28px;
   }
   .header-progress-label {
     display: none;

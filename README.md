@@ -11,8 +11,10 @@ npm install
 npm run dev        # 開発サーバー（http://localhost:5173）
 npm run check      # 型チェック + 演習問題の検証 + 本文コード例の検証
 npm run build      # 本番ビルド（dist/）
-npm run deploy     # Cloudflare Workers（静的アセット）へ公開
+npm run deploy     # Cloudflare Workers（画面 + API）へ公開
 ```
+
+Google ログイン（進捗をアカウントに保存）の準備と、手元での動かし方は [docs/google-login-setup.md](docs/google-login-setup.md) にまとめています。
 
 ## 技術構成（仕様書 2章）
 
@@ -24,8 +26,8 @@ npm run deploy     # Cloudflare Workers（静的アセット）へ公開
 | コードエディタ | Monaco Editor（`@monaco-editor/react`、ローカルにバンドル） |
 | 型チェック | Monaco 内蔵の TypeScript ワーカー |
 | コード実行 | TypeScript → JavaScript に変換し、Web Worker で実行（3秒でタイムアウト） |
-| 進捗の保存 | localStorage（ログインなし） |
-| 公開先 | Cloudflare Workers（`wrangler.jsonc`、SPA フォールバック） |
+| 進捗の保存 | localStorage。Google でログインすると Hono + D1 のアカウントにも保存（`server/`・`src/progress/sync.ts`） |
+| 公開先 | Cloudflare Workers（`wrangler.jsonc`。`/api/*` は Hono、それ以外は SPA の静的アセット） |
 
 ## ディレクトリ構成
 

@@ -11,17 +11,22 @@
     "verify": "tsx scripts/verify-exercises.ts",
     "check:examples": "tsx scripts/check-examples.ts",
     "check": "npm run typecheck && npm run verify && npm run check:examples",
+    "dev:api": "wrangler dev --port 8787",
+    "db:migrate:local": "wrangler d1 migrations apply ts-app-daizen-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ts-app-daizen-db --remote",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@mdx-js/react": "^3.1.1",
     "@monaco-editor/react": "4.7.0",
+    "hono": "^4.13.24",
     "monaco-editor": "0.52.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.9.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@mdx-js/rollup": "^3.1.1",
     "@types/mdx": "^2.0.13",
     "@types/node": "^22.0.0",

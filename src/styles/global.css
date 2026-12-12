@@ -2165,3 +2165,173 @@ pre {
     display: none;
   }
 }
+
+/* ---------- アカウント（Google ログイン） ---------- */
+
+.account {
+  position: relative;
+  flex-shrink: 0;
+}
+/* HIG のバーボタン：枠のない、色付き文字のボタン */
+.account-login {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px 0 10px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--c-primary-text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.account-login:hover,
+.account-avatar-button:hover {
+  background: var(--c-hover);
+}
+.account-avatar-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.account-avatar {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 0.5px var(--c-border);
+}
+.account-avatar.initial {
+  display: grid;
+  place-items: center;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 600;
+}
+.account-error-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-ng);
+  box-shadow: 0 0 0 2px var(--c-bg);
+}
+.account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(300px, calc(100vw - 24px));
+  padding: 16px;
+  border-radius: var(--radius-l);
+  background: var(--c-bg-elevated);
+  box-shadow: 0 12px 40px var(--c-shadow), 0 0 0 0.5px var(--c-border);
+  z-index: 60;
+}
+.account-panel p {
+  margin: 0;
+}
+.account-panel-title {
+  font-weight: 600;
+  margin-bottom: 4px !important;
+}
+.account-panel-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.account-who > div {
+  min-width: 0;
+}
+.account-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-email {
+  font-size: 13px;
+  color: var(--c-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-sync {
+  margin: 14px 0 !important;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--c-fill);
+  font-size: 13px;
+  color: var(--c-muted);
+}
+.account-sync.saved {
+  background: var(--c-ok-soft);
+  color: var(--c-ok-text);
+}
+.account-sync.error {
+  background: var(--c-ng-soft);
+  color: var(--c-ng);
+}
+.account-logout {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 8px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: var(--c-fill);
+  color: var(--c-ng);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.account-logout:hover {
+  background: var(--c-hover);
+}
+@media (max-width: 640px) {
+  .account-login {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .account-login-label {
+    display: none;
+  }
+}
+/* 狭い画面ではヘッダーのボタンが増えたぶん、すき間を詰めてサイト名と重ならないようにする */
+@media (max-width: 640px) {
+  .app-header {
+    gap: 0;
+    padding-left: 16px;
+  }
+  .brand {
+    margin-right: auto;
+    overflow: hidden;
+  }
+}
+@media (max-width: 380px) {
+  .brand-name {
+    min-width: 0;
+    font-size: 12px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -5,3 +5,5 @@ dist
 
 # Python（図を作るスクリプト）
 __pycache__/
+.dev.vars
+.dev.vars.*
